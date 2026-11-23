@@ -6,12 +6,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.regex.Pattern;
 import static com.minierp.backend.global.persistence.SqlStore.*;
 
 @Repository
 @RequiredArgsConstructor
 public class InboxRepository {
     private final SqlStore db;
+    private static final Pattern DOCUMENT_NUMBER = Pattern.compile("[A-Za-z0-9]{1,10}-[0-9]{4}-[0-9]{3,}");
     private static final List<String> BOXES = List.of("todo", "in-progress", "done", "mine", "drafts", "reference");
     private String condition(String box) {
         return switch (box) {
@@ -35,7 +37,8 @@ public class InboxRepository {
             where += " AND f.code=:form";
         }
         if (query != null && !query.isBlank()) {
-            where += " AND (d.title LIKE :q ESCAPE '!' OR d.doc_no LIKE :q ESCAPE '!')";
+            where += documentNumberQuery(query) ? " AND d.doc_no LIKE :q ESCAPE '!'"
+                    : " AND (d.title LIKE :q ESCAPE '!' OR d.doc_no LIKE :q ESCAPE '!')";
         }
         return
                 " FROM approval_documents d JOIN approval_forms f ON f.id=d.form_id JOIN users u ON u.id=d.drafter_id JOIN positions p ON p.id=u.position_id JOIN departments dep ON dep.id=d.drafter_dept_id WHERE "
@@ -50,9 +53,21 @@ public class InboxRepository {
                 + " DESC,d.id DESC LIMIT :size OFFSET :offset";
     }
 
+    private static boolean documentNumberQuery(String query) {
+        return query != null && DOCUMENT_NUMBER.matcher(query).matches();
+    }
+
+    private static String searchPattern(String query) {
+        if (query == null) {
+            return null;
+        }
+        String literal = query.replace("!", "!!").replace("%", "!%").replace("_", "!_");
+        return (documentNumberQuery(query) ? "" : "%") + literal + "%";
+    }
+
     public Map<String, Object> search(long actor, String box, String formCode, String query, int page, int size) {
         var args = map("actor", actor, "form", formCode,
-                "q", query == null ? null : "%" + query.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%",
+                "q", searchPattern(query),
                 "size", size, "offset", (long) page * size);
         long total = db.count("SELECT COUNT(*)" + selectionSql(box, formCode, query), args);
         var documents = db.rows(pageSql(box, formCode, query), args);
