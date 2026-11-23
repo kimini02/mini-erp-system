@@ -2,18 +2,24 @@ package com.minierp.backend.experiment;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.minierp.backend.domain.approval.repository.InboxRepository;
 import com.minierp.backend.global.persistence.SqlStore;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
 import java.util.function.Supplier;
 
 import static com.minierp.backend.global.persistence.SqlStore.number;
@@ -41,35 +47,40 @@ final class InboxReadMeasurements {
         this.samples = samples;
     }
 
-    record Latency(int samples, double medianMs, double p95Ms, double maxMs) {
+    record Latency(int samples, double medianMs, double maxMs) {
         static Latency of(List<Long> nanos) {
             var sorted = nanos.stream().sorted(Comparator.naturalOrder()).toList();
             int size = sorted.size();
             double median = size % 2 == 0
                     ? (sorted.get(size / 2 - 1) / 1e6 + sorted.get(size / 2) / 1e6) / 2
                     : sorted.get(size / 2) / 1e6;
-            return new Latency(size, median, sorted.get((int) Math.ceil(.95 * size) - 1) / 1e6,
-                    sorted.get(size - 1) / 1e6);
+            return new Latency(size, median, sorted.get(size - 1) / 1e6);
         }
     }
 
-    record PlanRead(String path, String table, String key, Double rRows, Double rLoops) {
+    record PlanRead(String path, String table, String accessType, String key, Double rRows, Double rLoops) {
     }
 
     record Plan(String rawFile, String signature, String firstTable, boolean filesort, List<PlanRead> tables) {
     }
 
-    record SqlResult(
-            String statement, Latency latency, long handlerReads, Map<String, Long> handlerDeltas, Plan plan) {
+    private record SqlKey(int order, String sqlSha256) {
     }
 
-    record ReadResult(
-            String actor, String scenario, long total, int pageRows, Map<String, Object> badgeCounts,
-            Latency repositoryLatency, List<SqlResult> sql) {
+    record SqlResult(int order, String sqlSha256, Latency latency, Long handlerReads,
+                     Map<String, Long> handlerDeltas, Plan plan) {
+    }
+
+    record ReadResult(String actor, String scenario, Long total, int pageRows, Map<String, Object> badgeCounts,
+                      List<Long> orderedDocumentIds, String resultSha256, long handlerReads,
+                      Latency repositoryLatency, List<SqlResult> sql) {
+    }
+
+    record StabilityCall(String signature, long handlerReads, List<SqlResult> sql) {
     }
 
     record StabilitySample(
-            int iteration, Map<String, Plan> plans, List<Map<String, Object>> indexStats,
+            int iteration, Map<String, StabilityCall> calls, List<Map<String, Object>> indexStats,
             List<Map<String, Object>> analyzeTable) {
     }
 
@@ -80,23 +91,26 @@ final class InboxReadMeasurements {
         for (var actor : actors().entrySet()) {
             String name = actor.getKey();
             long id = actor.getValue();
-            var badge = measure(name, "badge", () -> repository.counts(id), List.of("counts"));
+            var badge = measure(name, "badge", () -> repository.counts(id));
             results.add(badge);
             for (String scenario : List.of("done", "done-offset-1000", "todo", "done-notebook")) {
                 String box = scenario.equals("todo") ? "todo" : "done";
                 String keyword = scenario.equals("done-notebook") ? "노트북" : null;
                 int page = scenario.equals("done-offset-1000") ? 50 : 0;
-                var result = measure(name, scenario, () -> repository.search(id, box, null, keyword, page, 20),
-                        List.of("count", "page", "lines"));
+                var result = measure(name, scenario, search(id, box, keyword, page));
                 if (scenario.equals("done")) {
-                    assertThat(result.total()).isEqualTo(badge.total());
+                    assertThat(result.total()).isEqualTo(number(badge.badgeCounts(), "done"));
                 }
                 results.add(result);
             }
         }
-        results.add(measure("hr", "reference", () -> repository.search(
-                InboxExperimentData.HR, "reference", null, null, 0, 20), List.of("count", "page", "lines")));
+        results.add(measure("employee", "mine", search(InboxExperimentData.EMPLOYEE, "mine", null, 0)));
+        results.add(measure("hr", "reference", search(InboxExperimentData.HR, "reference", null, 0)));
         return results;
+    }
+
+    private Supplier<Map<String, Object>> search(long actor, String box, String keyword, int page) {
+        return () -> repository.search(actor, box, null, keyword, page, 20);
     }
 
     private static Map<String, Long> actors() {
@@ -107,57 +121,63 @@ final class InboxReadMeasurements {
         return actors;
     }
 
-    private ReadResult measure(
-            String actor, String scenario, Supplier<Map<String, Object>> call, List<String> labels) throws IOException {
+    private ReadResult measure(String actor, String scenario, Supplier<Map<String, Object>> call) throws IOException {
         for (int i = 0; i < warmups; i++) {
             call.get();
         }
         List<Long> repositoryTimes = new ArrayList<>();
-        List<List<Long>> sqlTimes = new ArrayList<>();
-        Invocation expected = null;
+        Map<SqlKey, List<Long>> sqlTimes = new LinkedHashMap<>();
         for (int i = 0; i < samples; i++) {
             Invocation sample = probe.invoke(call, false);
             repositoryTimes.add(sample.nanos());
-            if (i == 0) {
-                expected = sample;
-                sample.calls().forEach(statement -> sqlTimes.add(new ArrayList<>()));
-            }
-            assertSameQueries(expected, sample);
-            for (int j = 0; j < sample.calls().size(); j++) {
-                sqlTimes.get(j).add(sample.calls().get(j).nanos());
+            for (Query query : sample.calls()) {
+                sqlTimes.computeIfAbsent(query.key(), ignored -> new ArrayList<>()).add(query.nanos());
             }
         }
+        Invocation diagnostic = diagnose(call);
+        Map<SqlKey, SqlResult> statements = new LinkedHashMap<>();
+        for (SqlResult sql : diagnosticSql(diagnostic, actor + "-" + scenario)) {
+            var key = new SqlKey(sql.order(), sql.sqlSha256());
+            var times = sqlTimes.remove(key);
+            statements.put(key, new SqlResult(sql.order(), sql.sqlSha256(),
+                    times == null ? null : Latency.of(times), sql.handlerReads(), sql.handlerDeltas(), sql.plan()));
+        }
+        // A statement can occur during timed calls and be absent on the separate diagnostic call.
+        sqlTimes.forEach((key, times) -> statements.put(key, new SqlResult(
+                key.order(), key.sqlSha256(), Latency.of(times), null, Map.of(), null)));
+        var ordered = statements.values().stream()
+                .sorted(Comparator.comparingInt(SqlResult::order).thenComparing(SqlResult::sqlSha256)).toList();
+        Map<String, Object> returned = diagnostic.value();
+        boolean badge = scenario.equals("badge");
+        @SuppressWarnings("unchecked")
+        var documents = badge ? List.<Map<String, Object>>of()
+                : (List<Map<String, Object>>) returned.get("content");
+        var ids = documents.stream().map(document -> number(document, "id")).toList();
+        assertThat(ids).hasSizeLessThanOrEqualTo(20).doesNotHaveDuplicates();
+        byte[] result = json.writer().with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+                .writeValueAsBytes(returned);
+        return new ReadResult(actor, scenario, badge ? null : number(returned, "total"), ids.size(),
+                badge ? returned : Map.of(), ids, sha256(result), diagnostic.handlerReads(),
+                Latency.of(repositoryTimes), ordered);
+    }
+
+    private Invocation diagnose(Supplier<Map<String, Object>> call) {
         long sessionBefore = connectionId();
         Invocation diagnostic = probe.invoke(call, true);
         assertThat(connectionId()).as("계측 세션 유지").isEqualTo(sessionBefore);
-        assertSameQueries(expected, diagnostic);
-        var returned = diagnostic.value();
-        long total = number(returned, scenario.equals("badge") ? "done" : "total");
-        int pageRows = scenario.equals("badge") ? 0 : ((List<?>) returned.get("content")).size();
-        if (scenario.equals("badge")) {
-            assertThat(diagnostic.calls()).hasSize(1);
-        } else {
-            assertThat(diagnostic.calls()).hasSize(pageRows == 0 ? 2 : 3);
-            assertThat(pageRows).isBetween(0, 20);
-        }
-        List<SqlResult> statements = new ArrayList<>();
-        for (int i = 0; i < diagnostic.calls().size(); i++) {
-            Query query = diagnostic.calls().get(i);
-            String label = labels.get(i);
-            long reads = query.handlerDeltas().values().stream().mapToLong(Long::longValue).sum();
-            Plan plan = plan(query, actor + "-" + scenario + "-" + label + ".json");
-            statements.add(new SqlResult(label, Latency.of(sqlTimes.get(i)), reads, query.handlerDeltas(), plan));
-        }
-        return new ReadResult(actor, scenario, total, pageRows, scenario.equals("badge") ? returned : Map.of(),
-                Latency.of(repositoryTimes), statements);
+        return diagnostic;
     }
 
-    private static void assertSameQueries(Invocation a, Invocation b) {
-        assertThat(b.calls()).hasSameSizeAs(a.calls());
-        for (int index = 0; index < a.calls().size(); index++) {
-            assertThat(b.calls().get(index).sql()).isEqualTo(a.calls().get(index).sql());
-            assertThat(b.calls().get(index).bindings()).isEqualTo(a.calls().get(index).bindings());
+    private List<SqlResult> diagnosticSql(Invocation diagnostic, String filenamePrefix) throws IOException {
+        List<SqlResult> result = new ArrayList<>();
+        for (Query query : diagnostic.calls()) {
+            var key = query.key();
+            var plan = plan(query, filenamePrefix + "-sql" + key.order() + "-"
+                    + key.sqlSha256().substring(0, 12) + ".json");
+            result.add(new SqlResult(key.order(), key.sqlSha256(), null,
+                    sum(query.handlerDeltas()), query.handlerDeltas(), plan));
         }
+        return result;
     }
 
     private long connectionId() {
@@ -175,7 +195,10 @@ final class InboxReadMeasurements {
 
     List<StabilitySample> stability(int iterations) throws IOException {
         List<StabilitySample> result = new ArrayList<>();
-        Map<String, Long> actors = Map.of("chief", InboxExperimentData.CHIEF, "leader", InboxExperimentData.LEADER);
+        Map<String, Supplier<Map<String, Object>>> scenarios = new LinkedHashMap<>();
+        scenarios.put("chief-done", search(InboxExperimentData.CHIEF, "done", null, 0));
+        scenarios.put("leader-done", search(InboxExperimentData.LEADER, "done", null, 0));
+        scenarios.put("hr-reference", search(InboxExperimentData.HR, "reference", null, 0));
         for (int iteration = 1; iteration <= iterations; iteration++) {
             var analyze = analyzeTables();
             var stats = jdbc.getJdbcTemplate().queryForList("""
@@ -187,16 +210,17 @@ final class InboxReadMeasurements {
                     ORDER BY table_name,index_name,stat_name
                     """);
             assertThat(stats).isNotEmpty();
-            Map<String, Plan> plans = new LinkedHashMap<>();
-            for (String actor : List.of("chief", "leader")) {
-                var calls = probe.invoke(() -> repository.search(actors.get(actor), "done", null, null, 0, 20),
-                        false).calls();
-                for (int i = 0; i < 2; i++) {
-                    String name = actor + "-" + (i == 0 ? "count" : "page");
-                    plans.put(name, plan(calls.get(i), "stability-" + iteration + "-" + name + ".json"));
-                }
+            Map<String, StabilityCall> calls = new LinkedHashMap<>();
+            for (var scenario : scenarios.entrySet()) {
+                var diagnostic = diagnose(scenario.getValue());
+                var sql = diagnosticSql(diagnostic, "stability-" + iteration + "-" + scenario.getKey());
+                String signature = String.join("\n", sql.stream()
+                        .map(row -> row.order() + ":" + row.sqlSha256() + ":" + row.plan().signature()).toList());
+                calls.put(scenario.getKey(),
+                        new StabilityCall(sha256(signature.getBytes(StandardCharsets.UTF_8)), diagnostic.handlerReads(),
+                                sql));
             }
-            result.add(new StabilitySample(iteration, plans, stats, analyze));
+            result.add(new StabilitySample(iteration, calls, stats, analyze));
         }
         return result;
     }
@@ -211,14 +235,16 @@ final class InboxReadMeasurements {
                         && !node.path().contains("/materialized/"))
                 .map(PlanRead::table).findFirst().orElse(null);
         // Paths keep the SQL blocks distinct, even when multiple subqueries use the same aliases.
-        String signature = String.join(" > ", tables.stream().map(node -> node.path() + "=" + node.table()).toList());
+        String signature = String.join(" > ", tables.stream()
+                .map(node -> node.path() + "=" + node.table() + ":" + node.accessType() + ":" + node.key()).toList());
         return new Plan(filename, signature, first, !tree.findValues("filesort").isEmpty(), tables);
     }
 
     private static void collectPlanReads(JsonNode node, String path, List<PlanRead> tables) {
         if (node.isObject()) {
             if (node.has("table_name")) {
-                tables.add(new PlanRead(path, node.get("table_name").asText(), node.path("key").asText(null),
+                tables.add(new PlanRead(path, node.get("table_name").asText(), node.path("access_type").asText(null),
+                        node.path("key").asText(null),
                         nullableNumber(node, "r_rows"), nullableNumber(node, "r_loops")));
             }
             node.fields().forEachRemaining(entry ->
@@ -235,10 +261,25 @@ final class InboxReadMeasurements {
         return value.isNumber() ? value.asDouble() : null;
     }
 
-    private record Query(String sql, Map<String, ?> bindings, long nanos, Map<String, Long> handlerDeltas) {
+    private static long sum(Map<String, Long> counters) {
+        return counters.values().stream().mapToLong(Long::longValue).sum();
     }
 
-    private record Invocation(long nanos, List<Query> calls, Map<String, Object> value) {
+    static String sha256(byte[] input) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(input));
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
+
+    private record Query(int order, String sql, Map<String, ?> bindings, long nanos, Map<String, Long> handlerDeltas) {
+        SqlKey key() {
+            return new SqlKey(order, sha256(sql.getBytes(StandardCharsets.UTF_8)));
+        }
+    }
+
+    private record Invocation(long nanos, List<Query> calls, Map<String, Object> value, long handlerReads) {
     }
 
     private static final class QueryProbe extends SqlStore {
@@ -256,9 +297,12 @@ final class InboxReadMeasurements {
             calls = new ArrayList<>();
             diagnostic = countHandlers;
             try {
-                long start = System.nanoTime();
+                var before = diagnostic ? counters() : Map.<String, Long>of();
+                long start = diagnostic ? 0 : System.nanoTime();
                 var value = call.get();
-                return new Invocation(System.nanoTime() - start, List.copyOf(calls), value);
+                long elapsed = diagnostic ? 0 : System.nanoTime() - start;
+                long reads = diagnostic ? sum(counterDelta(before, counters())) : 0;
+                return new Invocation(elapsed, List.copyOf(calls), value, reads);
             } finally {
                 calls = null;
                 diagnostic = false;
@@ -280,11 +324,11 @@ final class InboxReadMeasurements {
                 return operation.get();
             }
             var before = diagnostic ? counters() : Map.<String, Long>of();
-            long start = System.nanoTime();
+            long start = diagnostic ? 0 : System.nanoTime();
             T value = operation.get();
-            long elapsed = System.nanoTime() - start;
+            long elapsed = diagnostic ? 0 : System.nanoTime() - start;
             var delta = diagnostic ? counterDelta(before, counters()) : Map.<String, Long>of();
-            calls.add(new Query(sql, new LinkedHashMap<>(bindings), elapsed, delta));
+            calls.add(new Query(calls.size() + 1, sql, new LinkedHashMap<>(bindings), elapsed, delta));
             return value;
         }
 

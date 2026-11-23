@@ -2,9 +2,9 @@ package com.minierp.backend.experiment;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minierp.backend.BackendApplication;
-import com.minierp.backend.domain.approval.dto.DocumentRequest;
 import com.minierp.backend.domain.approval.service.ApprovalLineResolver;
 import com.minierp.backend.domain.approval.service.DocumentService;
+import com.minierp.backend.support.JdbcProbe;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
@@ -18,8 +18,6 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.testcontainers.containers.MariaDBContainer;
 
 import javax.sql.DataSource;
@@ -39,9 +37,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.function.Supplier;
 
-import static com.minierp.backend.experiment.InboxReadMeasurements.Latency;
 import static com.minierp.backend.global.persistence.SqlStore.number;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -75,12 +71,9 @@ class ApprovalInboxExperiment {
         }
     }
 
-    record WriteResult(Latency submit, Latency approveFirst, Latency approveFinal) {
-    }
-
     record Period(int years, Map<String, Object> database, InboxExperimentData.Dataset dataset,
                   List<InboxReadMeasurements.ReadResult> reads,
-                  List<InboxReadMeasurements.StabilitySample> stability, WriteResult writes) {
+                  List<InboxReadMeasurements.StabilitySample> stability, InboxWriteMeasurements.Result writes) {
     }
 
     record Run(String startedUtc, String commit, Map<String, Object> host, Settings settings, List<Period> periods) {
@@ -110,10 +103,11 @@ class ApprovalInboxExperiment {
 
     private Period measurePeriod(int years, Settings settings, Path output) throws Exception {
         try (var database = new MariaDBContainer<>("mariadb:10.11").withDatabaseName("inbox_experiment")
+                .withUrlParam("useAffectedRows", "true")
                 .withCommand("--innodb-buffer-pool-size=512M", "--character-set-server=utf8mb4",
                         "--collation-server=" + COLLATION)) {
             database.start();
-            try (var context = new SpringApplicationBuilder(BackendApplication.class, ExperimentClock.class)
+            try (var context = new SpringApplicationBuilder(BackendApplication.class, ExperimentClock.class, JdbcProbe.Configuration.class)
                     .profiles("mariadb")
                     .initializers(application -> TestPropertyValues.of(
                             "server.port=-1",
@@ -140,6 +134,7 @@ class ApprovalInboxExperiment {
                                @@character_set_server AS charset, @@innodb_stats_persistent AS persistent_stats,
                                @@innodb_stats_persistent_sample_pages AS persistent_sample_pages
                         """);
+                metadata.put("imageId", database.getContainerInfo().getImageId());
                 assertThat(metadata.get("version").toString()).startsWith("10.11.");
                 assertThat(number(metadata, "buffer_pool_bytes")).isEqualTo(BUFFER_BYTES);
                 assertThat(metadata.get("server_collation")).isEqualTo(COLLATION);
@@ -162,53 +157,10 @@ class ApprovalInboxExperiment {
                     reads = measure.measure();
                     stability = measure.stability(settings.stabilityRuns());
                 }
-                var writes = measureWrites(context.getBean(DocumentService.class), json, settings);
+                var writes = new InboxWriteMeasurements(jdbc, context.getBean(DocumentService.class), json)
+                        .measure(settings.warmups(), settings.writeSamples());
                 return new Period(years, metadata, dataset, reads, stability, writes);
             }
-        }
-    }
-
-    private static WriteResult measureWrites(DocumentService documents, ObjectMapper json, Settings settings) {
-        var request = new DocumentRequest("GENERAL", "쓰기 측정 품의", json.createObjectNode()
-                .put("content", "결재함 실험 쓰기 기준선"), null);
-        List<Long> submissions = new ArrayList<>();
-        List<Long> firstApprovals = new ArrayList<>();
-        List<Long> finalApprovals = new ArrayList<>();
-        for (int sample = -settings.warmups(); sample < settings.writeSamples(); sample++) {
-            long id = asActor(InboxExperimentData.EMPLOYEE, () -> documents.createDocument(request)).id();
-            boolean keep = sample >= 0;
-            var submitted = asActor(InboxExperimentData.EMPLOYEE,
-                    () -> time(() -> documents.submitDocument(id), submissions, keep));
-            assertThat(submitted.status()).isEqualTo("IN_PROGRESS");
-            var first = asActor(InboxExperimentData.LEADER,
-                    () -> time(() -> documents.decideDocument(id, true, null), firstApprovals, keep));
-            assertThat(first.status()).isEqualTo("IN_PROGRESS");
-            var last = asActor(InboxExperimentData.CHIEF,
-                    () -> time(() -> documents.decideDocument(id, true, null), finalApprovals, keep));
-            assertThat(last.status()).isEqualTo("APPROVED");
-        }
-        return new WriteResult(Latency.of(submissions), Latency.of(firstApprovals), Latency.of(finalApprovals));
-    }
-
-    private static <T> T time(Supplier<T> call, List<Long> timings, boolean keep) {
-        long start = System.nanoTime();
-        T value = call.get();
-        long elapsed = System.nanoTime() - start;
-        if (keep) {
-            timings.add(elapsed);
-        }
-        return value;
-    }
-
-    private static <T> T asActor(long id, Supplier<T> call) {
-        var previous = SecurityContextHolder.getContext();
-        var context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(new UsernamePasswordAuthenticationToken(Long.toString(id), null, List.of()));
-        SecurityContextHolder.setContext(context);
-        try {
-            return call.get();
-        } finally {
-            SecurityContextHolder.setContext(previous);
         }
     }
 
