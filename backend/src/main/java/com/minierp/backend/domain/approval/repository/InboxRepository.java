@@ -14,7 +14,6 @@ import static com.minierp.backend.global.persistence.SqlStore.*;
 public class InboxRepository {
     private final SqlStore db;
     private static final Pattern DOCUMENT_NUMBER = Pattern.compile("[A-Za-z0-9]{1,10}-[0-9]{4}-[0-9]{3,}");
-    private static final List<String> BOXES = List.of("todo", "in-progress", "done", "mine", "drafts", "reference");
     private String condition(String box) {
         return switch (box) {
             case "todo" ->
@@ -84,9 +83,7 @@ public class InboxRepository {
     }
 
     public Map<String, Object> counts(long actor) {
-        String query = BOXES.stream()
-                .map(box -> "(SELECT COUNT(*) FROM approval_documents d WHERE " + condition(box) + ") AS `" + box + "`")
-                .collect(Collectors.joining(","));
-        return db.one("SELECT " + query, map("actor", actor), ErrorCode.USER_NOT_FOUND);
+        return db.one("SELECT COUNT(*) AS todo FROM approval_documents d WHERE " + condition("todo"),
+                map("actor", actor), ErrorCode.USER_NOT_FOUND);
     }
 }
