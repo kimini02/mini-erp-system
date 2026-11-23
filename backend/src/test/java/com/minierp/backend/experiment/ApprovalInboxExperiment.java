@@ -50,7 +50,7 @@ class ApprovalInboxExperiment {
     private static final String COLLATION = "utf8mb4_unicode_ci";
 
     record Settings(List<Integer> years, int teams, int teamSize, long seed, String seoulReference,
-                    int warmups, int samples, int stabilityRuns, int writeSamples) {
+                    int warmups, int samples, int stabilityRuns, int writeSamples, int months, boolean slice) {
         static Settings read() {
             var years = Arrays.stream(System.getProperty("inbox.years", "1,3,5").split(","))
                     .map(String::trim).map(Integer::parseInt).toList();
@@ -58,10 +58,13 @@ class ApprovalInboxExperiment {
             int size = positive("inbox.teamSize", 30);
             assertThat(years).isNotEmpty().doesNotHaveDuplicates().allMatch(year -> year > 0);
             assertThat(size).as("팀장·인사 담당·일반 사원").isGreaterThanOrEqualTo(3);
+            int months = Integer.parseInt(System.getProperty("inbox.months", "0"));
+            assertThat(months).isIn(0, 6, 12);
             return new Settings(years, teams, size, Long.getLong("inbox.seed", 42L),
                     LocalDateTime.parse(System.getProperty("inbox.reference", "2026-11-22T09:00:00")).toString(),
                     positive("inbox.warmups", 3), positive("inbox.samples", 15),
-                    positive("inbox.stabilityRuns", 12), positive("inbox.writeSamples", 15));
+                    positive("inbox.stabilityRuns", 12), positive("inbox.writeSamples", 15), months,
+                    Boolean.getBoolean("inbox.slice"));
         }
 
         private static int positive(String property, int defaultValue) {
@@ -72,7 +75,7 @@ class ApprovalInboxExperiment {
     }
 
     record Period(int years, Map<String, Object> database, InboxExperimentData.Dataset dataset,
-                  String documentNumberQuery,
+                  String documentNumberQuery, String exactDocumentNumberQuery,
                   List<InboxReadMeasurements.ReadResult> reads,
                   List<InboxReadMeasurements.StabilitySample> stability, InboxWriteMeasurements.Result writes) {
     }
@@ -123,7 +126,9 @@ class ApprovalInboxExperiment {
                             "app.batches.enabled=false", "app.mail.enabled=false",
                             "INITIAL_ADMIN_LOGIN_ID=", "INITIAL_ADMIN_NAME=",
                             "INITIAL_ADMIN_EMAIL=", "INITIAL_ADMIN_PASSWORD=",
-                            "inbox.fixture.reference=" + settings.seoulReference()
+                            "inbox.fixture.reference=" + settings.seoulReference(),
+                            "app.inbox.default-months=" + settings.months(),
+                            "app.inbox.slice=" + settings.slice()
                     ).applyTo(application))
                     .run()) {
                 var dataSource = context.getBean(DataSource.class);
@@ -143,7 +148,8 @@ class ApprovalInboxExperiment {
                         settings.teams(), settings.teamSize(), settings.seed(),
                         LocalDateTime.parse(settings.seoulReference()));
                 var dataset = fixture.load(years);
-                String documentNumberQuery = documentNumberQuery(jdbc);
+                String exactDocumentNumberQuery = documentNumber(jdbc);
+                String documentNumberQuery = exactDocumentNumberQuery.substring(0, exactDocumentNumberQuery.length() - 1);
                 System.out.printf("INBOX_EXPERIMENT_DATA years=%d employees=%d documents=%d lines=%d%n",
                         years, dataset.employees(), dataset.documents(), dataset.lines());
                 var json = context.getBean(ObjectMapper.class);
@@ -153,26 +159,28 @@ class ApprovalInboxExperiment {
                 try (var connection = dataSource.getConnection()) {
                     var session = new SingleConnectionDataSource(connection, true);
                     var measure = new InboxReadMeasurements(new NamedParameterJdbcTemplate(session), json, output,
-                            settings.warmups(), settings.samples(), documentNumberQuery);
+                            settings.warmups(), settings.samples(), documentNumberQuery, exactDocumentNumberQuery,
+                            context.getAutowireCapableBeanFactory()::autowireBean);
                     measure.analyzeTables();
                     reads = measure.measure();
                     stability = measure.stability(settings.stabilityRuns());
                 }
                 var writes = new InboxWriteMeasurements(jdbc, context.getBean(DocumentService.class), json)
                         .measure(settings.warmups(), settings.writeSamples());
-                return new Period(years, metadata, dataset, documentNumberQuery, reads, stability, writes);
+                return new Period(years, metadata, dataset, documentNumberQuery, exactDocumentNumberQuery,
+                        reads, stability, writes);
             }
         }
     }
 
-    private static String documentNumberQuery(JdbcTemplate jdbc) {
+    private static String documentNumber(JdbcTemplate jdbc) {
         // Prefer a finished document from the measured leader's team so both approvers have a hit.
         String number = jdbc.queryForObject("""
                 SELECT doc_no FROM approval_documents WHERE doc_no IS NOT NULL
                 ORDER BY (status IN ('APPROVED','REJECTED')) DESC, (drafter_id=?) DESC, id DESC LIMIT 1
                 """, String.class, InboxExperimentData.EMPLOYEE);
         assertThat(number).hasSizeGreaterThan(1);
-        return number.substring(0, number.length() - 1);
+        return number;
     }
 
     private static String revision() throws IOException, InterruptedException {

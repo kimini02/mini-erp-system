@@ -21,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static com.minierp.backend.global.persistence.SqlStore.number;
@@ -37,18 +38,21 @@ final class InboxReadMeasurements {
     private final int warmups;
     private final int samples;
     private final String documentNumberQuery;
+    private final String exactDocumentNumberQuery;
 
     InboxReadMeasurements(
             NamedParameterJdbcTemplate jdbc, ObjectMapper json, Path output, int warmups, int samples,
-            String documentNumberQuery) {
+            String documentNumberQuery, String exactDocumentNumberQuery, Consumer<InboxRepository> configure) {
         this.jdbc = jdbc;
         this.probe = new QueryProbe(jdbc);
         this.repository = new InboxRepository(probe);
+        configure.accept(this.repository);
         this.json = json;
         this.output = output;
         this.warmups = warmups;
         this.samples = samples;
         this.documentNumberQuery = documentNumberQuery;
+        this.exactDocumentNumberQuery = exactDocumentNumberQuery;
     }
 
     record Latency(int samples, double medianMs, double maxMs) {
@@ -77,11 +81,12 @@ final class InboxReadMeasurements {
 
     record ReadResult(String actor, String scenario, @JsonInclude(JsonInclude.Include.NON_NULL) Long total,
                       int pageRows, Map<String, Object> badgeCounts,
-                      List<Long> orderedDocumentIds, String resultSha256, long handlerReads,
+                      List<Long> orderedDocumentIds, String resultSha256, String contentSha256,
+                      @JsonInclude(JsonInclude.Include.NON_NULL) Boolean hasNext, long handlerReads,
                       Latency repositoryLatency, List<SqlResult> sql) {
     }
 
-    record StabilityCall(String signature, long handlerReads, List<SqlResult> sql) {
+    record StabilityCall(String signature, String shapeSignature, long handlerReads, List<SqlResult> sql) {
     }
 
     record StabilitySample(
@@ -102,6 +107,7 @@ final class InboxReadMeasurements {
             results.add(measure(name, "todo", search(id, "todo", null, 0)));
             results.add(measure(name, "done-notebook", search(id, "done", "노트북", 0)));
             results.add(measure(name, "done-doc-no", search(id, "done", documentNumberQuery, 0)));
+            results.add(measure(name, "done-doc-no-exact", search(id, "done", exactDocumentNumberQuery, 0)));
         }
         results.add(measure("employee", "mine", search(InboxExperimentData.EMPLOYEE, "mine", null, 0)));
         results.add(measure("hr", "reference", search(InboxExperimentData.HR, "reference", null, 0)));
@@ -157,7 +163,10 @@ final class InboxReadMeasurements {
                 .writeValueAsBytes(returned);
         Long total = returned.get("total") instanceof Number count ? count.longValue() : null;
         return new ReadResult(actor, scenario, total, ids.size(),
-                badge ? returned : Map.of(), ids, sha256(result), diagnostic.handlerReads(),
+                badge ? returned : Map.of(), ids, sha256(result),
+                badge ? null : sha256(json.writer().with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+                        .writeValueAsBytes(List.of(documents, returned.get("lines")))),
+                (Boolean) returned.get("hasNext"), diagnostic.handlerReads(),
                 Latency.of(repositoryTimes), ordered);
     }
 
@@ -202,6 +211,8 @@ final class InboxReadMeasurements {
         scenarios.put("leader-done-notebook", search(InboxExperimentData.LEADER, "done", "노트북", 0));
         scenarios.put("chief-done-doc-no", search(InboxExperimentData.CHIEF, "done", documentNumberQuery, 0));
         scenarios.put("leader-done-doc-no", search(InboxExperimentData.LEADER, "done", documentNumberQuery, 0));
+        scenarios.put("chief-done-doc-no-exact", search(InboxExperimentData.CHIEF, "done", exactDocumentNumberQuery, 0));
+        scenarios.put("leader-done-doc-no-exact", search(InboxExperimentData.LEADER, "done", exactDocumentNumberQuery, 0));
         scenarios.put("hr-reference", search(InboxExperimentData.HR, "reference", null, 0));
         for (int iteration = 1; iteration <= iterations; iteration++) {
             var analyze = analyzeTables();
@@ -221,8 +232,9 @@ final class InboxReadMeasurements {
                 String signature = String.join("\n", sql.stream()
                         .map(row -> row.order() + ":" + row.sqlSha256() + ":" + row.plan().signature()).toList());
                 calls.put(scenario.getKey(),
-                        new StabilityCall(sha256(signature.getBytes(StandardCharsets.UTF_8)), diagnostic.handlerReads(),
-                                sql));
+                        new StabilityCall(sha256(signature.getBytes(StandardCharsets.UTF_8)),
+                                sha256(String.join("\n", sql.stream().map(row -> row.plan().signature()).toList())
+                                        .getBytes(StandardCharsets.UTF_8)), diagnostic.handlerReads(), sql));
             }
             result.add(new StabilitySample(iteration, calls, stats, analyze));
         }
