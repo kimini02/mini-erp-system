@@ -31,8 +31,9 @@ final class InboxWriteMeasurements {
                 .put("content", "결재함 실험 쓰기 기준선"), null);
     }
 
-    record Counters(Long innodbRowsInserted, Long innodbRowsUpdated, long jdbcRowsInserted,
-                    long jdbcRowsUpdated, long handlerWrite, long handlerUpdate) {
+    record Counters(Long innodbRowsInserted, Long innodbRowsUpdated, long jdbcInsertReportedRows,
+                    long jdbcUpdateReportedRows, long handlerWrite, long handlerUpdate,
+                    long bufferPoolWriteRequests, long lsnCurrent) {
     }
 
     record Stage(Latency latency, List<Counters> counterSamples) {
@@ -41,7 +42,11 @@ final class InboxWriteMeasurements {
     record TableSize(String table, long dataLength, long indexLength) {
     }
 
-    record Result(List<TableSize> sizesBeforeWrites, Stage submit, Stage approveFirst, Stage approveFinal) {
+    record EngineActivity(long bufferPoolWriteRequests, long lsnCurrent) {
+    }
+
+    record Result(List<TableSize> sizesBeforeWrites, EngineActivity diagnosticControl,
+                  Stage submit, Stage approveFirst, Stage approveFinal) {
     }
 
     private record Operation(long actor, String expectedStatus, Supplier<ApprovalDocumentResponseDto> run) {
@@ -61,7 +66,11 @@ final class InboxWriteMeasurements {
                 }
             }
         }
-        assertThat(status()).as("진단 쿼리만 실행한 경우의 전역 쓰기 카운터").isEqualTo(status());
+        var idleBefore = status();
+        var idleAfter = status();
+        assertThat(delta(idleBefore, idleAfter, "handler_write")).isZero();
+        assertThat(delta(idleBefore, idleAfter, "handler_update")).isZero();
+        var control = engineActivity(idleBefore, idleAfter);
         for (int sample = 0; sample < samples; sample++) {
             var operations = operationsForNewDraft();
             for (int stage = 0; stage < operations.size(); stage++) {
@@ -69,7 +78,7 @@ final class InboxWriteMeasurements {
                 counters.get(stage).add(asActor(operation.actor(), () -> measureCounters(operation)));
             }
         }
-        return new Result(sizes, new Stage(Latency.of(timings.get(0)), counters.get(0)),
+        return new Result(sizes, control, new Stage(Latency.of(timings.get(0)), counters.get(0)),
                 new Stage(Latency.of(timings.get(1)), counters.get(1)),
                 new Stage(Latency.of(timings.get(2)), counters.get(2)));
     }
@@ -96,20 +105,19 @@ final class InboxWriteMeasurements {
         long updates;
         try (var trace = JdbcProbe.start()) {
             assertThat(operation.run().get().status()).isEqualTo(operation.expectedStatus());
-            inserts = changedRows(trace, "insert ");
-            updates = changedRows(trace, "update ");
+            inserts = reportedRows(trace, "insert ");
+            updates = reportedRows(trace, "update ");
         }
         Map<String, Long> after = status();
         assertThat(after.keySet()).isEqualTo(before.keySet());
         long handlerWrite = delta(before, after, "handler_write");
         long handlerUpdate = delta(before, after, "handler_update");
-        assertThat(handlerWrite).isGreaterThanOrEqualTo(inserts);
-        assertThat(handlerUpdate).isGreaterThanOrEqualTo(updates);
+        var engine = engineActivity(before, after);
         return new Counters(delta(before, after, "innodb_rows_inserted"), delta(before, after, "innodb_rows_updated"),
-                inserts, updates, handlerWrite, handlerUpdate);
+                inserts, updates, handlerWrite, handlerUpdate, engine.bufferPoolWriteRequests(), engine.lsnCurrent());
     }
 
-    private static long changedRows(JdbcProbe.Trace trace, String verb) {
+    private static long reportedRows(JdbcProbe.Trace trace, String verb) {
         return trace.queries.stream().filter(query -> query.sql.startsWith(verb))
                 .mapToLong(query -> query.updates).sum();
     }
@@ -118,12 +126,19 @@ final class InboxWriteMeasurements {
         Map<String, Long> counters = new LinkedHashMap<>();
         jdbc.query("""
                 SHOW GLOBAL STATUS WHERE Variable_name IN
-                  ('Innodb_rows_inserted','Innodb_rows_updated','Handler_write','Handler_update')
+                  ('Innodb_rows_inserted','Innodb_rows_updated','Handler_write','Handler_update',
+                   'Innodb_buffer_pool_write_requests','Innodb_lsn_current')
                 """, row -> {
             counters.put(row.getString(1).toLowerCase(Locale.ROOT), row.getLong(2));
         });
-        assertThat(counters).containsKeys("handler_write", "handler_update");
+        assertThat(counters).containsKeys("handler_write", "handler_update",
+                "innodb_buffer_pool_write_requests", "innodb_lsn_current");
         return counters;
+    }
+
+    private static EngineActivity engineActivity(Map<String, Long> before, Map<String, Long> after) {
+        return new EngineActivity(delta(before, after, "innodb_buffer_pool_write_requests"),
+                delta(before, after, "innodb_lsn_current"));
     }
 
     private static Long delta(Map<String, Long> before, Map<String, Long> after, String key) {

@@ -21,6 +21,7 @@ final class InboxExperimentSummary {
                     .append("\n- 사원 ").append(period.dataset().employees())
                     .append("명, 문서 ").append(period.dataset().documents())
                     .append("건, 결재·참조 줄 ").append(period.dataset().lines()).append("개")
+                    .append("\n- 문서번호 검색어 ").append(period.documentNumberQuery())
                     .append("\n- 상태 분포 ").append(period.dataset().states()).append("\n\n");
             appendReads(result, period);
             appendStability(result, period);
@@ -64,8 +65,9 @@ final class InboxExperimentSummary {
     }
 
     private static void appendWrites(StringBuilder result, InboxWriteMeasurements.Result writes) {
-        result.append("\n| 쓰기 | 중앙값 ms | 최대 ms | INSERT 영향 행 | UPDATE 영향 행 | Handler_write | Handler_update |\n")
-                .append("| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n");
+        result.append("\n| 쓰기 | 중앙값 ms | 최대 ms | INSERT JDBC 행 | UPDATE JDBC 행"
+                        + " | Handler_write | Handler_update | 버퍼 풀 쓰기 요청 | LSN 증가 |\n")
+                .append("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n");
         writeLatency(result, "상신", writes.submit());
         writeLatency(result, "첫 승인", writes.approveFirst());
         writeLatency(result, "최종 승인", writes.approveFinal());
@@ -80,12 +82,14 @@ final class InboxExperimentSummary {
     private static void writeLatency(StringBuilder result, String label, InboxWriteMeasurements.Stage stage) {
         var latency = stage.latency();
         var counters = stage.counterSamples();
-        result.append(String.format(Locale.ROOT, "| %s | %.3f | %.3f | %s | %s | %s | %s |%n",
+        result.append(String.format(Locale.ROOT, "| %s | %.3f | %.3f | %s | %s | %s | %s | %s | %s |%n",
                 label, latency.medianMs(), latency.maxMs(),
-                range(counters, InboxWriteMeasurements.Counters::jdbcRowsInserted),
-                range(counters, InboxWriteMeasurements.Counters::jdbcRowsUpdated),
+                range(counters, InboxWriteMeasurements.Counters::jdbcInsertReportedRows),
+                range(counters, InboxWriteMeasurements.Counters::jdbcUpdateReportedRows),
                 range(counters, InboxWriteMeasurements.Counters::handlerWrite),
-                range(counters, InboxWriteMeasurements.Counters::handlerUpdate)));
+                range(counters, InboxWriteMeasurements.Counters::handlerUpdate),
+                range(counters, InboxWriteMeasurements.Counters::bufferPoolWriteRequests),
+                range(counters, InboxWriteMeasurements.Counters::lsnCurrent)));
     }
 
     private static <T> String range(List<T> values, ToLongFunction<T> extract) {

@@ -72,6 +72,7 @@ class ApprovalInboxExperiment {
     }
 
     record Period(int years, Map<String, Object> database, InboxExperimentData.Dataset dataset,
+                  String documentNumberQuery,
                   List<InboxReadMeasurements.ReadResult> reads,
                   List<InboxReadMeasurements.StabilitySample> stability, InboxWriteMeasurements.Result writes) {
     }
@@ -103,7 +104,6 @@ class ApprovalInboxExperiment {
 
     private Period measurePeriod(int years, Settings settings, Path output) throws Exception {
         try (var database = new MariaDBContainer<>("mariadb:10.11").withDatabaseName("inbox_experiment")
-                .withUrlParam("useAffectedRows", "true")
                 .withCommand("--innodb-buffer-pool-size=512M", "--character-set-server=utf8mb4",
                         "--collation-server=" + COLLATION)) {
             database.start();
@@ -143,6 +143,7 @@ class ApprovalInboxExperiment {
                         settings.teams(), settings.teamSize(), settings.seed(),
                         LocalDateTime.parse(settings.seoulReference()));
                 var dataset = fixture.load(years);
+                String documentNumberQuery = documentNumberQuery(jdbc);
                 System.out.printf("INBOX_EXPERIMENT_DATA years=%d employees=%d documents=%d lines=%d%n",
                         years, dataset.employees(), dataset.documents(), dataset.lines());
                 var json = context.getBean(ObjectMapper.class);
@@ -152,16 +153,26 @@ class ApprovalInboxExperiment {
                 try (var connection = dataSource.getConnection()) {
                     var session = new SingleConnectionDataSource(connection, true);
                     var measure = new InboxReadMeasurements(new NamedParameterJdbcTemplate(session), json, output,
-                            settings.warmups(), settings.samples());
+                            settings.warmups(), settings.samples(), documentNumberQuery);
                     measure.analyzeTables();
                     reads = measure.measure();
                     stability = measure.stability(settings.stabilityRuns());
                 }
                 var writes = new InboxWriteMeasurements(jdbc, context.getBean(DocumentService.class), json)
                         .measure(settings.warmups(), settings.writeSamples());
-                return new Period(years, metadata, dataset, reads, stability, writes);
+                return new Period(years, metadata, dataset, documentNumberQuery, reads, stability, writes);
             }
         }
+    }
+
+    private static String documentNumberQuery(JdbcTemplate jdbc) {
+        // Prefer a finished document from the measured leader's team so both approvers have a hit.
+        String number = jdbc.queryForObject("""
+                SELECT doc_no FROM approval_documents WHERE doc_no IS NOT NULL
+                ORDER BY (status IN ('APPROVED','REJECTED')) DESC, (drafter_id=?) DESC, id DESC LIMIT 1
+                """, String.class, InboxExperimentData.EMPLOYEE);
+        assertThat(number).hasSizeGreaterThan(1);
+        return number.substring(0, number.length() - 1);
     }
 
     private static String revision() throws IOException, InterruptedException {

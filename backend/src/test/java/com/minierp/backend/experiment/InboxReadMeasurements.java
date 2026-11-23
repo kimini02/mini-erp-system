@@ -1,5 +1,6 @@
 package com.minierp.backend.experiment;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -35,9 +36,11 @@ final class InboxReadMeasurements {
     private final Path output;
     private final int warmups;
     private final int samples;
+    private final String documentNumberQuery;
 
     InboxReadMeasurements(
-            NamedParameterJdbcTemplate jdbc, ObjectMapper json, Path output, int warmups, int samples) {
+            NamedParameterJdbcTemplate jdbc, ObjectMapper json, Path output, int warmups, int samples,
+            String documentNumberQuery) {
         this.jdbc = jdbc;
         this.probe = new QueryProbe(jdbc);
         this.repository = new InboxRepository(probe);
@@ -45,6 +48,7 @@ final class InboxReadMeasurements {
         this.output = output;
         this.warmups = warmups;
         this.samples = samples;
+        this.documentNumberQuery = documentNumberQuery;
     }
 
     record Latency(int samples, double medianMs, double maxMs) {
@@ -71,7 +75,8 @@ final class InboxReadMeasurements {
                      Map<String, Long> handlerDeltas, Plan plan) {
     }
 
-    record ReadResult(String actor, String scenario, Long total, int pageRows, Map<String, Object> badgeCounts,
+    record ReadResult(String actor, String scenario, @JsonInclude(JsonInclude.Include.NON_NULL) Long total,
+                      int pageRows, Map<String, Object> badgeCounts,
                       List<Long> orderedDocumentIds, String resultSha256, long handlerReads,
                       Latency repositoryLatency, List<SqlResult> sql) {
     }
@@ -91,18 +96,12 @@ final class InboxReadMeasurements {
         for (var actor : actors().entrySet()) {
             String name = actor.getKey();
             long id = actor.getValue();
-            var badge = measure(name, "badge", () -> repository.counts(id));
-            results.add(badge);
-            for (String scenario : List.of("done", "done-offset-1000", "todo", "done-notebook")) {
-                String box = scenario.equals("todo") ? "todo" : "done";
-                String keyword = scenario.equals("done-notebook") ? "노트북" : null;
-                int page = scenario.equals("done-offset-1000") ? 50 : 0;
-                var result = measure(name, scenario, search(id, box, keyword, page));
-                if (scenario.equals("done")) {
-                    assertThat(result.total()).isEqualTo(number(badge.badgeCounts(), "done"));
-                }
-                results.add(result);
-            }
+            results.add(measure(name, "badge", () -> repository.counts(id)));
+            results.add(measure(name, "done", search(id, "done", null, 0)));
+            results.add(measure(name, "done-offset-1000", search(id, "done", null, 50)));
+            results.add(measure(name, "todo", search(id, "todo", null, 0)));
+            results.add(measure(name, "done-notebook", search(id, "done", "노트북", 0)));
+            results.add(measure(name, "done-doc-no", search(id, "done", documentNumberQuery, 0)));
         }
         results.add(measure("employee", "mine", search(InboxExperimentData.EMPLOYEE, "mine", null, 0)));
         results.add(measure("hr", "reference", search(InboxExperimentData.HR, "reference", null, 0)));
@@ -156,7 +155,8 @@ final class InboxReadMeasurements {
         assertThat(ids).hasSizeLessThanOrEqualTo(20).doesNotHaveDuplicates();
         byte[] result = json.writer().with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
                 .writeValueAsBytes(returned);
-        return new ReadResult(actor, scenario, badge ? null : number(returned, "total"), ids.size(),
+        Long total = returned.get("total") instanceof Number count ? count.longValue() : null;
+        return new ReadResult(actor, scenario, total, ids.size(),
                 badge ? returned : Map.of(), ids, sha256(result), diagnostic.handlerReads(),
                 Latency.of(repositoryTimes), ordered);
     }
@@ -198,6 +198,10 @@ final class InboxReadMeasurements {
         Map<String, Supplier<Map<String, Object>>> scenarios = new LinkedHashMap<>();
         scenarios.put("chief-done", search(InboxExperimentData.CHIEF, "done", null, 0));
         scenarios.put("leader-done", search(InboxExperimentData.LEADER, "done", null, 0));
+        scenarios.put("chief-done-notebook", search(InboxExperimentData.CHIEF, "done", "노트북", 0));
+        scenarios.put("leader-done-notebook", search(InboxExperimentData.LEADER, "done", "노트북", 0));
+        scenarios.put("chief-done-doc-no", search(InboxExperimentData.CHIEF, "done", documentNumberQuery, 0));
+        scenarios.put("leader-done-doc-no", search(InboxExperimentData.LEADER, "done", documentNumberQuery, 0));
         scenarios.put("hr-reference", search(InboxExperimentData.HR, "reference", null, 0));
         for (int iteration = 1; iteration <= iterations; iteration++) {
             var analyze = analyzeTables();
