@@ -39,10 +39,16 @@ final class InboxReadMeasurements {
     private final int samples;
     private final String documentNumberQuery;
     private final String exactDocumentNumberQuery;
+    private final InboxBadgeQueries.Variant badge;
+    private final boolean badgeDepth;
 
     InboxReadMeasurements(
             NamedParameterJdbcTemplate jdbc, ObjectMapper json, Path output, int warmups, int samples,
-            String documentNumberQuery, String exactDocumentNumberQuery, Consumer<InboxRepository> configure) {
+            String documentNumberQuery, String exactDocumentNumberQuery, Consumer<InboxRepository> configure,
+            String badgeName) {
+        // 배지 비교를 지정한 실행만 계획 분포와 EXPLAIN 원본을 추가로 남긴다.
+        this.badgeDepth = badgeName != null;
+        this.badge = InboxBadgeQueries.Variant.of(badgeDepth ? badgeName : "current");
         this.jdbc = jdbc;
         this.probe = new QueryProbe(jdbc);
         this.repository = new InboxRepository(probe);
@@ -101,7 +107,7 @@ final class InboxReadMeasurements {
         for (var actor : actors().entrySet()) {
             String name = actor.getKey();
             long id = actor.getValue();
-            results.add(measure(name, "badge", () -> repository.counts(id)));
+            results.add(measure(name, "badge", badgeCall(id)));
             results.add(measure(name, "done", search(id, "done", null, 0)));
             results.add(measure(name, "done-offset-1000", search(id, "done", null, 50)));
             results.add(measure(name, "todo", search(id, "todo", null, 0)));
@@ -112,6 +118,10 @@ final class InboxReadMeasurements {
         results.add(measure("employee", "mine", search(InboxExperimentData.EMPLOYEE, "mine", null, 0)));
         results.add(measure("hr", "reference", search(InboxExperimentData.HR, "reference", null, 0)));
         return results;
+    }
+
+    private Supplier<Map<String, Object>> badgeCall(long actor) {
+        return () -> badge.counts(probe, repository, actor);
     }
 
     private Supplier<Map<String, Object>> search(long actor, String box, String keyword, int page) {
@@ -181,8 +191,12 @@ final class InboxReadMeasurements {
         List<SqlResult> result = new ArrayList<>();
         for (Query query : diagnostic.calls()) {
             var key = query.key();
-            var plan = plan(query, filenamePrefix + "-sql" + key.order() + "-"
-                    + key.sqlSha256().substring(0, 12) + ".json");
+            String filename = filenamePrefix + "-sql" + key.order() + "-" + key.sqlSha256().substring(0, 12);
+            var plan = plan(query, filename + ".json");
+            if (badgeDepth && filenamePrefix.endsWith("-badge")) {
+                Files.writeString(output.resolve(filename + ".explain.json"),
+                        jdbc.queryForObject("EXPLAIN FORMAT=JSON " + query.sql(), query.bindings(), String.class));
+            }
             result.add(new SqlResult(key.order(), key.sqlSha256(), null,
                     sum(query.handlerDeltas()), query.handlerDeltas(), plan));
         }
@@ -214,6 +228,9 @@ final class InboxReadMeasurements {
         scenarios.put("chief-done-doc-no-exact", search(InboxExperimentData.CHIEF, "done", exactDocumentNumberQuery, 0));
         scenarios.put("leader-done-doc-no-exact", search(InboxExperimentData.LEADER, "done", exactDocumentNumberQuery, 0));
         scenarios.put("hr-reference", search(InboxExperimentData.HR, "reference", null, 0));
+        if (badgeDepth) {
+            actors().forEach((name, id) -> scenarios.put(name + "-badge", badgeCall(id)));
+        }
         for (int iteration = 1; iteration <= iterations; iteration++) {
             var analyze = analyzeTables();
             var stats = jdbc.getJdbcTemplate().queryForList("""

@@ -1,5 +1,6 @@
 package com.minierp.backend.experiment;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minierp.backend.BackendApplication;
 import com.minierp.backend.domain.approval.service.ApprovalLineResolver;
@@ -50,7 +51,9 @@ class ApprovalInboxExperiment {
     private static final String COLLATION = "utf8mb4_unicode_ci";
 
     record Settings(List<Integer> years, int teams, int teamSize, long seed, String seoulReference,
-                    int warmups, int samples, int stabilityRuns, int writeSamples, int months, boolean slice) {
+                    int warmups, int samples, int stabilityRuns, int writeSamples, int months, boolean slice,
+                    @JsonInclude(JsonInclude.Include.NON_NULL) String badge, List<String> ddl, boolean bulkWrites,
+                    int bulkDocuments, int bulkRounds, boolean dumpOnly) {
         static Settings read() {
             var years = Arrays.stream(System.getProperty("inbox.years", "1,3,5").split(","))
                     .map(String::trim).map(Integer::parseInt).toList();
@@ -60,11 +63,19 @@ class ApprovalInboxExperiment {
             assertThat(size).as("팀장·인사 담당·일반 사원").isGreaterThanOrEqualTo(3);
             int months = Integer.parseInt(System.getProperty("inbox.months", "0"));
             assertThat(months).isIn(0, 6, 12);
+            String badge = System.getProperty("inbox.badge");
+            if (badge != null) {
+                InboxBadgeQueries.Variant.of(badge);
+            }
+            var ddl = Arrays.stream(System.getProperty("inbox.ddl", "").split(";"))
+                    .map(String::strip).filter(statement -> !statement.isEmpty()).toList();
             return new Settings(years, teams, size, Long.getLong("inbox.seed", 42L),
                     LocalDateTime.parse(System.getProperty("inbox.reference", "2026-11-22T09:00:00")).toString(),
                     positive("inbox.warmups", 3), positive("inbox.samples", 15),
                     positive("inbox.stabilityRuns", 12), positive("inbox.writeSamples", 15), months,
-                    Boolean.getBoolean("inbox.slice"));
+                    Boolean.getBoolean("inbox.slice"), badge, ddl, Boolean.getBoolean("inbox.bulkWrites"),
+                    positive("inbox.bulkDocuments", 1500), positive("inbox.bulkRounds", 10),
+                    Boolean.getBoolean("inbox.dumpOnly"));
         }
 
         private static int positive(String property, int defaultValue) {
@@ -77,7 +88,16 @@ class ApprovalInboxExperiment {
     record Period(int years, Map<String, Object> database, InboxExperimentData.Dataset dataset,
                   String documentNumberQuery, String exactDocumentNumberQuery,
                   List<InboxReadMeasurements.ReadResult> reads,
-                  List<InboxReadMeasurements.StabilitySample> stability, InboxWriteMeasurements.Result writes) {
+                  List<InboxReadMeasurements.StabilitySample> stability, InboxWriteMeasurements.Result writes,
+                  @JsonInclude(JsonInclude.Include.NON_NULL) Depth depth) {
+    }
+
+    record AppliedDdl(String statement, double millis) {
+    }
+
+    record Depth(List<AppliedDdl> ddl, List<Map<String, Object>> indexPages, List<Map<String, Object>> tableBytes,
+                 InboxBadgeEquivalence.Result equivalence,
+                 @JsonInclude(JsonInclude.Include.NON_NULL) InboxBulkWriteMeasurements.Result bulkWrites) {
     }
 
     record Run(String startedUtc, String commit, Map<String, Object> host, Settings settings, List<Period> periods) {
@@ -97,7 +117,14 @@ class ApprovalInboxExperiment {
         List<Period> periods = new ArrayList<>();
         for (int years : settings.years()) {
             Path plans = Files.createDirectory(output.resolve(years + "y"));
-            periods.add(measurePeriod(years, settings, plans));
+            var period = measurePeriod(years, settings, plans);
+            if (period != null) {
+                periods.add(period);
+            }
+        }
+        if (settings.dumpOnly()) {
+            System.out.println("INBOX_EXPERIMENT_DUMP " + output.toAbsolutePath());
+            return;
         }
         var run = new Run(started.toString(), revision, host, settings, periods);
         new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(output.resolve("results.json").toFile(), run);
@@ -148,6 +175,16 @@ class ApprovalInboxExperiment {
                         settings.teams(), settings.teamSize(), settings.seed(),
                         LocalDateTime.parse(settings.seoulReference()));
                 var dataset = fixture.load(years);
+                List<AppliedDdl> ddl = new ArrayList<>();
+                for (String statement : settings.ddl()) {
+                    long start = System.nanoTime();
+                    jdbc.execute(statement);
+                    ddl.add(new AppliedDdl(statement, (System.nanoTime() - start) / 1e6));
+                }
+                if (settings.dumpOnly()) {
+                    dump(database, jdbc, output.resolve("inbox.sql"));
+                    return null;
+                }
                 String exactDocumentNumberQuery = documentNumber(jdbc);
                 String documentNumberQuery = exactDocumentNumberQuery.substring(0, exactDocumentNumberQuery.length() - 1);
                 System.out.printf("INBOX_EXPERIMENT_DATA years=%d employees=%d documents=%d lines=%d%n",
@@ -155,22 +192,62 @@ class ApprovalInboxExperiment {
                 var json = context.getBean(ObjectMapper.class);
                 List<InboxReadMeasurements.ReadResult> reads;
                 List<InboxReadMeasurements.StabilitySample> stability;
+                List<Map<String, Object>> indexPages;
+                List<Map<String, Object>> tableBytes;
                 // The same physical connection serves repository SQL and both counter snapshots.
                 try (var connection = dataSource.getConnection()) {
                     var session = new SingleConnectionDataSource(connection, true);
                     var measure = new InboxReadMeasurements(new NamedParameterJdbcTemplate(session), json, output,
                             settings.warmups(), settings.samples(), documentNumberQuery, exactDocumentNumberQuery,
-                            context.getAutowireCapableBeanFactory()::autowireBean);
+                            context.getAutowireCapableBeanFactory()::autowireBean, settings.badge());
                     measure.analyzeTables();
+                    indexPages = indexPages(jdbc);
+                    tableBytes = tableBytes(jdbc);
                     reads = measure.measure();
                     stability = measure.stability(settings.stabilityRuns());
+                }
+                Depth depth = null;
+                if (settings.badge() != null) {
+                    var equivalence = InboxBadgeEquivalence.verify(dataSource,
+                            InboxBadgeQueries.Variant.of(settings.badge()),
+                            context.getAutowireCapableBeanFactory()::autowireBean);
+                    var bulkWrites = settings.bulkWrites() ? InboxBulkWriteMeasurements.measure(dataSource,
+                            settings.bulkDocuments(), settings.bulkRounds(),
+                            LocalDateTime.parse(settings.seoulReference())) : null;
+                    depth = new Depth(ddl, indexPages, tableBytes, equivalence, bulkWrites);
                 }
                 var writes = new InboxWriteMeasurements(jdbc, context.getBean(DocumentService.class), json)
                         .measure(settings.warmups(), settings.writeSamples());
                 return new Period(years, metadata, dataset, documentNumberQuery, exactDocumentNumberQuery,
-                        reads, stability, writes);
+                        reads, stability, writes, depth);
             }
         }
+    }
+
+    private static List<Map<String, Object>> indexPages(JdbcTemplate jdbc) {
+        return jdbc.queryForList("""
+                SELECT table_name,index_name,stat_value AS pages,stat_value*@@innodb_page_size AS bytes
+                FROM mysql.innodb_index_stats WHERE database_name=DATABASE() AND stat_name='size'
+                  AND table_name IN ('approval_documents','approval_lines') ORDER BY table_name,index_name
+                """);
+    }
+
+    private static List<Map<String, Object>> tableBytes(JdbcTemplate jdbc) {
+        return jdbc.queryForList("""
+                SELECT TABLE_NAME AS table_name,DATA_LENGTH AS data_bytes,INDEX_LENGTH AS index_bytes
+                FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE()
+                  AND TABLE_NAME IN ('approval_documents','approval_lines') ORDER BY TABLE_NAME
+                """);
+    }
+
+    /** 직접 확인할 수 있게 적재한 합성 데이터를 SQL 파일로 꺼낸다. 비밀번호는 컨테이너 안에서만 읽는다. */
+    private static void dump(MariaDBContainer<?> database, JdbcTemplate jdbc, Path target) throws Exception {
+        jdbc.queryForList("ANALYZE TABLE approval_documents,approval_lines,approval_forms,users,positions,departments");
+        var result = database.execInContainer("sh", "-c",
+                "MYSQL_PWD=\"${MARIADB_ROOT_PASSWORD:-$MYSQL_ROOT_PASSWORD}\" mariadb-dump -uroot "
+                        + "--single-transaction --databases inbox_experiment --result-file=/tmp/inbox.sql");
+        assertThat(result.getExitCode()).as(result.getStderr()).isZero();
+        database.copyFileFromContainer("/tmp/inbox.sql", target.toString());
     }
 
     private static String documentNumber(JdbcTemplate jdbc) {

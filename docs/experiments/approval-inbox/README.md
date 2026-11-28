@@ -46,6 +46,20 @@ cd "$copy/backend"
 
 종료 시 `INBOX_EXPERIMENT_RESULTS`로 출력 경로를 표시합니다. Maven 실행 디렉터리 아래 `target/experiments/approval-inbox/<UTC시각>-<커밋>/`에서 `results.json`, `summary.md`, `1y/`·`3y/`·`5y/`의 MariaDB 분석 원본을 볼 수 있습니다. 실패한 실행의 디렉터리에는 일부 계획만 남을 수 있습니다.
 
+## 배지 비교 옵션
+
+배지 대안을 비교할 때만 쓰는 속성입니다. 지정하지 않으면 기존 실험과 같게 동작합니다. 운영 코드와 마이그레이션은 바꾸지 않습니다.
+
+| 속성 | 기본값 | 의미 |
+| --- | --- | --- |
+| `inbox.badge` | 없음 | 배지 시나리오의 SQL. `current`는 운영 `InboxRepository.counts()`, `legacy`는 e799f38의 6개 서브쿼리(SQL 해시로 확인), `rewrite`는 결재선에서 출발하는 재작성입니다. 지정하면 배지를 통계 재수집 구간에도 넣고, `EXPLAIN FORMAT=JSON` 원본(`*.explain.json`)을 남기며, 모든 사원과 경계 사례에서 변경 전 배지와 숫자가 같은지 확인합니다. `current`는 대기함만 비교합니다. |
+| `inbox.ddl` | 없음 | 데이터를 적재한 뒤 실행할 DDL. 여러 문장은 `;`로 나눕니다. 실험 컨테이너에만 적용됩니다. |
+| `inbox.bulkWrites` | `false` | 문서·결재선을 넣고 상태를 두 번 바꾸는 쓰기 비용을 잽니다. `inbox.badge`를 지정해야 합니다. |
+| `inbox.bulkDocuments`, `inbox.bulkRounds` | `1500`, `10` | 라운드당 문서 수(문서마다 결재선 2줄)와 라운드 수 |
+| `inbox.dumpOnly` | `false` | 측정하지 않고 적재한 데이터를 `<연수>y/inbox.sql`로 내보냅니다. [직접 확인하기](hands-on.md)에서 씁니다. |
+
+쓰기 측정은 JDBC 배치로 서비스 계층 없이 실행하고 커밋 시간은 뺍니다. 라운드마다 커밋하므로 행이 쌓입니다. `Handler_write/update`는 인덱스 수를 반영하지 않으므로 인덱스 비용은 redo 위치 증가량(`Innodb_lsn_current`), 버퍼 풀 쓰기 요청, 지연으로 비교합니다. 이 측정을 켜면 뒤이어 실행하는 서비스 쓰기 측정은 늘어난 테이블에서 실행되고 `sizesBeforeWrites`에도 늘어난 크기가 남습니다. 적재 직후의 인덱스 크기는 `depth.indexPages`를 봅니다.
+
 ## 데이터 가정
 
 - 대표가 최상위 부서장입니다. 각 팀에 재직 중인 팀장 1명과 사원이 있습니다. 직급은 Flyway 시드 5개를 쓰며 사원 직급은 팀 안에서 고정 분포로 섞습니다. 첫 팀의 첫 일반 사원을 인사 담당으로 정합니다. 마이그레이션이 조건부로 설치하는 휴가 참조 단계는 실험 조직에서 설정합니다.
