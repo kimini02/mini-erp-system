@@ -1,0 +1,81 @@
+run_id,variant,scenario,trial,tx,step,t_ms,duration_ms,affected_rows,note
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,request_start,0.607,,,POST /api/v1/approval-documents/21/submit
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,request_start,0.607,,,POST /api/v1/approval-documents/22/submit
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,tx_begin,10.271,,,isolation=REPEATABLE_READ
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,tx_begin,10.287,,,isolation=REPEATABLE_READ
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,document_read,11.051,0.415,,read status=DRAFT
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,document_read,11.054,0.418,,read status=DRAFT
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,user_lock,11.477,0.331,,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,document_read,11.818,0.311,,read status=DRAFT
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,other_read,12.160,0.294,,select * from approval_forms where code=?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,other_read,12.654,0.459,,select * from approval_form_steps where form_id=? order by step_order
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,other_read,13.107,0.408,,select name from departments where id=?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,other_read,13.595,0.455,,"select parent_id,head_user_id from departments where id=?"
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,other_read,14.066,0.431,,read status=ACTIVE
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,other_read,14.586,0.443,,select * from leave_requests where document_id=?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,other_read,15.192,0.512,,select holiday_date from holidays where holiday_date between ? and ?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,balance_read,15.696,0.427,,read available=2.0
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,overlap_read,16.188,0.419,,read count(*)=0
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,number_upsert,16.692,0.441,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,number_lock,17.118,0.382,,read last_seq=20
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,number_update,17.679,0.517,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,document_lock,18.220,0.445,,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,document_read,18.740,0.465,,read status=DRAFT
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,other_write,19.216,0.391,0,delete from approval_lines where document_id=?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,line_insert,20.119,0.448,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,lines_read,20.525,0.363,,read status=PENDING
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,document_update,21.061,0.465,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,other_read,21.541,0.443,,select * from leave_requests where document_id=?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,other_read,22.049,0.421,,select holiday_date from holidays where holiday_date between ? and ?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,other_write,22.611,0.502,1,update leave_requests set used_days=? where document_id=?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,other_read,23.080,0.435,,select * from leave_requests where document_id=?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,ledger_insert,23.635,0.458,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,document_version_update,24.602,0.450,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,history_insert,26.221,1.186,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,history_insert,27.239,0.555,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,notification_insert,28.026,0.672,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,document_read,28.623,0.530,,read status=IN_PROGRESS
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,other_read,29.327,0.568,,read count(*)=1
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,lines_read,29.781,0.393,,read status=PENDING
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,other_read,30.274,0.424,,read status=ACTIVE
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,other_read,30.764,0.425,,"select h.action,h.actor_id,u.user_name,h.comment,h.created_at from approval_hist"
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,other_read,31.366,0.525,,select * from leave_requests where document_id=?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,user_lock,31.860,20.713,,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,document_read,32.313,0.414,,read status=DRAFT
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,other_read,33.079,0.714,,select * from approval_forms where code=?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,commit,33.239,1.790,,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,other_read,34.206,1.077,,select * from approval_form_steps where form_id=? order by step_order
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,other_read,34.622,0.373,,select name from departments where id=?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,B,response,34.955,,,status=200
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,other_read,35.107,0.450,,"select parent_id,head_user_id from departments where id=?"
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,other_read,35.652,0.494,,read status=ACTIVE
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,other_read,36.086,0.376,,select * from leave_requests where document_id=?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,other_read,36.481,0.320,,select holiday_date from holidays where holiday_date between ? and ?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,balance_read,36.846,0.313,,read available=2.0
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,overlap_read,37.238,0.334,,read count(*)=0
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,number_upsert,37.672,0.367,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,number_lock,38.003,0.295,,read last_seq=21
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,number_update,38.425,0.376,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,document_lock,38.793,0.291,,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,document_read,39.117,0.287,,read status=DRAFT
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,other_write,39.838,0.647,0,delete from approval_lines where document_id=?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,line_insert,40.566,0.295,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,lines_read,40.970,0.362,,read status=PENDING
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,document_update,41.391,0.351,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,other_read,41.744,0.321,,select * from leave_requests where document_id=?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,other_read,42.220,0.369,,select holiday_date from holidays where holiday_date between ? and ?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,other_write,42.586,0.310,1,update leave_requests set used_days=? where document_id=?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,other_read,42.917,0.304,,select * from leave_requests where document_id=?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,ledger_insert,43.435,0.401,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,document_version_update,44.153,0.314,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,history_insert,44.778,0.295,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,history_insert,45.445,0.284,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,notification_insert,45.867,0.339,1,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,document_read,46.244,0.332,,read status=IN_PROGRESS
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,other_read,46.825,0.456,,read count(*)=1
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,lines_read,47.207,0.333,,read status=PENDING
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,other_read,47.623,0.354,,read status=ACTIVE
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,other_read,48.162,0.470,,"select h.action,h.actor_id,u.user_name,h.comment,h.created_at from approval_hist"
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,other_read,48.636,0.386,,select * from leave_requests where document_id=?
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,commit,49.412,0.680,,
+20261129T051521Z-matrix-V4-7d68d93,V4,S3a,1,A,response,50.500,,,status=200

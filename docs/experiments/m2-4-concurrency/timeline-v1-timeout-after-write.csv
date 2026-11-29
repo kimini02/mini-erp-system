@@ -1,0 +1,14 @@
+run_id,variant,scenario,trial,tx,step,t_ms,duration_ms,affected_rows,note
+20261129T051239Z-timeout-V1-7d68d93,V1,T5-approve-next-approver-row,1,A,request_start,1.008,,,POST /api/v1/approval-documents/19/approve
+20261129T051239Z-timeout-V1-7d68d93,V1,T5-approve-next-approver-row,1,A,tx_begin,16.145,,,isolation=READ_COMMITTED
+20261129T051239Z-timeout-V1-7d68d93,V1,T5-approve-next-approver-row,1,A,document_read,17.171,0.837,,read status=IN_PROGRESS
+20261129T051239Z-timeout-V1-7d68d93,V1,T5-approve-next-approver-row,1,A,permission_check,18.162,0.842,,read count(*)=1
+20261129T051239Z-timeout-V1-7d68d93,V1,T5-approve-next-approver-row,1,A,user_lock,18.642,0.404,,
+20261129T051239Z-timeout-V1-7d68d93,V1,T5-approve-next-approver-row,1,A,document_lock,19.025,0.337,,
+20261129T051239Z-timeout-V1-7d68d93,V1,T5-approve-next-approver-row,1,A,document_read,19.652,0.568,,read status=IN_PROGRESS
+20261129T051239Z-timeout-V1-7d68d93,V1,T5-approve-next-approver-row,1,A,lines_read,20.815,0.950,,read status=PENDING status=WAITING
+20261129T051239Z-timeout-V1-7d68d93,V1,T5-approve-next-approver-row,1,A,line_action_update,22.331,0.711,1,
+20261129T051239Z-timeout-V1-7d68d93,V1,T5-approve-next-approver-row,1,A,lines_read,23.415,0.813,,read status=APPROVED status=WAITING
+20261129T051239Z-timeout-V1-7d68d93,V1,T5-approve-next-approver-row,1,A,next_line_update,3039.932,3016.262,,SQL error 1205 state=HY000 SQLException: (conn=4) Lock wait timeout exceeded; try restarting transaction
+20261129T051239Z-timeout-V1-7d68d93,V1,T5-approve-next-approver-row,1,A,rollback,3045.525,3.930,,
+20261129T051239Z-timeout-V1-7d68d93,V1,T5-approve-next-approver-row,1,A,response,3068.303,,,status=500

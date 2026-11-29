@@ -1,0 +1,26 @@
+diff --git a/backend/src/main/java/com/minierp/backend/domain/approval/repository/DocumentStore.java b/backend/src/main/java/com/minierp/backend/domain/approval/repository/DocumentStore.java
+index d2743fd..4dfa347 100644
+--- a/backend/src/main/java/com/minierp/backend/domain/approval/repository/DocumentStore.java
++++ b/backend/src/main/java/com/minierp/backend/domain/approval/repository/DocumentStore.java
+@@ -113,7 +113,7 @@ public class DocumentStore {
+ 
+     public int updateAction(Object id, String status, LocalDateTime now, String comment) {
+         return db.update(
+-                "UPDATE approval_lines SET status=:status,acted_at=:now,comment=:comment WHERE id=:id AND status='PENDING'",
++                "UPDATE approval_lines SET status=:status,acted_at=:now,comment=:comment WHERE id=:id",
+                 map("id", id, "status", status, "now", now, "comment", comment));
+     }
+ 
+diff --git a/backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java b/backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java
+index 36c9e1f..0f2b9bb 100644
+--- a/backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java
++++ b/backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java
+@@ -64,7 +64,7 @@ public class DocumentService {
+     }
+ 
+     private void lockUser(long id) {
+-        store.lockUser(id);
++        // 실험 변형: 사용자 행 잠금 제거
+     }
+ 
+     private Map<String, Object> lockDocument(long id) {
