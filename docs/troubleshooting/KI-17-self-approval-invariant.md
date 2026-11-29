@@ -6,7 +6,7 @@
 
 일반 사원이 GENERAL의 직접 지정 결재선에 본인만 넣으면 SKIPPED(SELF) 한 줄만 생기고 문서는 즉시 APPROVED가 됐다. ROLE의 유일한 담당자가 본인이거나 USER가 본인을 가리켜도 같은 결과였다. 본인과 다른 사람을 함께 직접 지정하면 본인은 빠지고 나머지 결재가 진행됐지만, 직접 지정 입구에서 본인을 거절한다는 계약이 없었다.
 
-시작점은 develop `fbcebd4a936d2357b75de6fe05f889fee5126e0a`, 작업 브랜치는 `fix/self-approval-invariant`다. 실행은 작업 트리 밖 archive와 MariaDB·Redis Testcontainers만 사용했다. 실제 개발 DB·Redis·서버·SMTP에는 접속하지 않았다.
+시작점은 develop `2f294d31ef55dab22143ac10e6d2335b43485cbf`, 작업 브랜치는 `fix/self-approval-invariant`다. 실행은 작업 트리 밖 archive와 MariaDB·Redis Testcontainers만 사용했다. 실제 개발 DB·Redis·서버·SMTP에는 접속하지 않았다.
 
 ## 원인·처음 설계가 단계별로 판단한 이유
 
@@ -60,7 +60,7 @@ A의 7개 입구: CREATE(POST 임시 저장), UPDATE(PUT 임시 수정), PREVIEW
 
 B의 USER·ROLE 각각에서 NEW, RESUBMIT(규칙이 본인으로 바뀐 뒤 복사), REVISED_SUBMIT(복사한 뒤 규칙이 본인으로 바뀜)을 검사한다. 두 복사는 모두 201 DRAFT·새 결재선 0개이며, 이어지는 상신이 422로 차단된다. 실패한 상신 앞뒤 문서·결재선·이력·알림·연차 원장 행 수가 같다. 원본은 REJECTED, 복사본은 DRAFT로 남는다. A의 직접 지정 본인 RESUBMIT은 계속 400이며, 새 문서가 없고 기존 선 내용까지 같음을 확인한다.
 
-## 초기 구현의 수정 전 실패·수정 후 검증 (fb62706)
+## 초기 구현의 수정 전 실패·수정 후 검증 (be4fe76)
 
 아래 33개·406개 결과와 초기 변이 결과는 최초 구현 당시 기록이다. 당시 USER·ROLE의 RESUBMIT을 422로 기대한 부분은 잘못된 계약이었으며, 아래 리뷰 보완에서 복사 201·복사본 상신 422로 바로잡았다. 최신 검증은 마지막 리뷰 보완 절을 따른다.
 
@@ -153,7 +153,7 @@ ORDER BY c.id
 
 ### 수정 전 API로 검증
 
-`fbcebd4` 외부 사본의 일회용 MariaDB에서 임시 테스트 `auditOldApiAutoApprovals`를 실행했다. 실제 POST 임시 저장→POST 상신으로 직접 지정 본인·USER 본인·ROLE 본인 문서 3개를 만들었고, 각각 APPROVED인지 단언했다. 비교용으로 타인이 실제 승인한 문서 1개, 최상위 대표의 즉시 승인 특근 1개도 만들었다. 위 SELECT를 그대로 읽어 실행했다.
+`2f294d3` 외부 사본의 일회용 MariaDB에서 임시 테스트 `auditOldApiAutoApprovals`를 실행했다. 실제 POST 임시 저장→POST 상신으로 직접 지정 본인·USER 본인·ROLE 본인 문서 3개를 만들었고, 각각 APPROVED인지 단언했다. 비교용으로 타인이 실제 승인한 문서 1개, 최상위 대표의 즉시 승인 특근 1개도 만들었다. 위 SELECT를 그대로 읽어 실행했다.
 
 ```text
 KI17_OLD_API_AUDIT unsafe_created=3 unsafe_found=3 safe_created=2 safe_excluded=2
@@ -195,9 +195,9 @@ responses.json    2e2acc5d706ea90531d44a7f957938f5e9a67a0d3e049d8fde0fc8b41dddce
 masked-fields.txt 7c4c8e12a7287aafc91ce4073f0ab047be4086f390cd26bc9901669acee5156e
 ```
 
-초기 구현 fb62706에서 `rejectWithdrawAndResubmitKeepLedgerInvariantAndOriginalDocument`는 272→276회였다. 재기안 복사에서 불필요하게 규칙을 확인해 양식 단계·부서명·부서장·사원 조회가 각 1회 추가된 회귀였다. 이번 리뷰 보완으로 복사 시 규칙 해석을 제거했으며 재측정 수치는 아래 보완 절에 남긴다. 별도의 동시 문서번호 테스트에서 `select @@session.tx_isolation`만 6→5회로 달랐다(총 369→368). 해당 연결 초기화/트랜잭션 조회의 실행 시점 차이는 이번 기록으로 원인을 확정하지 않았으며, 쿼리를 제거하거나 비교 규칙을 느슨하게 바꾸지 않았다. 기존 응답 137건의 차이 0과 전체 SQL 동일성은 구별한다.
+초기 구현 be4fe76에서 `rejectWithdrawAndResubmitKeepLedgerInvariantAndOriginalDocument`는 272→276회였다. 재기안 복사에서 불필요하게 규칙을 확인해 양식 단계·부서명·부서장·사원 조회가 각 1회 추가된 회귀였다. 이번 리뷰 보완으로 복사 시 규칙 해석을 제거했으며 재측정 수치는 아래 보완 절에 남긴다. 별도의 동시 문서번호 테스트에서 `select @@session.tx_isolation`만 6→5회로 달랐다(총 369→368). 해당 연결 초기화/트랜잭션 조회의 실행 시점 차이는 이번 기록으로 원인을 확정하지 않았으며, 쿼리를 제거하거나 비교 규칙을 느슨하게 바꾸지 않았다. 기존 응답 137건의 차이 0과 전체 SQL 동일성은 구별한다.
 
-## 초기 구현의 전체 실행·기준선·커밋 (fb62706)
+## 초기 구현의 전체 실행·기준선·커밋 (be4fe76)
 
 | 검증 | 결과 |
 |---|---|
@@ -209,7 +209,7 @@ masked-fields.txt 7c4c8e12a7287aafc91ce4073f0ab047be4086f390cd26bc9901669acee515
 | 기록 전/후 기존 3개 클래스 | 각각 20/0/0/0; 응답 137건 전후 차이 0 |
 | 프론트 | build·lint exit 0; 실제 결재선 컴포넌트 렌더링 후보 검사 통과 |
 
-서버 커밋: `2f09adce99a2c950c4ebc78a693634f028756c63` — `fix(api): 직접 지정 본인 결재 차단과 결재자 0명 검증`.
+서버 커밋: `33411514a2c91a2fc7b0d6c417dc6c39ecadd9f3` — `fix(api): 직접 지정 본인 결재 차단과 결재자 0명 검증`.
 
 변경 파일 4개: ApprovalLineResolver.java, DocumentService.java, 신규 SelfApprovalInvariantTest.java, 신규 테스트 리소스 approval/self-approval-audit.sql. 이 보고서는 별도 `docs: KI-17 자기 승인 재현과 검증 기록` 커밋이다. 화면은 기존 필터가 충족해 변경 커밋이 없다.
 
@@ -255,7 +255,7 @@ LEAVE를 사원이 상신하고 팀장이 반려한 뒤 최상위 부서장을 �
 
 ### 수정 전 실패 출력
 
-`fb62706` 외부 archive에 변경한 테스트만 넣고 Java 17·UTC·Testcontainers로 먼저 실행했다. 34개 중 정확히 아래 3개가 실패했다.
+`be4fe76` 외부 archive에 변경한 테스트만 넣고 Java 17·UTC·Testcontainers로 먼저 실행했다. 34개 중 정확히 아래 3개가 실패했다.
 
 ```text
 ruleSelfWithoutPendingIsRejectedAtPreviewAndSubmission(String, String)[2] (USER/RESUBMIT)
@@ -276,7 +276,7 @@ USER·ROLE의 RESUBMIT 행은 복사 201 DRAFT·결재선 0개를 확인한 뒤,
 
 | 실행 | 테스트/실패/오류/건너뜀 | Maven 시간·설명 |
 |---|---|---|
-| 수정 전 fb62706 + 변경 테스트 | 34/3/0/0 | 25.694 s; USER·ROLE 복사와 공석 LEAVE 복사 201 기대 실패 |
+| 수정 전 be4fe76 + 변경 테스트 | 34/3/0/0 | 25.694 s; USER·ROLE 복사와 공석 LEAVE 복사 201 기대 실패 |
 | 수정 후 KI-17 + 기존 KI-15 | 54/0/0/0 | 32.311 s; KI-17 34개 + KI-15 20개 |
 | A만 끈 외부 변이 사본 | 34/15/0/0 | 35.833 s; 기대한 검증 실패, 종료 코드 1 |
 | B만 끈 외부 변이 사본 | 34/11/0/0 | 58.126 s; 기대한 검증 실패, 종료 코드 1 |

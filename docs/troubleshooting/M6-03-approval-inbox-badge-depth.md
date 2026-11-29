@@ -11,7 +11,7 @@
 | 안 | 숫자 | 읽기(대표 / 팀장) | 지연 ms(대표 / 팀장) | 결재선 INSERT / 상태 UPDATE의 redo | 늘어나는 인덱스 | 결과 동일성 | 필요한 변경 |
 | --- | --- | ---: | ---: | --- | --- | --- | --- |
 | 채택안(대기함만) | 1개 | 326 / 281 | 0.48~0.78 / 0.62~0.64 | 기준 | 없음 | 대기 숫자 같음 | 이미 반영 |
-| 변경 전 | 6개 | 368,346 / 22,291 | 44.02~48.29 / 10.57~11.65 | 기준 | 없음 | (비교 대상) | `ecb0908` 되돌리기 |
+| 변경 전 | 6개 | 368,346 / 22,291 | 44.02~48.29 / 10.57~11.65 | 기준 | 없음 | (비교 대상) | `499d1af` 되돌리기 |
 | X1 결재선 인덱스 | 6개 | 140,540 / 19,084 | 23.03~33.66 / 6.72~6.86 | +23% / +12% | 4.7 MB | 같음 | 되돌리기 + 마이그레이션 |
 | X2 재작성 | 6개 | 90,610 / 6,530 | 29.66~42.09 / 6.21~9.16 | 기준 | 없음 | 같음 | 되돌리기 + SQL 재작성 |
 | X3 재작성+인덱스 | 6개 | 45,490 / 6,530 | 23.69~25.18 / 3.73~3.84 | +23% / +12% | 4.7 MB | 같음 | 되돌리기 + SQL 재작성 + 마이그레이션 |
@@ -19,7 +19,7 @@
 
 ## 1. 원인: 변경 전 배지 쿼리의 실행 계획
 
-대상은 e799f38의 `InboxRepository.counts()`다. 실험 코드의 SQL이 그때와 문자 하나까지 같은지 SQL SHA-256(`412210589f16…`)으로 확인했고, 읽기 수와 결과 해시도 [비교 보고서](M6-03-approval-inbox-improvement.md)의 수정 전(30c151e) 측정과 1·3·5년 × 대표·팀장·사원에서 모두 같았다. 6개 함을 `SELECT`의 스칼라 서브쿼리 6개로 센다. 함마다 `approval_documents d`에 `EXISTS (approval_lines l …)`를 거는 구조다(내 기안·임시 보관은 문서만 본다).
+대상은 784387d의 `InboxRepository.counts()`다. 실험 코드의 SQL이 그때와 문자 하나까지 같은지 SQL SHA-256(`412210589f16…`)으로 확인했고, 읽기 수와 결과 해시도 [비교 보고서](M6-03-approval-inbox-improvement.md)의 수정 전(af757ed) 측정과 1·3·5년 × 대표·팀장·사원에서 모두 같았다. 6개 함을 `SELECT`의 스칼라 서브쿼리 6개로 센다. 함마다 `approval_documents d`에 `EXISTS (approval_lines l …)`를 거는 구조다(내 기안·임시 보관은 문서만 본다).
 
 표는 정식 측정의 5년 `EXPLAIN FORMAT=JSON`(예상 rows)과 `ANALYZE FORMAT=JSON`(r_rows, r_loops)에서 만들었다. 함별 읽기 수는 서브쿼리를 하나씩 실행해 잰 실습 DB의 값이며, 합이 배지 전체 읽기(368,346 / 22,291)와 같고 단독 실행의 접근 방식도 같았다. 세미조인 이름은 JSON 구조(`materialized` 노드와 `<subqueryN>`의 위치)로 판정했다. `r_rows`는 루프 1회당 값이다. 인덱스 `idx_approval_lines_turn`은 `(approver_id, status, document_id)`다.
 
@@ -83,7 +83,7 @@
 | 안 | 내용 |
 | --- | --- |
 | 채택안 | 운영 코드 그대로. 대기함 COUNT 1개 |
-| 변경 전 | e799f38의 SQL. 인덱스 추가 없음 |
+| 변경 전 | 784387d의 SQL. 인덱스 추가 없음 |
 | X1 | 변경 전 SQL + `approval_lines(approver_id, line_kind, status, document_id)` |
 | X2 | 재작성 SQL, 인덱스 추가 없음 |
 | X3 | X2의 SQL + X1의 인덱스 |
@@ -288,7 +288,7 @@
 
 ### 2-8. 코드 복잡도와 되돌릴 것
 
-여섯 숫자를 유지하는 모든 안은 `ecb0908`의 변경(응답 DTO, `InboxRepository.counts`, 테스트, 결재함 탭 표시)을 되돌려야 한다.
+여섯 숫자를 유지하는 모든 안은 `499d1af`의 변경(응답 DTO, `InboxRepository.counts`, 테스트, 결재함 탭 표시)을 되돌려야 한다.
 
 | 안 | 추가되는 것 | 유지보수에서 생기는 것 |
 | --- | --- | --- |
@@ -317,11 +317,11 @@
 
 ## 4. 재현 방법
 
-실험 코드 커밋: `8c52805a090a762d3b68f8ffe3b3b69f2e8a0445`. 옵션의 뜻은 [실험 실행 안내](../experiments/approval-inbox/README.md)에 있다. 저장소 루트에서 실행한다.
+실험 코드 커밋: `365da17d62bf3d0f712818e7fcc6ad7ef469a42a`. 옵션의 뜻은 [실험 실행 안내](../experiments/approval-inbox/README.md)에 있다. 저장소 루트에서 실행한다.
 
 ```bash
 export JAVA_HOME=/Users/kimmini/Library/Java/JavaVirtualMachines/ms-17.0.16/Contents/Home
-REV=8c52805a090a762d3b68f8ffe3b3b69f2e8a0445
+REV=365da17d62bf3d0f712818e7fcc6ad7ef469a42a
 copy=$(mktemp -d)
 git archive "$REV" | tar -x -C "$copy"
 cd "$copy/backend"
@@ -359,7 +359,7 @@ done
 
 ### 검증
 
-`8c52805`를 외부 사본에 풀어 실행했다(UTC, 기록 끔). 대상 테스트(M2InboxTest, M6InboxBadgeTest, M6InboxQ2Test) 5개와 전체 411개가 통과했고 실패·오류·건너뜀은 0이다. 전체 실행에 `ApprovalInboxExperiment`는 포함되지 않는다.
+`365da17`를 외부 사본에 풀어 실행했다(UTC, 기록 끔). 대상 테스트(M2InboxTest, M6InboxBadgeTest, M6InboxQ2Test) 5개와 전체 411개가 통과했고 실패·오류·건너뜀은 0이다. 전체 실행에 `ApprovalInboxExperiment`는 포함되지 않는다.
 
 ## 5. 운영 환경과의 차이
 

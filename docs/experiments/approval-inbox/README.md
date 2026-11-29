@@ -52,7 +52,7 @@ cd "$copy/backend"
 
 | 속성 | 기본값 | 의미 |
 | --- | --- | --- |
-| `inbox.badge` | 없음 | 배지 시나리오의 SQL. `current`는 운영 `InboxRepository.counts()`, `legacy`는 e799f38의 6개 서브쿼리(SQL 해시로 확인), `rewrite`는 결재선에서 출발하는 재작성입니다. 지정하면 배지를 통계 재수집 구간에도 넣고, `EXPLAIN FORMAT=JSON` 원본(`*.explain.json`)을 남기며, 모든 사원과 경계 사례에서 변경 전 배지와 숫자가 같은지 확인합니다. `current`는 대기함만 비교합니다. |
+| `inbox.badge` | 없음 | 배지 시나리오의 SQL. `current`는 운영 `InboxRepository.counts()`, `legacy`는 784387d의 6개 서브쿼리(SQL 해시로 확인), `rewrite`는 결재선에서 출발하는 재작성입니다. 지정하면 배지를 통계 재수집 구간에도 넣고, `EXPLAIN FORMAT=JSON` 원본(`*.explain.json`)을 남기며, 모든 사원과 경계 사례에서 변경 전 배지와 숫자가 같은지 확인합니다. `current`는 대기함만 비교합니다. |
 | `inbox.ddl` | 없음 | 데이터를 적재한 뒤 실행할 DDL. 여러 문장은 `;`로 나눕니다. 실험 컨테이너에만 적용됩니다. |
 | `inbox.bulkWrites` | `false` | 문서·결재선을 넣고 상태를 두 번 바꾸는 쓰기 비용을 잽니다. `inbox.badge`를 지정해야 합니다. |
 | `inbox.bulkDocuments`, `inbox.bulkRounds` | `1500`, `10` | 라운드당 문서 수(문서마다 결재선 2줄)와 라운드 수 |

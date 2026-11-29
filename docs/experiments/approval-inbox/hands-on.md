@@ -53,7 +53,7 @@ SELECT (SELECT COUNT(*) FROM approval_documents) AS documents,
 
 ## 3. 변경 전 배지 SQL
 
-e799f38의 `InboxRepository.counts()`가 실행하던 SQL입니다. 줄만 나눴고 `:actor`를 `1`로 바꿨습니다.
+784387d의 `InboxRepository.counts()`가 실행하던 SQL입니다. 줄만 나눴고 `:actor`를 `1`로 바꿨습니다.
 
 값과 읽기 수를 봅니다. `FLUSH STATUS`는 이 접속의 카운터를 0으로 만듭니다.
 
