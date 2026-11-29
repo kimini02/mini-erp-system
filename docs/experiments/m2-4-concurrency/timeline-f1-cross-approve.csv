@@ -1,0 +1,37 @@
+run_id,variant,scenario,trial,tx,step,t_ms,duration_ms,affected_rows,note
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve2,request_start,0.682,,,POST /api/v1/approval-documents/23/approve
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,request_start,0.683,,,POST /api/v1/approval-documents/22/approve
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve2,tx_begin,9.482,,,isolation=READ_COMMITTED
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,tx_begin,9.509,,,isolation=READ_COMMITTED
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,document_read,10.183,0.624,,read status=IN_PROGRESS
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve2,document_read,10.185,0.618,,read status=IN_PROGRESS
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,permission_check,10.737,0.473,,read count(*)=1
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve2,permission_check,10.770,0.507,,read count(*)=1
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,user_lock,11.185,0.409,,
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve2,user_lock,11.209,0.413,,
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve2,document_lock,11.572,0.333,,
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,document_lock,11.595,0.382,,
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,document_read,12.032,0.412,,read status=IN_PROGRESS
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve2,document_read,12.050,0.455,,read status=IN_PROGRESS
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve2,lines_read,12.485,0.390,,read status=PENDING
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,lines_read,12.493,0.416,,read status=PENDING
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve2,line_action_update,13.920,0.429,1,
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,line_action_update,13.939,0.451,1,
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve2,lines_read,14.335,0.380,,read status=APPROVED
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,lines_read,14.342,0.371,,read status=APPROVED
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,document_version_update,15.887,0.465,1,
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve2,document_version_update,15.908,0.502,1,
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve2,notification_insert,16.501,0.521,1,
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,notification_insert,16.520,0.539,1,
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,history_insert,18.075,0.990,1,
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,document_read,19.154,1.015,,read status=APPROVED
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,other_read,20.734,1.355,,read count(*)=1
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve2,history_insert,20.770,3.678,,SQL error 1213 state=40001 SQLTransactionRollbackException: (conn=4) Deadlock found when trying to get lock; try restarting transaction
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,lines_read,21.283,0.499,,read status=APPROVED
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,other_read,22.308,0.907,,read status=ACTIVE
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,other_read,23.044,0.606,,"select h.action,h.actor_id,u.user_name,h.comment,h.created_at from approval_hist"
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,other_read,23.617,0.484,,"select content,amount from general_requests where document_id=?"
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,commit,24.388,0.686,,
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve,response,26.651,,,status=200
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve2,rollback,30.317,0.621,,
+20261129T090220Z-deadlock-F1-f205eaa,F1,C1-cross-approve:natural,1,approve2,response,39.382,,,status=500
