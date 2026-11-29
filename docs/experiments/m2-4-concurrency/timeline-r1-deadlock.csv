@@ -1,0 +1,30 @@
+run_id,variant,scenario,trial,tx,step,t_ms,duration_ms,affected_rows,note
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,approve,request_start,1.082,,,POST /api/v1/approval-documents/1/approve
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,request_start,1.206,,,POST /api/v1/approval-documents/1/withdraw
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,approve,tx_begin,29.100,,,isolation=READ_COMMITTED
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,tx_begin,30.677,,,isolation=READ_COMMITTED
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,approve,document_read,30.830,1.568,,read status=IN_PROGRESS
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,document_read,31.509,0.731,,read status=IN_PROGRESS
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,approve,permission_check,32.137,0.822,,read count(*)=1
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,user_lock,32.449,0.738,,
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,approve,document_lock,33.087,0.667,,
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,approve,document_read,34.033,0.810,,read status=IN_PROGRESS
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,document_lock,35.717,2.767,,
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,approve,user_lock,36.485,2.097,,SQL error 1213 state=40001 SQLTransactionRollbackException: (conn=4) Deadlock found when trying to get lock; try restarting transaction
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,document_read,37.222,1.132,,read status=IN_PROGRESS
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,lines_read,42.854,4.874,,read status=PENDING
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,document_version_update,46.086,1.273,1,
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,approve,rollback,46.502,0.835,,
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,other_read,47.649,1.020,,"select leave_year,-sum(days) as days from leave_ledger where document_id=? and e"
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,ledger_insert,48.948,0.900,1,
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,history_insert,51.327,0.908,1,
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,notification_insert,54.802,1.303,1,
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,document_read,55.895,0.918,,read status=WITHDRAWN
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,approve,response,57.797,,,status=500
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,other_read,57.854,1.297,,read count(*)=1
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,lines_read,59.342,0.963,,read status=PENDING
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,other_read,60.483,0.954,,read status=ACTIVE
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,other_read,61.138,0.462,,"select h.action,h.actor_id,u.user_name,h.comment,h.created_at from approval_hist"
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,other_read,61.954,0.409,,select * from leave_requests where document_id=?
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,commit,63.915,1.747,,
+20261129T051640Z-deadlock-R1-7d68d93,R1,D1-approve-vs-withdraw:natural,1,withdraw,response,65.909,,,status=200
