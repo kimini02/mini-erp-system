@@ -6,11 +6,11 @@
 
 ## 재현
 
-실험 코드 커밋: `7d68d9377a28dd9df92fcb71472fdbbbd3ed5984`. Docker와 Java 17이 필요합니다. 저장소 루트에서 실행합니다.
+실험 코드 커밋: `b9d00e91d825acf1d7077ee964a02d4bfcfb0c48`. Docker와 Java 17이 필요합니다. 저장소 루트에서 실행합니다.
 
 ```bash
 export JAVA_HOME=/Users/kimmini/Library/Java/JavaVirtualMachines/ms-17.0.16/Contents/Home
-REV=7d68d9377a28dd9df92fcb71472fdbbbd3ed5984
+REV=b9d00e91d825acf1d7077ee964a02d4bfcfb0c48
 run() { # run <변형> <실험 클래스>
   copy=$(mktemp -d)
   git archive "$REV" | tar -x -C "$copy"
@@ -26,7 +26,7 @@ run R1 DeadlockExperiment
 run V1 LockTimeoutExperiment
 
 # 외래 키 인덱스 실험(심화 기록 7절). 같은 run 함수에 커밋만 바꾼다.
-REV=f205eaa0ca0b8c317374346d778d2382268155a9
+REV=d36edcb2ac2d30c0e9556b8eca45a1e124a74a24
 run V1 ForeignKeyIndexProbe
 run F1 ForeignKeyIndexProbe
 run V1 DeadlockExperiment
@@ -34,10 +34,10 @@ run F1 DeadlockExperiment
 run F1 DocumentConcurrencyExperiment
 ```
 
-F1의 쓰기 비용은 M6-03의 결재함 실험 도구로 쟀습니다. 이 도구는 이 브랜치에 없고 커밋 `8c52805`(브랜치 `perf/approval-inbox-adopt-claude`)에 있으며, 설명은 그 커밋의 `docs/experiments/approval-inbox/README.md`에 있습니다. 적재 뒤 `inbox.ddl`로 F1 DDL을 적용하고 대량 쓰기만 비교합니다. 기준(빈 `inbox.ddl`)과 F1을 1년·5년에서 각각 2회 실행했습니다.
+F1의 쓰기 비용은 M6-03의 결재함 실험 도구로 쟀습니다. 이 도구는 이 브랜치에 없고 커밋 `365da17`(브랜치 `perf/approval-inbox-adopt-claude`)에 있으며, 설명은 그 커밋의 `docs/experiments/approval-inbox/README.md`에 있습니다. 적재 뒤 `inbox.ddl`로 F1 DDL을 적용하고 대량 쓰기만 비교합니다. 기준(빈 `inbox.ddl`)과 F1을 1년·5년에서 각각 2회 실행했습니다.
 
 ```bash
-REV=$(git rev-parse 8c52805)
+REV=$(git rev-parse 365da17)
 F1DDL="ALTER TABLE approval_lines ADD INDEX idx_approval_lines_approver(approver_id);ALTER TABLE approval_lines DROP INDEX idx_approval_lines_turn;ALTER TABLE approval_lines ADD INDEX idx_approval_lines_turn(approver_id,status,document_id)"
 copy=$(mktemp -d); git archive "$REV" | tar -x -C "$copy"
 (cd "$copy/backend" && ./mvnw -q -B -Duser.timezone=UTC -Dtest=ApprovalInboxExperiment -Dinbox.experiment=true \
@@ -49,7 +49,7 @@ copy=$(mktemp -d); git archive "$REV" | tar -x -C "$copy"
 | 속성 | 기본값 | 의미 |
 | --- | --- | --- |
 | `concurrency.experiment` | 없음 | `true`일 때만 실험 클래스가 실행됩니다. 클래스 이름이 Surefire 기본 패턴이 아니라 전체 테스트에도 포함되지 않습니다. |
-| `concurrency.variant` | 필수 | 적용한 패치의 이름. 실행한 SQL과 격리 수준이 선언과 다르면 실패합니다(교착 실험은 승인의 첫 행 잠금으로 확인). `f205eaa`부터는 `approver_id` 외래 키가 쓰는 인덱스도 확인합니다(F1은 `idx_approval_lines_approver`, 나머지는 `idx_approval_lines_turn`). |
+| `concurrency.variant` | 필수 | 적용한 패치의 이름. 실행한 SQL과 격리 수준이 선언과 다르면 실패합니다(교착 실험은 승인의 첫 행 잠금으로 확인). `d36edcb`부터는 `approver_id` 외래 키가 쓰는 인덱스도 확인합니다(F1은 `idx_approval_lines_approver`, 나머지는 `idx_approval_lines_turn`). |
 | `concurrency.revision` | 필수 | 40자리 커밋 해시 |
 | `concurrency.trials` | `10` | 시나리오·방식별 반복 횟수 |
 | `concurrency.timeoutTrials` | `3` | 대기 초과 사례별 반복 횟수 |
@@ -69,7 +69,7 @@ copy=$(mktemp -d); git archive "$REV" | tar -x -C "$copy"
 | R1 | [R1.patch](variants/R1.patch) | 승인만 문서 행 → 사용자 행 순서 (교착 실험용) |
 | F1 | [F1.patch](variants/F1.patch) | 코드는 V1. 실험용 마이그레이션 `V7__exp_f1_approver_fk_index.sql`을 더해 `approval_lines.approver_id` 외래 키가 `(approver_id)` 단독 인덱스를 쓰게 함 |
 
-V2~R1 패치는 `a39f713`의 `DocumentService`·`DocumentStore` 기준입니다. 해당 파일이 바뀌면 적용되지 않을 수 있습니다. F1 패치는 새 파일만 더하므로 마이그레이션이 V6까지인 커밋에 적용됩니다.
+V2~R1 패치는 `33c51b0`의 `DocumentService`·`DocumentStore` 기준입니다. 해당 파일이 바뀌면 적용되지 않을 수 있습니다. F1 패치는 새 파일만 더하므로 마이그레이션이 V6까지인 커밋에 적용됩니다.
 
 ## 측정 방법
 
@@ -100,7 +100,7 @@ V2~R1 패치는 `a39f713`의 `DocumentService`·`DocumentStore` 기준입니다.
 
 2026-11-29에 순서대로 하나씩 실행했습니다.
 
-외래 키 인덱스 실험(커밋 `f205eaa`)은 `~/workflow-smoke/concurrency-depth/fk-index/`에 있습니다. 탐침은 `trials.json`(구조·외래 키 오류·탐침별 결과)과 `fk-errors.txt`(외래 키 오류 기록 중 인덱스를 말하는 줄)를 남깁니다.
+외래 키 인덱스 실험(커밋 `d36edcb`)은 `~/workflow-smoke/concurrency-depth/fk-index/`에 있습니다. 탐침은 `trials.json`(구조·외래 키 오류·탐침별 결과)과 `fk-errors.txt`(외래 키 오류 기록 중 인덱스를 말하는 줄)를 남깁니다.
 
 | 종류 | 변형 | 실행 ID(= 폴더 이름) |
 | --- | --- | --- |
