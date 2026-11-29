@@ -258,6 +258,41 @@ abstract class ConcurrencyExperimentSupport {
         }).toList();
     }
 
+    /**
+     * approval_lines.approver_id 외래 키가 쓰는 인덱스. 없는 사용자를 결재자로 넣어 실패시키고 InnoDB 외래 키
+     * 오류 기록의 "in child table, in index ..."를 읽는다. 넣으려던 행은 롤백한다.
+     */
+    String approverForeignKeyIndex(MariaDBContainer<?> database) throws java.sql.SQLException {
+        long document = draftGeneral(drafter(0), drafter(0));
+        String before = InnoDbMonitor.section(InnoDbMonitor.status(database), "LATEST FOREIGN KEY ERROR");
+        try (var connection = InnoDbMonitor.root(database)) {
+            connection.setAutoCommit(false);
+            try (var insert = connection.prepareStatement("""
+                    INSERT INTO approval_lines(document_id,step_order,line_kind,approver_id,approver_name,
+                      approver_title,approver_dept,source,status)
+                    VALUES(?,99,'APPROVER',?,'probe','probe','probe','MANUAL','WAITING')
+                    """)) {
+                insert.setLong(1, document);
+                insert.setLong(2, Long.MAX_VALUE);
+                insert.executeUpdate();
+                throw new AssertionError("없는 사용자를 결재자로 넣었는데 외래 키 오류가 나지 않았다");
+            } catch (java.sql.SQLException expected) {
+                assertThat(expected.getErrorCode()).as(expected.getMessage()).isEqualTo(1452);
+            } finally {
+                connection.rollback();
+            }
+        }
+        String after = InnoDbMonitor.section(InnoDbMonitor.status(database), "LATEST FOREIGN KEY ERROR");
+        assertThat(after).as("외래 키 오류 기록이 새로 남아야 한다").isNotEqualTo(before);
+        return InnoDbMonitor.childIndex(after);
+    }
+
+    /** F1은 외래 키가 단독 인덱스를, 나머지 변형은 기존 결재함 인덱스를 써야 한다. */
+    void assertForeignKeyIndex(MariaDBContainer<?> database, String variant) throws java.sql.SQLException {
+        assertThat(approverForeignKeyIndex(database)).as("approver_id 외래 키의 인덱스")
+                .isEqualTo(variant.equals("F1") ? "idx_approval_lines_approver" : "idx_approval_lines_turn");
+    }
+
     Map<String, Object> databaseSettings(MariaDBContainer<?> database) {
         var settings = new LinkedHashMap<String, Object>();
         jdbc.query("""

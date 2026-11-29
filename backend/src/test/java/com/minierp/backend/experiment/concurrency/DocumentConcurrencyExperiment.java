@@ -44,7 +44,8 @@ class DocumentConcurrencyExperiment extends ConcurrencyExperimentSupport {
             "V3", new Expected(false, true, false, "READ_COMMITTED"),
             "V4", new Expected(true, true, true, "REPEATABLE_READ"),
             "V2b", new Expected(false, false, true, "READ_COMMITTED"),
-            "V3b", new Expected(false, false, false, "READ_COMMITTED"));
+            "V3b", new Expected(false, false, false, "READ_COMMITTED"),
+            "F1", new Expected(true, true, true, "READ_COMMITTED"));
 
     private final List<Timeline.Event> observed = new ArrayList<>();
 
@@ -59,6 +60,7 @@ class DocumentConcurrencyExperiment extends ConcurrencyExperimentSupport {
     void measure() throws Exception {
         String variant = System.getProperty("concurrency.variant", "");
         assertThat(VARIANTS).containsKey(variant);
+        assertForeignKeyIndex(DATABASE, variant);
         int trials = Integer.getInteger("concurrency.trials", 10);
         Map<String, Scenario> scenarios = new LinkedHashMap<>();
         scenarios.put("S1", trial -> sameDocumentApproval());

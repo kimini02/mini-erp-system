@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 교착 재현. 변형 V1(현재 잠금 순서)과 R1(승인만 문서 → 사용자 순서)에서 같은 요청을 보낸다.
+ * F1(approver_id 외래 키를 단독 인덱스로)은 V1과 같은 시나리오를 보낸다.
  * natural은 시작 장벽만, forced는 요청마다 첫 행 잠금 직후 300ms 멈춰 겹치게 한다.
  */
 @Testcontainers
@@ -55,11 +56,12 @@ class DeadlockExperiment extends ConcurrencyExperimentSupport {
     @Test
     void measure() throws Exception {
         String variant = System.getProperty("concurrency.variant", "");
-        assertThat(variant).isIn("V1", "R1");
+        assertThat(variant).isIn("V1", "R1", "F1");
+        assertForeignKeyIndex(DATABASE, variant);
         int trials = Integer.getInteger("concurrency.trials", 10);
         Map<String, Scenario> scenarios = new LinkedHashMap<>();
         scenarios.put("D1-approve-vs-withdraw", this::approvalAgainstWithdrawal);
-        if (variant.equals("V1")) {
+        if (!variant.equals("R1")) {
             scenarios.put("C1-cross-approve", this::crossApproval);
             scenarios.put("C2-cross-submit", this::crossSubmission);
         }
