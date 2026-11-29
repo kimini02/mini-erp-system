@@ -1,0 +1,18 @@
+diff --git a/backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java b/backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java
+index 36c9e1f..8a979af 100644
+--- a/backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java
++++ b/backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java
+@@ -64,11 +64,11 @@ public class DocumentService {
+     }
+ 
+     private void lockUser(long id) {
+-        store.lockUser(id);
++        // 실험 변형: 사용자 행 잠금 제거
+     }
+ 
+     private Map<String, Object> lockDocument(long id) {
+-        store.lockDocument(id);
++        // 실험 변형: 문서 행 잠금 제거
+         return raw(id);
+     }
+ 

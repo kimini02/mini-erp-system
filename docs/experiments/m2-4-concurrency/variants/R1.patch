@@ -1,0 +1,15 @@
+diff --git a/backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java b/backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java
+index 36c9e1f..8c85f9e 100644
+--- a/backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java
++++ b/backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java
+@@ -260,8 +260,9 @@ public class DocumentService {
+         if (comment != null && comment.length() > 1000) {
+             throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE);
+         }
+-        lockUser(number(initial, "drafter_id"));
++        // 실험 변형: 승인만 잠금 순서를 문서 -> 사용자로 뒤집는다.
+         var document = lockDocument(id);
++        lockUser(number(initial, "drafter_id"));
+         state(document, "IN_PROGRESS");
+         var line = lines(id)
+                 .stream()
