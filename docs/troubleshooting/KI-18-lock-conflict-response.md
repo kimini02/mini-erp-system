@@ -88,7 +88,7 @@ sudo journalctl -u workflow --since "7 days ago" --no-pager -o short-iso | grep 
 | `LockConflictWaitTimeoutTest` | 이 테스트의 연결만 `innodb_lock_wait_timeout=1`. 2단계 문서의 1단계 승인 중 다음 결재자 행을 테스트 연결이 잡는다. 409, 대기 초과 전에 자기 결재 줄 갱신이 1행 실행됐고(`JdbcProbe`) 그 쓰기까지 처리 전과 같음, WARN 한 줄(1205), ERROR 0, 잠금이 풀린 뒤 같은 요청은 200 |
 | `LockConflictHandlerTest` | 1213·1205 → 409와 WARN 두 줄(스택 없음). 매핑 패턴이 없으면 `path=unknown`. 그 밖의 DB 오류 4종(1452, 1062, 1105, 번호 없는 `QueryTimeoutException`) → 기존 catch-all과 같은 500 본문과 같은 ERROR 로그 문구 |
 
-**수정 전 재현**: develop `a39f713` 외부 사본에 새 통합 테스트 2개만 얹어 3회 실행했다. 단위 테스트는 새 메서드를 불러 컴파일되지 않아 뺐다.
+**수정 전 재현**: develop `33c51b0` 외부 사본에 새 통합 테스트 2개만 얹어 3회 실행했다. 단위 테스트는 새 메서드를 불러 컴파일되지 않아 뺐다.
 
 | 테스트 | 수정 전 (3회) | 수정 후 (3회 반복) |
 | --- | --- | --- |
@@ -97,7 +97,7 @@ sudo journalctl -u workflow --since "7 days ago" --no-pager -o short-iso | grep 
 
 **전체 UTC(기록 끔)**: 413개 통과, 실패·오류·건너뜀 0(develop 408 + 새 테스트 5).
 
-**리팩토링 안전망**: 기준선 파일은 바꾸지 않았다. develop `a39f713` 외부 사본과 이 브랜치에서 각각 기록하고(둘 다 기록 모드 전체 통과: 408·413), develop 기록을 기준으로 이 브랜치 기록을 비교해 새로 생긴 차이만 골랐다.
+**리팩토링 안전망**: 기준선 파일은 바꾸지 않았다. develop `33c51b0` 외부 사본과 이 브랜치에서 각각 기록하고(둘 다 기록 모드 전체 통과: 408·413), develop 기록을 기준으로 이 브랜치 기록을 비교해 새로 생긴 차이만 골랐다.
 
 | 비교 | 차이 | SQL 순서 경고 |
 | --- | ---: | ---: |
