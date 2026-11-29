@@ -1,10 +1,10 @@
 # M5-24 — 명시적 완료 경로에서만 배포 성공 확정
 
 ## 증상
-6a1ab7b는 TERM·INT·HUP을 구분했지만 RUNNING의 health 대기에서 USR1을 받으면 EXIT 트랩이 직전 상태 0을 기록했다. app은 NEW, web은 OLD, previous-release는 없는데 exit.code와 follow가 모두 0이었다. 정상 운영의 stop 신호는 TERM이지만, 별도로 처리하지 않은 종료 신호에 대해 성공 오기록이 남았다.
+914644e는 TERM·INT·HUP을 구분했지만 RUNNING의 health 대기에서 USR1을 받으면 EXIT 트랩이 직전 상태 0을 기록했다. app은 NEW, web은 OLD, previous-release는 없는데 exit.code와 follow가 모두 0이었다. 정상 운영의 stop 신호는 TERM이지만, 별도로 처리하지 않은 종료 신호에 대해 성공 오기록이 남았다.
 
 ## 재현 방법
-작업 브랜치는 feat/m5-deploy, 기준은 6a1ab7b다. 운영 코드 변경 전에 해당 커밋의 common.sh/release.sh/release-job.sh를 /private/tmp/m5-completion-before에 보관했다. 먼저 추가한 completion_checks를 이 원본에 실행해 USR1 오기록을 3회 확인했다.
+작업 브랜치는 feat/m5-deploy, 기준은 914644e다. 운영 코드 변경 전에 해당 커밋의 common.sh/release.sh/release-job.sh를 /private/tmp/m5-completion-before에 보관했다. 먼저 추가한 completion_checks를 이 원본에 실행해 USR1 오기록을 3회 확인했다.
 
 Ubuntu 24.04, Bash 5.2.21(aarch64), 실제 systemd 255.4-1ubuntu8.18 PID 1의 일회성 컨테이너를 사용했다. 호스트 파일·소켓·포트는 연결하지 않고 --network none, --privileged --cgroupns=private, /run·/run/lock·실행 가능한 /tmp tmpfs로 실행했다. 이 특권 설정은 로컬 검증 컨테이너용이다. 앱·curl·DB 버전은 기존 fixture이고 배포 관리자의 systemctl/systemd-run만 실제로 실행한다.
 
@@ -190,7 +190,7 @@ USR2·ALRM을 별도로 실험하지 않았다. 보완은 신호별 분기 대�
 검증용 workflow-m5-completion 컨테이너·workflow-m5-completion-systemd 이미지만 제거했다. 사용자 개발 및 다른 테스트 컨테이너·볼륨은 건드리지 않는다. 원본·진단·전체 출력은 로컬 임시 로그와 이 문서에 보존한다.
 
 ## 재실행
-M5-22의 일회용 systemd 컨테이너 준비 절차를 사용한다. 표시 파일 /run/m5-release-test-container와 실제 PID 1 systemd가 필요하다. 원본은 6a1ab7b의 common.sh/release.sh/release-job.sh를 /before에, 현재 deploy는 /work에 복사한다. 운영 서버에서 실행하지 않는다.
+M5-22의 일회용 systemd 컨테이너 준비 절차를 사용한다. 표시 파일 /run/m5-release-test-container와 실제 PID 1 systemd가 필요하다. 원본은 914644e의 common.sh/release.sh/release-job.sh를 /before에, 현재 deploy는 /work에 복사한다. 운영 서버에서 실행하지 않는다.
 
 ```bash
 python3 /work/checks/release-disconnect.py --before-completion-source /before

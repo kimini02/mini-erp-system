@@ -1,6 +1,6 @@
 # M3 정정 상신 시 기존 기록과 합친 시각 검사
 
-기준: `de9d307:backend/md/14-rest-api-v2-m3.md` (읽기 전용). Java 17 + MariaDB 10.11 Testcontainers.
+기준: `7ff058a:backend/md/14-rest-api-v2-m3.md` (읽기 전용). Java 17 + MariaDB 10.11 Testcontainers.
 
 ## 증상
 출근 없는 날 퇴근만 정정하거나 현재 퇴근 이후로 출근만 정정해도 상신된다.

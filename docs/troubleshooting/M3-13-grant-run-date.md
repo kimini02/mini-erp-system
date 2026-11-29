@@ -1,6 +1,6 @@
 # M3 미래 날짜의 연차 부여 실행 차단
 
-기준: `de9d307:backend/md/14-rest-api-v2-m3.md` (읽기 전용). Java 17 + MariaDB 10.11 Testcontainers.
+기준: `7ff058a:backend/md/14-rest-api-v2-m3.md` (읽기 전용). Java 17 + MariaDB 10.11 Testcontainers.
 
 ## 증상
 수동 실행에 다음 해 날짜를 보내면 내년 몫까지 현재 부여할 수 있다.

@@ -9,13 +9,13 @@ DB가 필요한 검증은 모두 Testcontainers를 사용했다. 로컬 개발 D
 
 | 커밋 | 작업 | 테스트 | troubleshooting |
 | --- | --- | --- | --- |
-| `2e735b6` | 1차 리뷰 보완 | M2ReviewTest(5), M2DocumentIntegrationTest(11) | [M2-10-review-contract.md](M2-10-review-contract.md) |
-| `6606c56` | 사원 선택 검색 | M2LookupTest(1) | [M2-11-user-lookup.md](M2-11-user-lookup.md) |
-| `8acda13` | 알림 목록·읽음 | M2NotificationTest(1), M2DocumentIntegrationTest의 롤백 2방향 | [M2-7-notification-transaction.md](M2-7-notification-transaction.md) |
-| `617b7ca` | 구 API 제거·호환 | M1RegressionTest(4), MariaDbMigrationTest(3), M1AcceptanceTest(37), CoreApiIntegrationTest(9), ClockBehaviorTest(3) | [M2-9-legacy-api-removal.md](M2-9-legacy-api-removal.md) |
-| `4c6d079` | 연차 요약·원장·미리 계산 | M2LeaveQueryTest(2) | [M2-6-leave-queries.md](M2-6-leave-queries.md) |
-| `788ab80` | 양식 관리 | M2FormApiTest(4) | [M2-8-form-management.md](M2-8-form-management.md) |
-| `1d371a8` | 결재함·1만 건 성능 | M2InboxTest(1), M2InboxPerformanceTest(1) | [M2-5-inbox-query.md](M2-5-inbox-query.md) |
+| `87c2c60` | 1차 리뷰 보완 | M2ReviewTest(5), M2DocumentIntegrationTest(11) | [M2-10-review-contract.md](M2-10-review-contract.md) |
+| `fb351b8` | 사원 선택 검색 | M2LookupTest(1) | [M2-11-user-lookup.md](M2-11-user-lookup.md) |
+| `6a710e6` | 알림 목록·읽음 | M2NotificationTest(1), M2DocumentIntegrationTest의 롤백 2방향 | [M2-7-notification-transaction.md](M2-7-notification-transaction.md) |
+| `0ff2fe8` | 구 API 제거·호환 | M1RegressionTest(4), MariaDbMigrationTest(3), M1AcceptanceTest(37), CoreApiIntegrationTest(9), ClockBehaviorTest(3) | [M2-9-legacy-api-removal.md](M2-9-legacy-api-removal.md) |
+| `59379cb` | 연차 요약·원장·미리 계산 | M2LeaveQueryTest(2) | [M2-6-leave-queries.md](M2-6-leave-queries.md) |
+| `ffe37c3` | 양식 관리 | M2FormApiTest(4) | [M2-8-form-management.md](M2-8-form-management.md) |
+| `c1553e3` | 결재함·1만 건 성능 | M2InboxTest(1), M2InboxPerformanceTest(1) | [M2-5-inbox-query.md](M2-5-inbox-query.md) |
 
 최종 검증 기록 커밋에는 M2DataMigrationTest의 이관 연도·memo 단언, 알려진 이슈 상태, 확정 정책 반영 및 M0-4 문서의 diff 기호 정리를 포함한다. 실행된 테스트 수를 늘리지 않고 기존 이관 테스트를 강화했다.
 
@@ -108,7 +108,7 @@ DB가 필요한 검증은 모두 Testcontainers를 사용했다. 로컬 개발 D
 
 ## 커밋별 변경 파일
 
-### 2e735b6 — 1차 리뷰 보완
+### 87c2c60 — 1차 리뷰 보완
 
 ```text
 M	backend/src/main/java/com/minierp/backend/domain/approval/service/ApprovalLineResolver.java
@@ -120,7 +120,7 @@ A	backend/src/test/java/com/minierp/backend/support/ApprovalApiTestSupport.java
 A	docs/troubleshooting/M2-10-review-contract.md
 ```
 
-### 6606c56 — 사원 선택 검색
+### fb351b8 — 사원 선택 검색
 
 ```text
 M	backend/src/main/java/com/minierp/backend/domain/user/controller/UserController.java
@@ -129,7 +129,7 @@ A	backend/src/test/java/com/minierp/backend/integration/M2LookupTest.java
 A	docs/troubleshooting/M2-11-user-lookup.md
 ```
 
-### 8acda13 — 알림 목록·읽음
+### 6a710e6 — 알림 목록·읽음
 
 ```text
 A	backend/src/main/java/com/minierp/backend/domain/notification/controller/NotificationController.java
@@ -138,7 +138,7 @@ A	backend/src/test/java/com/minierp/backend/integration/M2NotificationTest.java
 M	docs/troubleshooting/M2-7-notification-transaction.md
 ```
 
-### 617b7ca — 구 API 제거·호환
+### 0ff2fe8 — 구 API 제거·호환
 
 ```text
 D	backend/src/main/java/com/minierp/backend/domain/approval/dto/RejectRequestDto.java
@@ -160,7 +160,7 @@ M	backend/src/test/java/com/minierp/backend/integration/MariaDbMigrationTest.jav
 A	docs/troubleshooting/M2-9-legacy-api-removal.md
 ```
 
-### 4c6d079 — 연차 요약·원장·미리 계산
+### 59379cb — 연차 요약·원장·미리 계산
 
 ```text
 A	backend/src/main/java/com/minierp/backend/domain/leave/controller/LeaveQueryController.java
@@ -169,7 +169,7 @@ A	backend/src/test/java/com/minierp/backend/integration/M2LeaveQueryTest.java
 A	docs/troubleshooting/M2-6-leave-queries.md
 ```
 
-### 788ab80 — 양식 관리
+### ffe37c3 — 양식 관리
 
 ```text
 A	backend/src/main/java/com/minierp/backend/domain/approval/controller/FormController.java
@@ -179,7 +179,7 @@ A	backend/src/test/java/com/minierp/backend/integration/M2FormApiTest.java
 A	docs/troubleshooting/M2-8-form-management.md
 ```
 
-### 1d371a8 — 결재함·1만 건 성능
+### c1553e3 — 결재함·1만 건 성능
 
 ```text
 A	backend/src/main/java/com/minierp/backend/domain/approval/controller/InboxController.java

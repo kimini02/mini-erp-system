@@ -1,21 +1,21 @@
 # M3 1차 결과
 
 ## 범위와 기준
-- 브랜치: `feat/m3-attendance`, `develop`의 `5f85a6f`에서 생성.
-- develop에는 M3 명세가 없어서 `feat/m3-frontend`의 `dc2e63c:backend/md/14-rest-api-v2-m3.md`를 읽기 전용으로 참조했다. 명세 파일을 복사·수정하거나 프론트 브랜치를 병합하지 않았다.
+- 브랜치: `feat/m3-attendance`, `develop`의 `61b87b9`에서 생성.
+- develop에는 M3 명세가 없어서 `feat/m3-frontend`의 `3a5e16c:backend/md/14-rest-api-v2-m3.md`를 읽기 전용으로 참조했다. 명세 파일을 복사·수정하거나 프론트 브랜치를 병합하지 않았다.
 - 완료 범위는 1차 1~4번이다. 2차 월간 관리·근태 정정 처리기·연차 부여/관리·구 DTO 정리는 아직 구현하지 않았다. V4의 정정 양식은 2차 처리기 연결 전이므로 이 중간 결과를 M3 배포 완료본으로 사용하지 않는다.
 
 ## 작업별 결과
 | 작업 | 커밋 | 검증 | 문제 기록 |
 |---|---|---|---|
-| V4 스키마·v1 이관 | `1d8ec33` | M3DataMigrationTest, MariaDbMigrationTest, M2FormApiTest | [M3-1-schema-migration.md](M3-1-schema-migration.md) |
-| 서버 시각·출퇴근·내 한 달·KI-04 | `7ab4a07` | M3SecurityTest, M3AttendanceTest, M3LegacyAttendanceTest, CoreApiIntegrationTest | [M3-2-server-clock.md](M3-2-server-clock.md) |
-| 결근 배치·실행 기록 | `fee8e13` | M3BatchTest | [M3-3-absence-batch.md](M3-3-absence-batch.md) |
-| KI-07 관리소장 전용 요약 | `a2254af` | M3DashboardTest, DashboardServiceTest | [M3-4-dashboard-chief-only.md](M3-4-dashboard-chief-only.md) |
+| V4 스키마·v1 이관 | `977526c` | M3DataMigrationTest, MariaDbMigrationTest, M2FormApiTest | [M3-1-schema-migration.md](M3-1-schema-migration.md) |
+| 서버 시각·출퇴근·내 한 달·KI-04 | `cb8c80f` | M3SecurityTest, M3AttendanceTest, M3LegacyAttendanceTest, CoreApiIntegrationTest | [M3-2-server-clock.md](M3-2-server-clock.md) |
+| 결근 배치·실행 기록 | `1cf7b13` | M3BatchTest | [M3-3-absence-batch.md](M3-3-absence-batch.md) |
+| KI-07 관리소장 전용 요약 | `b3f4e96` | M3DashboardTest, DashboardServiceTest | [M3-4-dashboard-chief-only.md](M3-4-dashboard-chief-only.md) |
 
 ### 변경 파일
 
-**1d8ec33 — V4 스키마·v1 이관**
+**977526c — V4 스키마·v1 이관**
 
 - `backend/src/main/java/com/minierp/backend/domain/approval/service/FormService.java`
 - `backend/src/main/resources/db/migration/V4__attendance_and_batch_runs.sql`
@@ -24,7 +24,7 @@
 - `backend/src/test/java/com/minierp/backend/integration/MariaDbMigrationTest.java`
 - `docs/troubleshooting/M3-1-schema-migration.md`
 
-**7ab4a07 — 서버 시각·출퇴근·내 한 달·KI-04**
+**cb8c80f — 서버 시각·출퇴근·내 한 달·KI-04**
 
 - `backend/src/main/java/com/minierp/backend/domain/attendance/controller/AttendanceController.java`
 - `backend/src/main/java/com/minierp/backend/domain/attendance/entity/Attendance.java`
@@ -39,7 +39,7 @@
 - `backend/src/test/java/com/minierp/backend/support/AttendanceTestSupport.java`
 - `docs/troubleshooting/M3-2-server-clock.md`
 
-**fee8e13 — 결근 배치·실행 기록**
+**1cf7b13 — 결근 배치·실행 기록**
 
 - `backend/src/main/java/com/minierp/backend/domain/attendance/service/AbsenceBatchService.java`
 - `backend/src/main/java/com/minierp/backend/domain/attendance/service/AbsenceBatchWork.java`
@@ -50,7 +50,7 @@
 - `backend/src/test/java/com/minierp/backend/support/MariaDbIntegrationTest.java`
 - `docs/troubleshooting/M3-3-absence-batch.md`
 
-**a2254af — KI-07 관리소장 전용 요약**
+**b3f4e96 — KI-07 관리소장 전용 요약**
 
 - `backend/src/main/java/com/minierp/backend/domain/dashboard/service/DashboardService.java`
 - `backend/src/test/java/com/minierp/backend/domain/dashboard/service/DashboardServiceTest.java`
@@ -95,4 +95,4 @@ MariaDB 10.11·Redis(기존 초대/인증 테스트 용도)는 Testcontainers가
 - 2차의 월간 50×31 쿼리/EXPLAIN, 근태 정정 결재, 연차 부여 규칙 수치는 이번 1차 검증에 포함하지 않는다.
 - frontend/, backend/md/, V1~V3, .claude/를 수정하지 않았고 병합·푸시하지 않았다.
 
-> 후속 확정(2026-10-26): 퇴사일과 배치 대상 규칙은 사용자 답변·d689d15 명세대로 [M3-5](M3-5-retirement-window.md)에 반영했다. 2차 구현과 최종 검증은 [M3-10](M3-10-phase-two-results.md)을 따른다.
+> 후속 확정(2026-10-26): 퇴사일과 배치 대상 규칙은 사용자 답변·2b95d56 명세대로 [M3-5](M3-5-retirement-window.md)에 반영했다. 2차 구현과 최종 검증은 [M3-10](M3-10-phase-two-results.md)을 따른다.

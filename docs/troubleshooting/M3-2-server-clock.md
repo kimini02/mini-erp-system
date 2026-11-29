@@ -4,7 +4,7 @@
 사용자가 과거 날짜와 08:50을 보내면 실제 서버 시각과 무관하게 정상 출근을 만들고 직접 PUT으로 고칠 수 있었다.
 
 ## 재현 방법
-운영 코드 수정 전 develop 5f85a6f에서 M3SecurityTest로 실제 /attendance/check-in에 두 주 전 날짜+08:50을 10회 전송했다. 10/10이 해당 날짜·시각·NORMAL로 저장됐다. 최초 실행 로그 표식: M3_KI04_BEFORE attempts=10 forged=10. V3 구조 비교용 M3LegacyAttendanceTest도 남겼다.
+운영 코드 수정 전 develop 61b87b9에서 M3SecurityTest로 실제 /attendance/check-in에 두 주 전 날짜+08:50을 10회 전송했다. 10/10이 해당 날짜·시각·NORMAL로 저장됐다. 최초 실행 로그 표식: M3_KI04_BEFORE attempts=10 forged=10. V3 구조 비교용 M3LegacyAttendanceTest도 남겼다.
 
 ## 원인
 기존 서비스는 요청의 workDate/clockInTime을 검증 후 그대로 저장했다. 기존 동시 출근은 잠금 없는 존재 확인 후 INSERT라 유니크 충돌이 일반 예외로 새어 나갔다.

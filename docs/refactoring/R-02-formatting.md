@@ -2,8 +2,8 @@
 
 ## 범위와 기준
 
-- 브랜치: `refactor/backend-readability`. 1단계 마지막 `ef6a0e9`에 develop `6058727`을 병합한 `a1df7297dfd52736472c3897d57cd5b275711e29`를 BASE로 사용했습니다.
-- 허용된 병합 직후 `git diff ef6a0e9 HEAD -- backend/src`는 비어 있었습니다. 공유 원본 작업 폴더의 브랜치를 바꾸지 않았습니다.
+- 브랜치: `refactor/backend-readability`. 1단계 마지막 `f2a9382`에 develop `b989388`을 병합한 `b434b1655478ebff16c31d3b76d34ff16f928ba5`를 BASE로 사용했습니다.
+- 허용된 병합 직후 `git diff f2a9382 HEAD -- backend/src`는 비어 있었습니다. 공유 원본 작업 폴더의 브랜치를 바꾸지 않았습니다.
 - 운영 Java 180개와 테스트 Java 79개를 형식만 정리했습니다. 이름·순서·로직·import·리터럴·기준선·기록 정책·비교 규칙을 유지했습니다. SQL 위치 이동과 응답 구조 변경은 하지 않았습니다.
 - 사용자 추가 결정대로 측정 스크립트는 `docs/refactoring/R-02-format-measure.py`에 두었습니다. 테스트 리소스를 추가하지 않아 출력 폴더 전체 `diff 0` 규칙에 예외가 없습니다.
 
@@ -11,12 +11,12 @@
 
 | 순서 | 커밋 | 묶음 | 바뀐 Java 파일 | 클래스 / 전체 출력 파일 | 출력 diff |
 |---:|---|---|---:|---:|---:|
-| 1 | `dec6fd85e1e18de6b67a3c2023bf0776734e0f08` | global + BackendApplication | 32 | 330 / 356 | 0 |
-| 2 | `09e39aa80e0e86c96de6032369bd6ed942f18ad3` | org · user · permission | 48 | 330 / 356 | 0 |
-| 3 | `c1e62187a0b1eabb0c25657983379d632cbc51e0` | approval · leave · overtime | 34 | 330 / 356 | 0 |
-| 4 | `a8379314e0856a55c813e0a6ddb4c93eb9b5d624` | attendance · calendar · home · notification · project · task · dashboard | 66 | 330 / 356 | 0 |
-| 5 | `b4985233a721858aa7d85e45d4f5f83420e255a6` | 테스트 domain · global · support · BackendApplicationTests | 29 | 330 / 356 | 0 |
-| 6 | `e6ff2a5c13c64ef0083bbfb5b59453bcd8fca4fd` | 테스트 integration | 50 | 330 / 356 | 0 |
+| 1 | `253facd2ebd55ae4f6014c94ccb4944a5cb7ec07` | global + BackendApplication | 32 | 330 / 356 | 0 |
+| 2 | `f40de2358d5c4432f49b210a8e0975fc346ac6ec` | org · user · permission | 48 | 330 / 356 | 0 |
+| 3 | `295444acfbe49422036afa1d2fd57a09428082fd` | approval · leave · overtime | 34 | 330 / 356 | 0 |
+| 4 | `403746344b9e626bfc52cac6e8d863eb8b0b4ff0` | attendance · calendar · home · notification · project · task · dashboard | 66 | 330 / 356 | 0 |
+| 5 | `617f847e26483e8ef963e5f18bb227078bdf092d` | 테스트 domain · global · support · BackendApplicationTests | 29 | 330 / 356 | 0 |
+| 6 | `d0a6d7ba1c0253dcfcc1a500d71869dede0070f4` | 테스트 integration | 50 | 330 / 356 | 0 |
 
 각 묶음은 변경 파일만 지정하여 stage한 뒤 UTC 전체 테스트를 기록 ON/OFF 각각 실행했습니다. 검증한 tree와 커밋 tree가 같은지 확인했고, 실제 커밋도 다시 `git archive`하여 컴파일했습니다. BASE와 후보 및 실제 커밋을 각각 깨끗한 임시 폴더에서 같은 Java 17 명령으로 컴파일했습니다.
 
@@ -89,13 +89,13 @@ BASE의 120자 초과 전체 줄은 main 567, test 795로 제공된 참고값의
 
 ```bash
 python3 docs/refactoring/R-02-format-measure.py --root . --output /tmp/r02-after.json
-# BASE를 작업 트리 밖에 git archive a1df7297dfd52736472c3897d57cd5b275711e29로 풀고 같은 스크립트로 측정
+# BASE를 작업 트리 밖에 git archive b434b1655478ebff16c31d3b76d34ff16f928ba5로 풀고 같은 스크립트로 측정
 python3 docs/refactoring/R-02-format-measure.py --root /ABSOLUTE/BASE_ARCHIVE --output /tmp/r02-before.json
 ```
 
 측정 스크립트는 Python 표준 라이브러리만 쓰며 파일을 수정하지 않습니다. for 헤더, 여러 문장, 여러 선언자, 제네릭 인자, 문자열·주석 세미콜론, 람다 선언 사례 6개로 집계를 교차 확인했습니다.
 
-### 남은 문자열 리터럴 예외 (6db1ce8 기준, 파일:줄)
+### 남은 문자열 리터럴 예외 (02305f7 기준, 파일:줄)
 
 **main: 88줄**
 
@@ -300,7 +300,7 @@ python3 docs/refactoring/R-02-format-measure.py --root /ABSOLUTE/BASE_ARCHIVE --
 
 ### 발견한 문제와 바꾼 규칙
 
-6db1ce8의 형식 정리는 바이트코드와 동작을 보존했지만, 줄 길이를 먼저 맞추면서 수신자·메서드·상수·제네릭 이름을 끊고 매개변수 어노테이션을 선언 어노테이션처럼 분리했습니다. 이번에는 인자/매개변수 경계 → 실제 호출 체인 → 연산자 순으로 나누고, 짧은 중첩 호출·키/값 쌍·한정된 이름을 함께 유지했습니다. 매개변수 목록이 길면 한 줄에 한 매개변수를 둡니다. 중첩 호출·체인의 이어지는 줄은 해당 호출을 시작한 줄보다 8칸 더 들여씁니다.
+02305f7의 형식 정리는 바이트코드와 동작을 보존했지만, 줄 길이를 먼저 맞추면서 수신자·메서드·상수·제네릭 이름을 끊고 매개변수 어노테이션을 선언 어노테이션처럼 분리했습니다. 이번에는 인자/매개변수 경계 → 실제 호출 체인 → 연산자 순으로 나누고, 짧은 중첩 호출·키/값 쌍·한정된 이름을 함께 유지했습니다. 매개변수 목록이 길면 한 줄에 한 매개변수를 둡니다. 중첩 호출·체인의 이어지는 줄은 해당 호출을 시작한 줄보다 8칸 더 들여씁니다.
 
 어노테이션은 클래스·메서드·필드 선언에서만 한 줄씩 둡니다. 매개변수·record 구성요소·타입 인자의 어노테이션과 대상은 붙였습니다. 완전 수식 이름 때문에 어노테이션 자체가 긴 AttendanceAdminController의 DateTimeFormat과 EmployeeRequests의 JsonFormat은 어노테이션 인자 내부만 나누고 닫는 괄호와 대상 타입은 같은 줄에 뒀습니다.
 
@@ -335,11 +335,11 @@ python3 docs/refactoring/R-02-format-measure.py --root /ABSOLUTE/BASE_ARCHIVE --
 
 | 커밋 | 묶음 | 바뀐 Java 파일 | 직전 커밋과 공백 제거·리터럴 비교 | BASE와 클래스 / 전체 출력 | diff |
 |---|---|---:|---|---|---:|
-| `4d5ecf20bcfab809d64c73f3048dee01664f696d` | main | 101 | 101개, 불일치 0 | 330 / 356 | 0 |
-| `8749538b21dd84b0bc0c1dc60975ee4417d86e56` | test | 67 | 67개, 불일치 0 | 330 / 356 | 0 |
+| `c9ae7e5411bf081c02316120f399bb5c0bfe3fef` | main | 101 | 101개, 불일치 0 | 330 / 356 | 0 |
+| `781c8f267dcdf397145e47d90d4ba673dfbf0853` | test | 67 | 67개, 불일치 0 | 330 / 356 | 0 |
 | 이 절을 추가한 `docs(refactor): R-02 줄 바꿈 보완 기록` 커밋 | 문서·측정·blame 3개 파일 | 0 | Java 변경 없음 | 330 / 356 | 0 |
 
-첫 비교 대상은 6db1ce8, 두 번째는 main 줄 바꿈 커밋입니다. 커밋마다 BASE `a1df7297dfd52736472c3897d57cd5b275711e29`와 후보/실제 커밋을 각각 새 임시 폴더에 `git archive`했고 아래 명령으로 컴파일했습니다. 클래스뿐 아니라 리소스 포함 두 출력 폴더 전체를 비교했습니다. 작업 트리에서 `mvn clean`은 실행하지 않았습니다.
+첫 비교 대상은 02305f7, 두 번째는 main 줄 바꿈 커밋입니다. 커밋마다 BASE `b434b1655478ebff16c31d3b76d34ff16f928ba5`와 후보/실제 커밋을 각각 새 임시 폴더에 `git archive`했고 아래 명령으로 컴파일했습니다. 클래스뿐 아니라 리소스 포함 두 출력 폴더 전체를 비교했습니다. 작업 트리에서 `mvn clean`은 실행하지 않았습니다.
 
 ```bash
 ./mvnw -q -Duser.timezone=UTC -Dmaven.compiler.debuglevel=none test-compile
@@ -387,9 +387,9 @@ diff -r BASE/backend/target/test-classes COMMIT/backend/target/test-classes
 | main | 0 → 0 | 0 → 0 | 0 → 0 | 88 → 88 |
 | test | 0 → 0 | 0 → 0 | 0 → 0 | 76 → 78 |
 
-남은 비체인 1개는 `backend/src/main/java/com/minierp/backend/domain/attendance/service/AttendanceStore.java:98`입니다(6db1ce8의 AttendanceStore:97). ErrorCode가 보호된 닫는 줄 끝에 있으므로 .USER_NOT_FOUND를 올리지 않았습니다. 수정 가능한 비체인은 0개입니다.
+남은 비체인 1개는 `backend/src/main/java/com/minierp/backend/domain/attendance/service/AttendanceStore.java:98`입니다(02305f7의 AttendanceStore:97). ErrorCode가 보호된 닫는 줄 끝에 있으므로 .USER_NOT_FOUND를 올리지 않았습니다. 수정 가능한 비체인은 0개입니다.
 
-일반 리터럴 예외는 164 → 166개입니다. M2DataMigrationTest의 information_schema.columns 조회와 M4BoardApiTest의 TASK_ASSIGNED 알림 개수 조회 리터럴이 중첩 인자의 8칸 들여쓰기를 적용하면서 새로 예외가 됐습니다. 문자열 내용이 길어진 것이 아니며 원문은 같습니다. 기존 예외 목록 164개는 위에 **6db1ce8 기준**으로 보존했습니다.
+일반 리터럴 예외는 164 → 166개입니다. M2DataMigrationTest의 information_schema.columns 조회와 M4BoardApiTest의 TASK_ASSIGNED 알림 개수 조회 리터럴이 중첩 인자의 8칸 들여쓰기를 적용하면서 새로 예외가 됐습니다. 문자열 내용이 길어진 것이 아니며 원문은 같습니다. 기존 예외 목록 164개는 위에 **02305f7 기준**으로 보존했습니다.
 
 측정 명령(BASE 전후는 각각 git archive한 경로를 전달):
 ```bash
@@ -402,7 +402,7 @@ JAVA_HOME=/path/to/jdk17 python3 docs/refactoring/R-02-format-measure.py \
 InboxRepository: 수신자와 호출·키/값 쌍을 유지하고 안쪽 map의 인자를 구분합니다.
 
 ```java
-// 6db1ce8
+// 02305f7
 "formName", FormService
         .shortName((String) d.get("code"))
 "department", d
@@ -416,7 +416,7 @@ InboxRepository: 수신자와 호출·키/값 쌍을 유지하고 안쪽 map의 
 DocumentService: 수신자를 끊지 않고 바깥 인자부터 나누며, 안쪽 map의 키/값을 붙입니다.
 
 ```java
-// 6db1ce8
+// 02305f7
 db
         .update(
         "UPDATE approval_documents SET title=:title,manual_line=:manual,version=version+1,updated_at=:now WHERE id=:id",
@@ -433,7 +433,7 @@ db.update(
 DocumentController: 매개변수 어노테이션을 대상과 붙입니다.
 
 ```java
-// 6db1ce8
+// 02305f7
 public ApiResponse<?> delete(
         @PathVariable
         long id) {
@@ -464,7 +464,7 @@ public ApiResponse<?> delete(@PathVariable long id) {
 | `backend/src/test/java/com/minierp/backend/integration/M4QueryGrowthTest.java:101` | 체인 안 람다 본문 들여쓰기 |
 | `backend/src/test/java/com/minierp/backend/integration/M3LeaveAdjustmentConcurrencyTest.java:51` | 기존 호출 닫는 괄호 뒤 여는 중괄호 같은 줄 배치 |
 
-### 갱신한 문자열 리터럴 예외 (c742eea 기준)
+### 갱신한 문자열 리터럴 예외 (83d4b8b 기준)
 
 
 main: 88개
@@ -654,20 +654,20 @@ test: 78개
 
 ### 문제·원인·규칙
 
-c742eea에서는 120자를 맞출 때 바깥 연산식보다 안쪽 호출의 인자 목록을 먼저 나눴습니다. 그 결과 짧은 `value.matches(...)`, `old.get(...)`, `startDate.equals(endDate)`가 갈라졌고, 논리식의 같은 단계 연산자에도 서로 다른 들여쓰기가 생겼습니다. SQL·응답·동작 문제는 아니며 이번 변경은 공백과 줄바꿈으로만 한정했습니다.
+83d4b8b에서는 120자를 맞출 때 바깥 연산식보다 안쪽 호출의 인자 목록을 먼저 나눴습니다. 그 결과 짧은 `value.matches(...)`, `old.get(...)`, `startDate.equals(endDate)`가 갈라졌고, 논리식의 같은 단계 연산자에도 서로 다른 들여쓰기가 생겼습니다. SQL·응답·동작 문제는 아니며 이번 변경은 공백과 줄바꿈으로만 한정했습니다.
 
 이번에는 **넘치는 식의 가장 바깥 구조**를 먼저 봅니다. 연산식은 `||` → `&&` → `? :` → `+` 순으로 연산자 앞에서 나누고, 같은 단계 조각은 120자 안에서 채웁니다. 괄호로 묶은 조각과 한 줄에 들어가는 호출은 붙입니다. 나눈 조각도 넘칠 때만 그 조각의 시작 줄보다 8칸 더 들여써 다시 나눕니다. 인자 목록은 쉼표 뒤, 긴 호출 체인은 점 앞에서 나눕니다. 키/값 쌍은 함께 옮기며 한 쌍 자체가 넘칠 때만 값을 8칸 더 들여씁니다. 비교 연산자 앞은 나누지 않았습니다.
 
-외부 포매터를 쓰지 않고, 저장소 밖 c742eea 아카이브의 23개 파일(main 16, test 7), 24개 범위를 직접 정리했습니다. 첫 임시 후보에서는 FormService의 치환 끝 범위를 한 줄 크게 지정하여 `return out;`이 빠졌습니다. 적용 전 전체 검사에서 공백 제거·토큰 비교가 이를 막았고, 치환 범위를 고친 뒤 259개 모두 다시 통과했습니다. 이 실패 후보를 저장소에 적용하거나 완료 검증에 사용하지 않았습니다. 임시 편집/검사 도구는 저장소에 넣지 않았습니다.
+외부 포매터를 쓰지 않고, 저장소 밖 83d4b8b 아카이브의 23개 파일(main 16, test 7), 24개 범위를 직접 정리했습니다. 첫 임시 후보에서는 FormService의 치환 끝 범위를 한 줄 크게 지정하여 `return out;`이 빠졌습니다. 적용 전 전체 검사에서 공백 제거·토큰 비교가 이를 막았고, 치환 범위를 고친 뒤 259개 모두 다시 통과했습니다. 이 실패 후보를 저장소에 적용하거나 완료 검증에 사용하지 않았습니다. 임시 편집/검사 도구는 저장소에 넣지 않았습니다.
 
 ### 커밋과 검증
 
 | 커밋 | 내용 | 파일 수 | BASE 대비 전체 출력 |
 |---|---|---:|---|
-| `77bc39a2865a593df766abad56993ddbb2da8000` | style(backend): 줄 바꿈 보완 2 — 연산식·키값 | Java 23 | 클래스 330개 포함 356개 파일, diff 0 |
+| `e33ed8de113adfd640e0eb8f9ecbf491bc068de9` | style(backend): 줄 바꿈 보완 2 — 연산식·키값 | Java 23 | 클래스 330개 포함 356개 파일, diff 0 |
 | 이 절을 추가한 `docs(refactor): R-02 줄 바꿈 보완 2 기록` | 보고서·측정 스크립트·blame | 3 | 클래스 330개 포함 356개 파일, diff 0 |
 
-| 적용 전 검사(c742eea 대비, 변경 없는 파일 포함) | 결과 |
+| 적용 전 검사(83d4b8b 대비, 변경 없는 파일 포함) | 결과 |
 |---|---|
 | Java 259개 공백 제거·토큰 순서 | 불일치 0 |
 | 일반 문자열/문자 리터럴 | 6,821개, 원문·순서 불일치 0 |
@@ -676,7 +676,7 @@ c742eea에서는 120자를 맞출 때 바깥 연산식보다 안쪽 호출의 �
 | 주석과 import | 원문·순서 불일치 0 |
 | 새 측정 fixture | 12/12 통과 |
 
-두 커밋 각각 BASE `a1df7297dfd52736472c3897d57cd5b275711e29`와 비교 대상을 작업 트리 밖 새 폴더에 `git archive`하여 컴파일했습니다. `target/classes`는 236개 클래스/245개 전체 파일, `target/test-classes`는 94개 클래스/111개 전체 파일입니다. 둘 다 디렉터리 전체 `diff -r` 종료 코드 0입니다. staged tree를 검증하고 실제 커밋 tree가 같은지도 확인했습니다. 작업 트리에서 `mvn clean`은 실행하지 않았습니다.
+두 커밋 각각 BASE `b434b1655478ebff16c31d3b76d34ff16f928ba5`와 비교 대상을 작업 트리 밖 새 폴더에 `git archive`하여 컴파일했습니다. `target/classes`는 236개 클래스/245개 전체 파일, `target/test-classes`는 94개 클래스/111개 전체 파일입니다. 둘 다 디렉터리 전체 `diff -r` 종료 코드 0입니다. staged tree를 검증하고 실제 커밋 tree가 같은지도 확인했습니다. 작업 트리에서 `mvn clean`은 실행하지 않았습니다.
 
 ```bash
 ./mvnw -q -Duser.timezone=UTC -Dmaven.compiler.debuglevel=none test-compile
@@ -714,7 +714,7 @@ diff -r BASE/backend/target/test-classes CANDIDATE/backend/target/test-classes
 
 fixture 12개는 일반 호출, 괄호로 시작하는 형변환, new, 텍스트 블록 제외, 람다 제외, 주석 제외, 60자 초과 제외, Map.of 분리, SqlStore.map 쌍 경계, 정적 map 분리, 문자열 안 주석 모양, 보조 평면 문자입니다. 측정은 읽기 전용이고 설치된 JDK 파서와 Python 표준 라이브러리만 사용합니다.
 
-| 항목 | main: c742eea → 최종 | test: c742eea → 최종 |
+| 항목 | main: 83d4b8b → 최종 | test: 83d4b8b → 최종 |
 |---|---:|---:|
 | 짧은 호출 분리 | 19 → 0 | 5 → 0 |
 | 키·값 분리 | 5 → 4 | 10 → 8 |
@@ -731,18 +731,18 @@ fixture 12개는 일반 호출, 괄호로 시작하는 형변환, new, 텍스트
 
 **키·값 분리의 실제 결과는 15 → 12이며, 지시의 표에 적힌 11과 1개 차이가 있습니다.** SnapshotComparator 7개와 보호된 닫는 줄 4개 외에 RecordingOrder 1개가 남습니다. 해당 M3 테스트 이름 키는 12칸 들여쓰기와 쉼표까지 118자이며 같은 줄에 ` 2,`를 붙이면 **121자**입니다. 따라서 120자 규칙과 지시의 RecordingOrder 예시대로 값을 다음 줄에 8칸 더 들여쓰고, 다음 쌍은 새 줄에서 시작했습니다. 수치를 11로 맞추기 위해 들여쓰기·리터럴·측정 정의를 바꾸지 않았습니다. 이 1개는 텍스트 블록 보호 예외가 아니라 긴 키/값 쌍의 일반 예외입니다.
 
-문자열 리터럴 예외는 166개(main 88, test 78)로 동일합니다. 예외에 해당하는 리터럴 집합도 같습니다. 일부 파일의 줄 번호가 바뀌었으므로 이전 목록은 **c742eea 기준**으로 보존하고 아래에 최종 위치 166개를 다시 적었습니다.
+문자열 리터럴 예외는 166개(main 88, test 78)로 동일합니다. 예외에 해당하는 리터럴 집합도 같습니다. 일부 파일의 줄 번호가 바뀌었으므로 이전 목록은 **83d4b8b 기준**으로 보존하고 아래에 최종 위치 166개를 다시 적었습니다.
 
 ```bash
 JAVA_HOME=/path/to/jdk17 python3 docs/refactoring/R-02-format-measure.py \
-  --root /path/to/c742eea-archive --output /tmp/r02-wrap2-before.json
+  --root /path/to/83d4b8b-archive --output /tmp/r02-wrap2-before.json
 JAVA_HOME=/path/to/jdk17 python3 docs/refactoring/R-02-format-measure.py \
   --root /path/to/current-worktree --output /tmp/r02-wrap2-after.json
 ```
 
 ### 전후 예시
 
-PasswordPolicy — c742eea:
+PasswordPolicy — 83d4b8b:
 
 ```java
         return value != null && value.length() >= 8 && value.length() <= 20 && value.matches(".*[A-Z].*")
@@ -759,7 +759,7 @@ PasswordPolicy — c742eea:
                 && value.matches(".*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>/?].*");
 ```
 
-AbsenceBatchWork — c742eea:
+AbsenceBatchWork — 83d4b8b:
 
 ```java
                 if ("ON_LEAVE".equals(user.get("status")) || eligible.isAfter(date) || ("RETIRED".equals(
@@ -778,7 +778,7 @@ AbsenceBatchWork — c742eea:
                         || !bool(user, "activated") || day.type().equals("HOLIDAY")) {
 ```
 
-RecordingOrder — c742eea:
+RecordingOrder — 83d4b8b:
 
 ```java
             "M2DocumentIntegrationTest#documentNumbersAreUniqueForEightDifferentDraftersSubmittingConcurrently()", 8,
@@ -801,7 +801,7 @@ RecordingOrder — c742eea:
 
 58개 닫는 줄은 모두 보존했습니다. 다음 7곳은 그 보호 규칙 때문에 일반 줄 바꿈 규칙을 완전히 적용할 수 없습니다. 마지막 열은 이번 최종 Java의 줄 번호입니다.
 
-| 파일 | 예외 | c742eea → 최종 줄 |
+| 파일 | 예외 | 83d4b8b → 최종 줄 |
 |---|---|---|
 | `backend/src/main/java/com/minierp/backend/domain/attendance/service/AttendanceStore.java` | 닫는 줄이 ErrorCode로 끝나고 다음 줄 .USER_NOT_FOUND | 98 → 99 |
 | `backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java` | 닫는 줄 끝 original 키와 다음 줄 값 분리 | 124 → 124 |
@@ -841,7 +841,7 @@ RecordingOrder — c742eea:
 | `backend/src/test/java/com/minierp/backend/support/refactoring/SnapshotComparator.java` | 214 |
 | `backend/src/test/java/com/minierp/backend/support/refactoring/SnapshotNormalizer.java` | 28 |
 
-### 문자열 리터럴 예외 — 보완 2 최종 기준 (8bf92ea 기준)
+### 문자열 리터럴 예외 — 보완 2 최종 기준 (cbbbea1 기준)
 
 main: 88개
 
@@ -1034,16 +1034,16 @@ test: 78개
 
 조각은 `||`, `&&`, `+`의 피연산자, 삼항의 조건·참·거짓, 호출 인자입니다. map/SqlStore.map/Map.of는 키·값을 한 조각으로 묶습니다. 첫 피연산자는 현재 자리, 다른 조각은 현재 자리와 부모 표현식의 줄 들여쓰기 +8 중 앞쪽을 사용하며, 연산자·키·닫는 구두점까지 120자에 들어가면 내부 체인도 함께 붙입니다. 여러 줄 이항식은 자기 연산자 앞에서 먼저 나누고, 여러 줄 삼항은 `?`와 `:`를 각각 줄 맨 앞에 둡니다. 배열은 블록 대신 인자 목록으로 취급해 `{` 뒤·`}` 앞을 붙이고 쉼표 뒤에서만 +8로 이어 씁니다.
 
-저장소 밖 8bf92ea 아카이브에서 후보를 만들었습니다. 연산식·삼항은 직접 지정한 범위로 고쳤고, 배열 46곳은 설치된 JDK 파서가 알려 준 초기화 범위에 한해 임시 도구로 채웠습니다. 추가 인자 조각도 직접 정리했습니다. 외부 포매터는 사용하지 않았고, 임시 편집·검사 도구는 커밋하지 않았습니다. 최종 Java 변경은 main 29개, test 23개, 합계 52개 파일입니다. 지시의 연산식 파일 목록은 본문상 test 6개로 쓰였으나 실제 열거한 이름은 5개였으며, 이름 목록과 전체 구조 검사를 기준으로 처리했습니다.
+저장소 밖 cbbbea1 아카이브에서 후보를 만들었습니다. 연산식·삼항은 직접 지정한 범위로 고쳤고, 배열 46곳은 설치된 JDK 파서가 알려 준 초기화 범위에 한해 임시 도구로 채웠습니다. 추가 인자 조각도 직접 정리했습니다. 외부 포매터는 사용하지 않았고, 임시 편집·검사 도구는 커밋하지 않았습니다. 최종 Java 변경은 main 29개, test 23개, 합계 52개 파일입니다. 지시의 연산식 파일 목록은 본문상 test 6개로 쓰였으나 실제 열거한 이름은 5개였으며, 이름 목록과 전체 구조 검사를 기준으로 처리했습니다.
 
 ### 커밋과 검증
 
 | 커밋 | 내용 | 파일 수 | BASE 대비 출력 |
 |---|---|---:|---|
-| `32a1983f2dd4d1f0f916a68ec647d4c3eabc8ef4` | style(backend): 줄 바꿈 보완 3 — 조각·삼항·배열 초기화 | Java 52 | 클래스 330개 포함 전체 356개, diff 0 |
+| `db072562c78f088e297020726c7b523d9d544835` | style(backend): 줄 바꿈 보완 3 — 조각·삼항·배열 초기화 | Java 52 | 클래스 330개 포함 전체 356개, diff 0 |
 | 이 절을 추가한 `docs(refactor): R-02 줄 바꿈 보완 3 기록` | 보고서·측정 스크립트·blame | 3 | 클래스 330개 포함 전체 356개, diff 0 |
 
-| 적용 전 검사(8bf92ea 대비, 변경 없는 파일 포함) | 결과 |
+| 적용 전 검사(cbbbea1 대비, 변경 없는 파일 포함) | 결과 |
 |---|---|
 | Java 259개 공백 제거·토큰 순서 | 불일치 0 |
 | 일반 문자열/문자 리터럴 | 6,821개, 원문·순서 불일치 0 |
@@ -1052,7 +1052,7 @@ test: 78개
 | 주석·import | 원문·순서 불일치 0 |
 | 기존 측정 fixture / 새 구조 fixture | 12/12 / 24/24 통과 |
 
-각 커밋의 후보 tree와 BASE `a1df7297dfd52736472c3897d57cd5b275711e29`를 작업 트리 밖 새 디렉터리에 git archive로 풀어 같은 Java 17 명령으로 컴파일했습니다. `target/classes` 236개 클래스/245개 파일과 `target/test-classes` 94개 클래스/111개 파일의 **디렉터리 전체**가 같습니다. 검증한 tree와 실제 커밋 tree가 같은지도 확인하고, 실제 커밋을 다시 archive/컴파일해 동일성을 재확인했습니다. 작업 트리에서 mvn clean은 실행하지 않았습니다.
+각 커밋의 후보 tree와 BASE `b434b1655478ebff16c31d3b76d34ff16f928ba5`를 작업 트리 밖 새 디렉터리에 git archive로 풀어 같은 Java 17 명령으로 컴파일했습니다. `target/classes` 236개 클래스/245개 파일과 `target/test-classes` 94개 클래스/111개 파일의 **디렉터리 전체**가 같습니다. 검증한 tree와 실제 커밋 tree가 같은지도 확인하고, 실제 커밋을 다시 archive/컴파일해 동일성을 재확인했습니다. 작업 트리에서 mvn clean은 실행하지 않았습니다.
 
 ```bash
 ./mvnw -q -Duser.timezone=UTC -Dmaven.compiler.debuglevel=none test-compile
@@ -1092,7 +1092,7 @@ diff -r BASE/backend/target/test-classes CANDIDATE/backend/target/test-classes
 
 텍스트 블록·주석·블록 람다·switch 식·익명 클래스가 든 해당 식/조각은 제외합니다. javac이 하나의 리터럴로 접은 `"a" + "b"`의 내부 줄바꿈은 조각·바깥 연산자에 세지 않습니다. 따라서 MailService의 접힌 리터럴은 오탐되지 않습니다. 텍스트 블록 닫는 보호 줄에서 시작한 조각은 숨기지 않고 `protected_fragment_splits`로 따로 출력합니다. 이는 기존/추가로 허용된 예외 5/1개이며 목표 0의 수정 가능 조각 집계와 분리했습니다.
 
-| 항목 | main: 8bf92ea → 최종 | test: 8bf92ea → 최종 |
+| 항목 | main: cbbbea1 → 최종 | test: cbbbea1 → 최종 |
 |---|---:|---:|
 | 조각 분리(수정 가능) | 41 → 0 | 20 → 0 |
 | 바깥 연산자 미분리 | 12 → 2 | 4 → 1 |
@@ -1125,7 +1125,7 @@ diff -r BASE/backend/target/test-classes CANDIDATE/backend/target/test-classes
 새 fixture 24개는 호출 체인·첫 피연산자·바깥 연산자·잘못된/정상/중첩 삼항·map 세 종류·배열 정상/분리/호출 인자/어노테이션·접힌 리터럴 두 종류·블록 람다/switch/익명 클래스/주석/텍스트 블록 제외·닫는 보호 줄·문자열 안 주석 모양·보조 평면 문자·리터럴 내부 공백 폭을 검증했습니다. 문자열+체인에서는 전체 인자와 내부 피연산자 두 범위를 세고, 긴 문자열 인자는 제외되더라도 짧은 내부 피연산자는 별도로 셉니다.
 
 ```bash
-git archive 8bf92ea | tar -x -C /path/to/before
+git archive cbbbea1 | tar -x -C /path/to/before
 JAVA_HOME=/path/to/jdk17 python3 docs/refactoring/R-02-format-measure.py \
   --root /path/to/before --output /tmp/r02-wrap3-before.json
 JAVA_HOME=/path/to/jdk17 python3 docs/refactoring/R-02-format-measure.py \
@@ -1134,7 +1134,7 @@ JAVA_HOME=/path/to/jdk17 python3 docs/refactoring/R-02-format-measure.py \
 
 ### 요청한 전후 예시 4곳
 
-AttendanceService — 8bf92ea (`backend/src/main/java/com/minierp/backend/domain/attendance/service/AttendanceService.java:45`):
+AttendanceService — cbbbea1 (`backend/src/main/java/com/minierp/backend/domain/attendance/service/AttendanceService.java:45`):
 
 ```java
         String type = off ? "HOLIDAY" : leave == null ? "WORKDAY" : leave.get("type")
@@ -1153,7 +1153,7 @@ AttendanceService — 최종 (`backend/src/main/java/com/minierp/backend/domain/
                         : leave.get("type").toString().startsWith("HALF_") ? leave.get("type").toString() : "LEAVE";
 ```
 
-AttendanceAdminService — 8bf92ea (`backend/src/main/java/com/minierp/backend/domain/attendance/service/AttendanceAdminService.java:124`):
+AttendanceAdminService — cbbbea1 (`backend/src/main/java/com/minierp/backend/domain/attendance/service/AttendanceAdminService.java:124`):
 
 ```java
         return map("user", map("id", user, "name", u.get("user_name")), "date", date, "code", code, "clockInAt", in,
@@ -1179,7 +1179,7 @@ AttendanceAdminService — 최종 (`backend/src/main/java/com/minierp/backend/do
                 "judgedAt", row == null ? null : row.get("judged_at"));
 ```
 
-OrgService — 8bf92ea (`backend/src/main/java/com/minierp/backend/domain/org/service/OrgService.java:178`):
+OrgService — cbbbea1 (`backend/src/main/java/com/minierp/backend/domain/org/service/OrgService.java:178`):
 
 ```java
         if (db.count("SELECT COUNT(*) FROM users WHERE department_id=:id", map("id", id)) > 0 || db.count(
@@ -1193,7 +1193,7 @@ OrgService — 최종 (`backend/src/main/java/com/minierp/backend/domain/org/ser
                 || db.count("SELECT COUNT(*) FROM departments WHERE parent_id=:id", map("id", id)) > 0) {
 ```
 
-SqlStore — 8bf92ea (`backend/src/main/java/com/minierp/backend/global/persistence/SqlStore.java:50`):
+SqlStore — cbbbea1 (`backend/src/main/java/com/minierp/backend/global/persistence/SqlStore.java:50`):
 
 ```java
         jdbc.update(sql, new MapSqlParameterSource(args), key, new String[] {
@@ -1293,7 +1293,7 @@ SqlStore — 최종 (`backend/src/main/java/com/minierp/backend/global/persisten
 
 ### 문자열 리터럴 예외 — 보완 3 최종 기준
 
-예외 166개(main 88, test 78)는 개수뿐 아니라 파일별 리터럴 줄의 내용 집합도 8bf92ea와 같습니다. 줄 번호만 갱신했습니다. 이전 보완 2 목록은 “8bf92ea 기준”으로 남겨 두었습니다.
+예외 166개(main 88, test 78)는 개수뿐 아니라 파일별 리터럴 줄의 내용 집합도 cbbbea1와 같습니다. 줄 번호만 갱신했습니다. 이전 보완 2 목록은 “cbbbea1 기준”으로 남겨 두었습니다.
 
 main: 88개
 
@@ -1480,7 +1480,7 @@ test: 78개
 
 ## 2단계에서 남긴 모양(고치지 않음)
 
-952a64e 최종 리뷰에서 확인한 공백 모양입니다. 모두 2단계 도구가 만든 형식이며 동작에는 영향이 없습니다. 2단계는 완료했으므로 추가 형식 수정은 하지 않습니다. 3단계에서 해당 코드를 실제로 옮기는 경우에만 §2.1에 맞춰 정리할 수 있습니다. 아래 위치는 952a64e 기준입니다.
+2158e30 최종 리뷰에서 확인한 공백 모양입니다. 모두 2단계 도구가 만든 형식이며 동작에는 영향이 없습니다. 2단계는 완료했으므로 추가 형식 수정은 하지 않습니다. 3단계에서 해당 코드를 실제로 옮기는 경우에만 §2.1에 맞춰 정리할 수 있습니다. 아래 위치는 2158e30 기준입니다.
 
 | 위치 | 남긴 모양 |
 |---|---|

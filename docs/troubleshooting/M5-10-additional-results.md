@@ -2,9 +2,9 @@
 
 ## 작업 기준
 
-- 브랜치: `feat/m5-deploy`, 1차 완료 `8d638d3`에서 이어서 작업.
+- 브랜치: `feat/m5-deploy`, 1차 완료 `071bb5a`에서 이어서 작업.
 - 작업 트리: `/Users/kimmini/sk-final-deepfake/mini-erp-system-m5-deploy`.
-- 읽은 기준: 운영 명세 `2027ebd`, 홈 프로필 숫자 `f9667c6`, 이번 사용자 추가 지시.
+- 읽은 기준: 운영 명세 `85fbb49`, 홈 프로필 숫자 `b9f5ac3`, 이번 사용자 추가 지시.
 - 공유 원본 브랜치는 변경하지 않았으며 최종 읽기에서 `feat/m4-home-board` 확인.
 - 병합·푸시·실제 서버·SSH·AWS API·실제 DuckDNS 호출 없음. 프론트·명세·V1~V6·.claude/·개발 DB/Redis 변경 없음. 새 라이브러리 없음.
 
@@ -12,9 +12,9 @@
 
 | 커밋 | 작업 | 근거 문서 |
 |---|---|---|
-| `ba49fe8` | 근태 결근 수·내 업무 전체 건수, 쿼리 수 유지 | [M5-06](M5-06-home-counters.md), [M4-12 추기](M4-12-home-and-growth.md) |
-| `dedd428` | DuckDNS 재시도·DNS 일치 확인·토큰 보호·도메인 제한 | [M5-07](M5-07-dynamic-dns.md) |
-| `493e46c` | 측정 상태·백업 감지·Stop/Start 문서·측정 양식 | [M5-08](M5-08-intermittent-operation.md), [M5-09 양식](M5-09-measurement-template.md) |
+| `255dcbc` | 근태 결근 수·내 업무 전체 건수, 쿼리 수 유지 | [M5-06](M5-06-home-counters.md), [M4-12 추기](M4-12-home-and-growth.md) |
+| `9784471` | DuckDNS 재시도·DNS 일치 확인·토큰 보호·도메인 제한 | [M5-07](M5-07-dynamic-dns.md) |
+| `afbd1cd` | 측정 상태·백업 감지·Stop/Start 문서·측정 양식 | [M5-08](M5-08-intermittent-operation.md), [M5-09 양식](M5-09-measurement-template.md) |
 
 이 결과 보고서와 원문 출력의 줄 끝 공백 정리는 별도 문서 커밋이다. `git log -- docs/troubleshooting/M5-10-additional-results.md`로 식별한다.
 
@@ -100,7 +100,7 @@ DuckDNS 재현은 실제 loopback HTTP 서버를 쓰고 시험 복사본의 주�
 
 ## 변경 파일
 
-### ba49fe8
+### 255dcbc
 
 ```text
 backend/src/main/java/com/minierp/backend/domain/attendance/service/AttendanceService.java
@@ -112,7 +112,7 @@ docs/troubleshooting/M4-12-home-and-growth.md
 docs/troubleshooting/M5-06-home-counters.md
 ```
 
-### dedd428
+### 9784471
 
 ```text
 deploy/bin/common.sh
@@ -125,7 +125,7 @@ deploy/server/setup-secrets.sh
 docs/troubleshooting/M5-07-dynamic-dns.md
 ```
 
-### 493e46c
+### afbd1cd
 
 ```text
 deploy/README.md

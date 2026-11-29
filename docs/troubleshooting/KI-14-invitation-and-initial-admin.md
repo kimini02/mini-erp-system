@@ -14,7 +14,7 @@
 
 ### 수정 전 실패·수정 후 검증
 
-05f32e8의 작업 트리 밖 archive에 테스트만 추가했다. Java 17·UTC·MariaDB/Redis Testcontainers, JavaMailSender는 가짜다. 실제 SMTP는 호출하지 않았다.
+d033032의 작업 트리 밖 archive에 테스트만 추가했다. Java 17·UTC·MariaDB/Redis Testcontainers, JavaMailSender는 가짜다. 실제 SMTP는 호출하지 않았다.
 
 ```text
 InvitationLifecycleTest: Tests run: 11, Failures: 2, Errors: 0, Skipped: 0
@@ -74,4 +74,4 @@ INITIAL_ADMIN_POLICY cases=51 mismatches=8 secret_output=0
 
 결재선 변경과 기존 배치 테스트의 승인 준비 순서까지 반영한 최종 외부 archive에서 Java 17·UTC 전체 **370/0/0/0**, 67개 클래스, **10:15 min**, BUILD SUCCESS를 확인했다. 소스 373개 파일이 작업 트리와 동일하며 Testcontainers와 가짜 메일만 사용했다. 첫 전체 실행의 옛 자동 승인 가정 실패와 재실행 과정은 [KI-15](KI-15-self-approval-escalation.md)에 기록했다.
 
-초대 안내 커밋은 `9b77385`, 초기 관리자 검사 커밋은 `e8e5eb2`다. 이 최종 결과는 결재선 커밋에 함께 기록한다. 프론트·명세·마이그레이션·기준선은 변경하지 않았고 실제 서버·메일 호출, 병합·푸시·배포는 하지 않았다.
+초대 안내 커밋은 `df0aa54`, 초기 관리자 검사 커밋은 `688e5c9`다. 이 최종 결과는 결재선 커밋에 함께 기록한다. 프론트·명세·마이그레이션·기준선은 변경하지 않았고 실제 서버·메일 호출, 병합·푸시·배포는 하지 않았다.

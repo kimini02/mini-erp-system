@@ -1,6 +1,6 @@
 # M3 현재 연도 소급과 옛 부여 인정
 
-기준: `de9d307:backend/md/14-rest-api-v2-m3.md` (읽기 전용). Java 17 + MariaDB 10.11 Testcontainers.
+기준: `7ff058a:backend/md/14-rest-api-v2-m3.md` (읽기 전용). Java 17 + MariaDB 10.11 Testcontainers.
 
 ## 증상
 자동 부여가 지난 해 행을 만들고, 키 없는 옛 GRANT가 있는 해에도 중복 성격의 부여를 만든다.

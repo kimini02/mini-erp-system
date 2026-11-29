@@ -1,6 +1,6 @@
 # F-01 프론트엔드 리팩토링 — 화면은 그대로, 읽기 쉽게
 
-명세 [17](../../backend/md/17-refactoring.md) 4장의 프론트 부분. 브랜치 `refactor/frontend-readability`(develop `faf7972`에서 시작). 화면 모양·동작·호출하는 API는 바꾸지 않는다.
+명세 [17](../../backend/md/17-refactoring.md) 4장의 프론트 부분. 브랜치 `refactor/frontend-readability`(develop `e52704e`에서 시작). 화면 모양·동작·호출하는 API는 바꾸지 않는다.
 
 ## 왜 했나
 - 큰 페이지 6개가 600~1,000줄이었다(Prettier 적용 기준). 한 파일 안에 모달·패널이 여러 개 들어 있어, 처음 보는 사람이 원하는 부분을 찾기 어려웠다.
@@ -16,7 +16,7 @@
 | 화면 | 20 (기안 작성 4개 양식, 문서 상세 포함) | 화면 글자(`innerText`), DOM 전체(`innerHTML`), 그 화면이 부른 API 목록과 순서 |
 | 모달·서랍 | 13 (부서 추가·이동·부서장, 사원 등록·수정, 역할 만들기·수정·사원 추가, 공휴일 등록, 연차 부여 기록, 프로젝트 등록, 업무 추가, 업무 상세 서랍) | 모달 DOM, 글자, 연 뒤 부른 API |
 
-이를 위해 목 모드 전용 장치 두 개를 넣었다(`3db4902`, `299d3e8`). 배포 빌드에서는 빠진다. 비교에 쓴 브라우저 콘솔 스크립트는 [F-01-safety-net.js](F-01-safety-net.js)에 있다.
+이를 위해 목 모드 전용 장치 두 개를 넣었다(`432e162`, `391c172`). 배포 빌드에서는 빠진다. 비교에 쓴 브라우저 콘솔 스크립트는 [F-01-safety-net.js](F-01-safety-net.js)에 있다.
 - 고정 시계: `localStorage.__MOCK_NOW__`가 있으면 그 시각으로 멈춘다. 목 데이터는 "오늘" 기준이라, 날짜가 바뀌어도 같은 데이터로 비교하기 위해서다.
 - API 호출 기록: 목 서버는 axios 안에서 동작해 브라우저 네트워크 기록에 보이지 않는다. 그래서 목 어댑터에서 `window.__MOCK_CALLS__`에 남긴다.
 
@@ -32,11 +32,11 @@
 ## 단계별 결과
 | 커밋 | 단계 | 확인 |
 |---|---|---|
-| `3db4902`, `299d3e8` | 목 모드 비교 장치 | 배포 빌드 JS·CSS가 develop과 바이트 단위로 같음 |
-| `508a7c7` | 쓰지 않는 파일 제거: `services/authService.js`, 이미지 3개, `public/icons.svg`, json-server(`db.json`, `mock` 스크립트, 의존성) | 배포 빌드 JS·CSS 바이트 단위로 같음 |
-| `cdd3d7a`, `e8fa670`, `badd64c` | Prettier 3.3.3(작은따옴표·세미콜론·120자), 형식 커밋은 `.git-blame-ignore-revs`에 등록 | 화면 20/20, 모달 13/13 같음. CSS 바이트 단위로 같음. JS는 JSX 공백 조각 분리로 42바이트 차이 |
-| `97f1875` | API 파일을 도메인별로: auth·org·users·roles·approval·leave·notification·attendance·home·project. 반복되던 `data` 도우미는 `unwrap` 하나로. 조직도 함수는 `lib/orgTree`, 파일 저장은 `lib/download` | 화면 20/20, 모달 13/13 같음 |
-| `162e395` | 큰 페이지 6개를 페이지별 폴더로 나눔. ProfilePage는 실제로 모달이라 `components/layout/ProfileModal` | 화면 20/20, 모달 13/13 같음 |
+| `432e162`, `391c172` | 목 모드 비교 장치 | 배포 빌드 JS·CSS가 develop과 바이트 단위로 같음 |
+| `ddef704` | 쓰지 않는 파일 제거: `services/authService.js`, 이미지 3개, `public/icons.svg`, json-server(`db.json`, `mock` 스크립트, 의존성) | 배포 빌드 JS·CSS 바이트 단위로 같음 |
+| `65eca7c`, `ab92c0a`, `4caf01d` | Prettier 3.3.3(작은따옴표·세미콜론·120자), 형식 커밋은 `.git-blame-ignore-revs`에 등록 | 화면 20/20, 모달 13/13 같음. CSS 바이트 단위로 같음. JS는 JSX 공백 조각 분리로 42바이트 차이 |
+| `c61aadb` | API 파일을 도메인별로: auth·org·users·roles·approval·leave·notification·attendance·home·project. 반복되던 `data` 도우미는 `unwrap` 하나로. 조직도 함수는 `lib/orgTree`, 파일 저장은 `lib/download` | 화면 20/20, 모달 13/13 같음 |
+| `ef2c00e` | 큰 페이지 6개를 페이지별 폴더로 나눔. ProfilePage는 실제로 모달이라 `components/layout/ProfileModal` | 화면 20/20, 모달 13/13 같음 |
 | (이 문서와 함께) | 로그인 후 화면 16개를 처음 열 때 받기(`lib/lazyPage`), `AppLayout` 본문에 `Suspense`와 `PageErrorBoundary` | 화면 20/20, 모달 13/13 같음. CSS는 develop과 바이트 단위로 같음. 실패 경로는 아래에서 따로 시험 |
 
 페이지 나누기는 손으로 옮기지 않고 스크립트로 했다. 최상위 선언을 그대로 옮기고, 각 파일에 실제로 쓰는 import만 남겼다. 공통 도우미는 쓰는 곳이 한 군데면 그 파일로, 여러 군데면 그 폴더의 `helpers.js`로 보냈다. 이름이 모호한 모달은 `EmployeeCreateModal`처럼 고쳤다.

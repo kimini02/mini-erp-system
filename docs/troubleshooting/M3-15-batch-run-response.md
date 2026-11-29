@@ -1,6 +1,6 @@
 # M3 실행 API의 배치 기록 응답
 
-기준: `de9d307:backend/md/14-rest-api-v2-m3.md` 4.4절 (읽기 전용).
+기준: `7ff058a:backend/md/14-rest-api-v2-m3.md` 4.4절 (읽기 전용).
 
 ## 증상
 부여 실행과 근태 다시 판정이 `{processed, skipped}`를 반환해 최근 실행 목록 항목 계약과 다르다.
