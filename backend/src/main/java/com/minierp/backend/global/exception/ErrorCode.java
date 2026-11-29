@@ -76,6 +76,7 @@ public enum ErrorCode {
     INVALID_OVERTIME_DATE(HttpStatus.BAD_REQUEST, "평일에는 특근을 신청할 수 없습니다."),
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 리소스를 찾을 수 없습니다."),
     DUPLICATE_RESOURCE(HttpStatus.CONFLICT, "이미 존재하는 데이터입니다."),
+    LOCK_CONFLICT(HttpStatus.CONFLICT, "다른 요청과 겹쳤습니다. 잠시 후 다시 시도해 주세요."),
     INVALID_TOKEN(HttpStatus.UNAUTHORIZED, "유효하지 않은 토큰입니다."),
     INVALID_RESET_REQUEST(HttpStatus.BAD_REQUEST, "유효하지 않은 비밀번호 재설정 요청입니다."),
     OTP_INVALID(HttpStatus.UNAUTHORIZED, "유효하지 않은 인증번호입니다."),
