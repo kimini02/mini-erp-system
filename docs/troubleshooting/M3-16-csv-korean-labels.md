@@ -1,6 +1,6 @@
 # M3 근태 CSV 칸의 한글 표시
 
-기준: `de9d307:backend/md/14-rest-api-v2-m3.md` (읽기 전용). Java 17 + MariaDB 10.11 Testcontainers.
+기준: `7ff058a:backend/md/14-rest-api-v2-m3.md` (읽기 전용). Java 17 + MariaDB 10.11 Testcontainers.
 
 ## 증상
 CSV 날짜 칸에 ON_TIME 등 내부 코드가 노출된다.

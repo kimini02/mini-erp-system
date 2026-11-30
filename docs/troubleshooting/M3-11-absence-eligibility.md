@@ -1,6 +1,6 @@
 # M3 결근 신규 행의 재직·활성화 조건
 
-기준: `de9d307:backend/md/14-rest-api-v2-m3.md` (읽기 전용). Java 17 + MariaDB 10.11 Testcontainers.
+기준: `7ff058a:backend/md/14-rest-api-v2-m3.md` (읽기 전용). Java 17 + MariaDB 10.11 Testcontainers.
 
 ## 증상
 퇴사일이 NULL인 v1 퇴사자와 초대 대기 사원에게 결근 행이 만들어진다. 기록 때문에 기존 퇴사자가 월간 표에 반복 노출될 수 있다.

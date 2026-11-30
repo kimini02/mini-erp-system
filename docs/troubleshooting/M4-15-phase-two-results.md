@@ -1,18 +1,18 @@
 # M4 1차 보완·2차 결과
 
 ## 범위와 기준
-브랜치 `feat/m4-home-board`, 기준 명세는 `57cf2a8:backend/md/15-rest-api-v2-m4.md`와 사용자의 M4 1차 리뷰 추가 결정이다. 1차 보완 후 홈·마감 알림·구 API 제거를 구현했다. 새 라이브러리·V7은 추가하지 않았다. frontend, backend/md, V1~V6, 미추적 .claude와 로컬 개발 DB는 변경하지 않았고 병합·푸시하지 않았다.
+브랜치 `feat/m4-home-board`, 기준 명세는 `81dbcf2:backend/md/15-rest-api-v2-m4.md`와 사용자의 M4 1차 리뷰 추가 결정이다. 1차 보완 후 홈·마감 알림·구 API 제거를 구현했다. 새 라이브러리·V7은 추가하지 않았다. frontend, backend/md, V1~V6, 미추적 .claude와 로컬 개발 DB는 변경하지 않았고 병합·푸시하지 않았다.
 
 ## 커밋·테스트·문서
 
 | 커밋 | 작업 | 주요 테스트 | troubleshooting |
 |---|---|---|---|
-| ac7355e | 실제 UPDATE 후 커밋 전 정지, 두 번째 프로젝트 잠금 대기 증명 | M4DeterministicLockTest (완료·재정렬) | [M4-09](M4-09-deterministic-lock-wait.md), M4-04·06 보강 |
-| abb2b60 | MOVED/target 응답, 알림 제목, 검색, 기존 퇴사 멤버, V+C | M4ReviewRegressionTest 6개 | [M4-10](M4-10-review-contract-fixes.md) |
-| 1b45159 | 권한·페이지를 먼저 적용한 목록/보드 집계 | M4QueryGrowthTest, M4BoardApiTest | [M4-11](M4-11-scoped-summary.md) |
-| 51f753c | 마감 알림 배치, 중복 방지·알림·이력 원자성 | M4OverdueTest 3개 | [M4-13](M4-13-overdue-batch.md) |
-| 027b992 | 홈·근태 응답 공유, 위젯 권한, 확장 ANALYZE | M4HomeTest 4개, M4HomeGrowthTest | [M4-12](M4-12-home-and-growth.md) |
-| ad3e33f | 구 API·미사용 JPA 서비스·임시 어댑터 제거 | M4RemovedRoutesTest, M1RegressionTest, M3DashboardTest | [M4-14](M4-14-remove-legacy-routes.md) |
+| e33d27b | 실제 UPDATE 후 커밋 전 정지, 두 번째 프로젝트 잠금 대기 증명 | M4DeterministicLockTest (완료·재정렬) | [M4-09](M4-09-deterministic-lock-wait.md), M4-04·06 보강 |
+| 0404c41 | MOVED/target 응답, 알림 제목, 검색, 기존 퇴사 멤버, V+C | M4ReviewRegressionTest 6개 | [M4-10](M4-10-review-contract-fixes.md) |
+| 137c47f | 권한·페이지를 먼저 적용한 목록/보드 집계 | M4QueryGrowthTest, M4BoardApiTest | [M4-11](M4-11-scoped-summary.md) |
+| 15cb4af | 마감 알림 배치, 중복 방지·알림·이력 원자성 | M4OverdueTest 3개 | [M4-13](M4-13-overdue-batch.md) |
+| 4af35c3 | 홈·근태 응답 공유, 위젯 권한, 확장 ANALYZE | M4HomeTest 4개, M4HomeGrowthTest | [M4-12](M4-12-home-and-growth.md) |
+| fcb381d | 구 API·미사용 JPA 서비스·임시 어댑터 제거 | M4RemovedRoutesTest, M1RegressionTest, M3DashboardTest | [M4-14](M4-14-remove-legacy-routes.md) |
 
 ## 전체 테스트
 JUnit XML 57개 클래스와 Maven 최종 합계를 대조했다.
@@ -94,7 +94,7 @@ Docker를 실행한 상태에서 검증한다. DB는 테스트 컨테이너가 �
 
 ## 커밋별 바뀐 파일
 
-### ac7355e
+### e33d27b
 
 ```text
 A	backend/src/test/java/com/minierp/backend/integration/M4DeterministicLockTest.java
@@ -104,7 +104,7 @@ M	docs/troubleshooting/M4-06-card-order.md
 A	docs/troubleshooting/M4-09-deterministic-lock-wait.md
 ```
 
-### abb2b60
+### 0404c41
 
 ```text
 M	backend/src/main/java/com/minierp/backend/domain/project/controller/ProjectBoardController.java
@@ -114,7 +114,7 @@ A	backend/src/test/java/com/minierp/backend/integration/M4ReviewRegressionTest.j
 A	docs/troubleshooting/M4-10-review-contract-fixes.md
 ```
 
-### 1b45159
+### 137c47f
 
 ```text
 M	backend/src/main/java/com/minierp/backend/domain/project/service/BoardProjectService.java
@@ -126,7 +126,7 @@ A	backend/src/test/java/com/minierp/backend/support/MariaDbPlan.java
 A	docs/troubleshooting/M4-11-scoped-summary.md
 ```
 
-### 51f753c
+### 15cb4af
 
 ```text
 M	backend/src/main/java/com/minierp/backend/domain/notification/service/NotificationService.java
@@ -137,7 +137,7 @@ A	backend/src/test/java/com/minierp/backend/integration/M4OverdueTest.java
 A	docs/troubleshooting/M4-13-overdue-batch.md
 ```
 
-### 027b992
+### 4af35c3
 
 ```text
 M	backend/src/main/java/com/minierp/backend/domain/attendance/service/AttendanceService.java
@@ -151,7 +151,7 @@ A	backend/src/test/java/com/minierp/backend/support/LegacyHomeQueries.java
 A	docs/troubleshooting/M4-12-home-and-growth.md
 ```
 
-### ad3e33f
+### fcb381d
 
 ```text
 D	backend/src/main/java/com/minierp/backend/domain/dashboard/controller/DashboardController.java

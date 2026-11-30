@@ -41,7 +41,7 @@ export JAVA_HOME=/Users/kimmini/Library/Java/JavaVirtualMachines/ms-17.0.16/Cont
 ./mvnw -Duser.timezone=UTC test
 ```
 
-기본 JVM 검증은 수정된 추적 backend 257개 파일을 임시 폴더에 복사해 UTC 실행과 빌드 경로를 분리했다. 검증 전후 SHA-256으로 원본과 257개 파일의 동일성을 확인했고, 검증이 끝난 임시 복사본은 삭제했다. 소스 기준은 `ab6f267`에 이번 EmployeeService 조건 변경과 M3RetirementTest 회귀 1개를 추가한 상태이며, 전체 검증 중 코드·테스트는 변경하지 않았다. 이후에는 이 결과 문서만 갱신했다.
+기본 JVM 검증은 수정된 추적 backend 257개 파일을 임시 폴더에 복사해 UTC 실행과 빌드 경로를 분리했다. 검증 전후 SHA-256으로 원본과 257개 파일의 동일성을 확인했고, 검증이 끝난 임시 복사본은 삭제했다. 소스 기준은 `c241392`에 이번 EmployeeService 조건 변경과 M3RetirementTest 회귀 1개를 추가한 상태이며, 전체 검증 중 코드·테스트는 변경하지 않았다. 이후에는 이 결과 문서만 갱신했다.
 
 변경 파일:
 - `backend/src/main/java/com/minierp/backend/domain/user/service/EmployeeService.java`

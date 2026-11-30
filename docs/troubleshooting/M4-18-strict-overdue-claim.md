@@ -18,7 +18,7 @@ INSERT IGNORE의 오류 완화 범위가 넓다. 또한 그대로 ON DUPLICATE K
 - 별도 연결·트랜잭션으로 중복 방지 행 저장: 알림·이력과의 원자성이 깨진다.
 
 ## 선택한 방법
-최종 구현(ef6196c)은 ON DUPLICATE KEY UPDATE를 제거했다. 이미 잡은 프로젝트 행 잠금 안에서 INSERT SELECT의 WHERE NOT EXISTS로 같은 (task_id,user_id,due_date)를 제외한다. 별도 왕복 없이 기존 유니크 인덱스를 조회한다. 삽입 대상이 있으면 반환 행 수 1, 이미 있으면 삽입 대상 자체가 없어 0이다. 반환값이 정확히 1일 때만 알림과 이력을 쓴다. 외래키 등 다른 오류는 예외로 전파하여 같은 트랜잭션을 롤백하고 배치 기록은 FAILED로 남긴다.
+최종 구현(556b4a1)은 ON DUPLICATE KEY UPDATE를 제거했다. 이미 잡은 프로젝트 행 잠금 안에서 INSERT SELECT의 WHERE NOT EXISTS로 같은 (task_id,user_id,due_date)를 제외한다. 별도 왕복 없이 기존 유니크 인덱스를 조회한다. 삽입 대상이 있으면 반환 행 수 1, 이미 있으면 삽입 대상 자체가 없어 0이다. 반환값이 정확히 1일 때만 알림과 이력을 쓴다. 외래키 등 다른 오류는 예외로 전파하여 같은 트랜잭션을 롤백하고 배치 기록은 FAILED로 남긴다.
 
 ## 전후 수치와 결과
 | 실험 | 원래 INSERT IGNORE | 단순 no-op upsert | 최종 잠금+삽입 대상 제외 |

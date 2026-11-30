@@ -1,7 +1,7 @@
 # M5 리뷰 수정 결과
 
 ## 범위·작업 위치
-- feat/m5-deploy, 0271fef 이후 리뷰 수정.
+- feat/m5-deploy, b3089d4 이후 리뷰 수정.
 - 별도 작업 트리: /Users/kimmini/sk-final-deepfake/mini-erp-system-m5-deploy.
 - 공유 원본 브랜치는 변경하지 않았으며 마지막 읽기에서도 feat/m4-home-board.
 - 3·4번의 900/90초·최근 7세트는 이번 사용자 지시를 기준으로 구현했다. @127.0.0.1 계정 판단은 유지.
@@ -10,15 +10,15 @@
 ## 커밋
 | 요청 | 커밋 | 변경·기록 |
 |---|---|---|
-| 1 | 9ed4bf1 | 시스템 디렉터리 권한 보존, [M5-11](M5-11-system-directory-permissions.md) |
-| 2 | cae3d11 | clean package, [M5-12](M5-12-clean-release-build.md) |
-| 5 | a25634a | 한국 월 경계·UTC 변이 검증, [M5-13](M5-13-month-boundary-test.md) |
-| 3 | ee05666 | migration 대기·조기 실패, [M5-14](M5-14-migration-health-window.md) |
-| 4 | 5e6c168 | 최근 백업 7세트, [M5-15](M5-15-backup-generations.md) |
-| 6 | 3157d2f | bootstrap 직렬화·SSH/DNS 순서, [M5-16](M5-16-bootstrap-order.md) |
-| 7 | 1a897cb | 힙 파일 하나로 제한, [M5-17](M5-17-single-heap-dump.md) |
-| 8 | 1c816b8 | 복구·메일·권한 경계·부하 실험 문서, [M5-18](M5-18-runbook-review.md) |
-| 3 보강 | cd2879b | 대기 중 한도 소진 시 curl 시작 차단 |
+| 1 | f4db7b6 | 시스템 디렉터리 권한 보존, [M5-11](M5-11-system-directory-permissions.md) |
+| 2 | b446ef1 | clean package, [M5-12](M5-12-clean-release-build.md) |
+| 5 | 67f9463 | 한국 월 경계·UTC 변이 검증, [M5-13](M5-13-month-boundary-test.md) |
+| 3 | dd356a6 | migration 대기·조기 실패, [M5-14](M5-14-migration-health-window.md) |
+| 4 | df5c8c2 | 최근 백업 7세트, [M5-15](M5-15-backup-generations.md) |
+| 6 | 9ccb7fe | bootstrap 직렬화·SSH/DNS 순서, [M5-16](M5-16-bootstrap-order.md) |
+| 7 | d1e7272 | 힙 파일 하나로 제한, [M5-17](M5-17-single-heap-dump.md) |
+| 8 | 01f0909 | 복구·메일·권한 경계·부하 실험 문서, [M5-18](M5-18-runbook-review.md) |
+| 3 보강 | 17b8418 | 대기 중 한도 소진 시 curl 시작 차단 |
 
 이 최종 보고서는 별도 문서 커밋이다. git log -- docs/troubleshooting/M5-19-review-results.md로 식별한다.
 
@@ -99,7 +99,7 @@ BACKUP_RETAIN sets=7 removed_sets=0
 한국 1일 00:30은 UTC 전달 말일이다. 전달 결근 2건, 이번 달 1건으로 구분했다.
 - UTC 월로 임시 변경: 신규 테스트 1개 실패, attendance/home 두 assertion 모두 expected 1 / actual 2.
 - 원복: M5HomeCountersTest 4/4 성공.
-- 운영 Java는 원복 후 0271fef와 diff 0. 커밋은 테스트만 추가했다.
+- 운영 Java는 원복 후 b3089d4와 diff 0. 커밋은 테스트만 추가했다.
 
 ### 6. bootstrap
 실제 서비스 처리 구문과 가짜 명령으로 점검했다.

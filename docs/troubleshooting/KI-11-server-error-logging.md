@@ -6,7 +6,7 @@ catch-all은 500 응답만 반환하고 예외를 기록하지 않았다. 결재
 
 ## 재현 방법과 수정 전 결과
 
-기준 `9c82fab`의 외부 archive에 `ServerErrorLoggingTest`를 추가하고 Java 17·UTC·Testcontainers로 실행했다. 기존 알림 저장 실패 롤백 테스트와 같이 `NotificationService.store`가 실제 저장한 뒤 `IllegalStateException("injected logging notification storage failure")`을 던지게 했다. 인증된 승인 요청에는 쿼리·본문·추가 헤더의 식별용 문자열과 테스트용 JWT를 함께 전달했다.
+기준 `490fdc1`의 외부 archive에 `ServerErrorLoggingTest`를 추가하고 Java 17·UTC·Testcontainers로 실행했다. 기존 알림 저장 실패 롤백 테스트와 같이 `NotificationService.store`가 실제 저장한 뒤 `IllegalStateException("injected logging notification storage failure")`을 던지게 했다. 인증된 승인 요청에는 쿼리·본문·추가 헤더의 식별용 문자열과 테스트용 JWT를 함께 전달했다.
 
 Logback의 기존 `ListAppender`로 `GlobalExceptionHandler`의 이벤트를 수집한다. 실제 토큰이나 요청 덤프는 이 문서에 넣지 않는다.
 

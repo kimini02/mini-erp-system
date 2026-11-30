@@ -2,8 +2,8 @@
 
 저장소: /Users/kimmini/sk-final-deepfake/mini-erp-system-backend-readability
 브랜치: refactor/backend-readability
-비교 BASE: d6938434a965788f29d4aaf15a2cdba84e529598
-최종 코드: 3dbc348e59fa786e9aa58fa67a9e94e69474cb76
+비교 BASE: 3fac28bb184694a6dff0390e8e3c1910ad059c6c
+최종 코드: f7a1a6ddef4e4f049dd0711542136b5cbe6faccd
 기준: backend/md/17-refactoring.md §2.3 11차, docs/refactoring/R-04-group3-attendance-home-project.md
 
 가능하면 작업 트리 밖 archive에서 Java 17 + Testcontainers만 사용해 독립 검증해 주세요. 개발 DB/Redis·실제 서버는 사용하지 마세요.

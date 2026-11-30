@@ -1,6 +1,6 @@
 # R-01 리뷰 보완 — 재현 가능한 기록과 엄격한 SQL 비교
 
-기준 커밋: ba6dca0. 브랜치: refactor/backend-readability. 이 문서는 R-01-safety-net.md의 v1 결과를 보완하는 최신 검증 기록이다. 운영 코드는 수정하지 않는다. 단계 2는 시작하지 않는다.
+기준 커밋: ab7e580. 브랜치: refactor/backend-readability. 이 문서는 R-01-safety-net.md의 v1 결과를 보완하는 최신 검증 기록이다. 운영 코드는 수정하지 않는다. 단계 2는 시작하지 않는다.
 
 ## 무엇을 왜 바꿨나
 
@@ -147,12 +147,12 @@ python3 src/test/resources/refactoring-tools/serialization-check.py target/refac
 
 ### 커밋과 변경 범위
 
-리뷰 기준은 `c176f10`, 보완 범위는 `c176f10..HEAD`이다. 이 절과 아래 5개 파일을 한 보완 커밋에 포함하며, 최종 해시는 완료 보고에 기재한다. 단계 2는 시작하지 않았다.
+리뷰 기준은 `48a8d38`, 보완 범위는 `48a8d38..HEAD`이다. 이 절과 아래 5개 파일을 한 보완 커밋에 포함하며, 최종 해시는 완료 보고에 기재한다. 단계 2는 시작하지 않았다.
 
 - `backend/src/test/java/com/minierp/backend/support/refactoring/SnapshotComparator.java`: 엄격 목록 7개, workerSql 동일성 검사, 기준선 표시만으로 경고 판정, M5 두 계정 생성 교환만 허용.
 - `backend/src/test/resources/refactoring-tools/self-check.py`: 기존 13개 사례와 추가 4개 사례, 17개 검사.
 - `backend/src/test/resources/refactoring-baseline/README.md`, `manifest.json`: 새 비교 규칙과 재비교 결과. 기준선 원본의 파일 해시는 그대로 유지.
-- `docs/refactoring/R-01-review-hardening.md`: 이 2차 보완 절. 앞 절은 c176f10 당시 결과로 보존하며, 그곳의 workerSql OR 판단·프레임 전체 M5 예외 설명은 아래 규칙으로 대체된다.
+- `docs/refactoring/R-01-review-hardening.md`: 이 2차 보완 절. 앞 절은 48a8d38 당시 결과로 보존하며, 그곳의 workerSql OR 판단·프레임 전체 M5 예외 설명은 아래 규칙으로 대체된다.
 
 `src/main`, 기록기(SafetyNetRun·RecordingOrder·JdbcProbe 등), 기록 정책 v2, 기준선 `sql.json`·`responses.json`·`masked-fields.txt`, 테스트 본문은 변경하지 않았다. 새 라이브러리·빌드 플러그인도 없다. 실제 서버와 개발 DB/Redis를 호출하지 않았다.
 
@@ -203,7 +203,7 @@ python3 src/test/resources/refactoring-tools/serialization-check.py target/refac
 
 ### 실제 기준선 사본 재현: 수정 전 → 수정 후
 
-운영 코드는 임시로도 수정하지 않았다. 기준선은 읽기만 하고 임시 폴더의 사본만 변형했다. 수정 전 비교기는 `git show c176f10:.../SnapshotComparator.java`를 임시 폴더에 컴파일하여 사용했고, 수정 후에는 test-compile 결과를 사용했다. 아래 인덱스는 압축된 sql 배열의 0부터 시작하는 인덱스다.
+운영 코드는 임시로도 수정하지 않았다. 기준선은 읽기만 하고 임시 폴더의 사본만 변형했다. 수정 전 비교기는 `git show 48a8d38:.../SnapshotComparator.java`를 임시 폴더에 컴파일하여 사용했고, 수정 후에는 test-compile 결과를 사용했다. 아래 인덱스는 압축된 sql 배열의 0부터 시작하는 인덱스다.
 
 | 사례 | 사본 변경 | 이전 exit / 차이 / 경고 | 이후 exit / 차이 / 경고 | 이후 차이 키 |
 | --- | --- | --- | --- | --- |
@@ -218,7 +218,7 @@ python3 src/test/resources/refactoring-tools/serialization-check.py target/refac
 - self-check: **17/17 통과**. 추가 (a) 엄격 worker 순서 변경 exit 1, (b) 후보만 worker 변경 및 순서 변경 exit 1(`workerSql`·`sql.order`), (c) M5 계정 생성문만 교환 exit 0/경고 1, (d) M5 다른 두 SQL 교환 exit 1.
 - 기존 13개 검사 이름·성공/실패 기대값은 유지했다. 13번째 `allowlisted-sql-order`의 긍정 fixture는 새 예외 범위에 맞게 일반 SELECT 교환에서 두 CREATE USER 교환으로 좁혔다. 임의의 두 SQL 교환을 계속 허용하는 검사는 남기지 않았다.
 - serialization-check: **새 JVM 5개 모두 세 출력 파일 바이트 동일**, exit 0. 기록기는 변경하지 않았다.
-- c176f10 전체 실행 기록 5개가 모두 남아 있어 새 비교기로 재사용했다. 전체 테스트를 새로 실행한 결과로 보고하지 않는다. 411개 프레임의 workerSql 표시도 각 기록에서 직접 대조했다.
+- 48a8d38 전체 실행 기록 5개가 모두 남아 있어 새 비교기로 재사용했다. 전체 테스트를 새로 실행한 결과로 보고하지 않는다. 411개 프레임의 workerSql 표시도 각 기록에서 직접 대조했다.
 
 | 기존 기록 | 새 비교 exit | differences | 순서 경고 | workerSql 동일 | 비교 경과 초 |
 | --- | ---: | ---: | ---: | --- | ---: |
@@ -230,7 +230,7 @@ python3 src/test/resources/refactoring-tools/serialization-check.py target/refac
 
 순서 경고 합집합은 여전히 앞 절의 13개이며, 새 경고 프레임은 없다. 엄격 목록 7개는 5개 기록에서 모두 원본 순서가 동일하다. 시간은 병렬로 수행한 비교 도구의 경과 시간이므로 성능 개선 수치로 사용하지 않는다.
 
-기준선 원본 SHA-256은 c176f10과 다음 값으로 일치한다.
+기준선 원본 SHA-256은 48a8d38과 다음 값으로 일치한다.
 
 | 파일 | SHA-256 |
 | --- | --- |

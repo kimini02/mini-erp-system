@@ -51,5 +51,5 @@ OrgService는 조직 루트 행을 잠갔지만 EmployeeService.patch와 status�
 - 명령: `JAVA_HOME=/Users/kimmini/Library/Java/JavaVirtualMachines/ms-17.0.16/Contents/Home ./mvnw test` (`backend/`에서 실행).
 - 총 157개, 성공 156개, 실패 0개, 오류 0개, 건너뜀 1개, BUILD SUCCESS.
 - 유일한 건너뜀은 기존 `CoreApiIntegrationTest.approveOvertime_shouldReturnApprovedStatus`이며 M2에서 처리할 KI-01이다. 이번 리뷰 수정에서 비활성 테스트를 추가하지 않았다.
-- P2-1 독립 커밋: `4902861`. 초대 토큰 회귀 5개 및 기존 M1 API 테스트 30개도 전체 실행에서 통과했다.
+- P2-1 독립 커밋: `883b79e`. 초대 토큰 회귀 5개 및 기존 M1 API 테스트 30개도 전체 실행에서 통과했다.
 - 현재 브랜치 `feat/m1-org-permission`에서만 작업했다. develop 병합과 M2 코드 작성은 하지 않았다.

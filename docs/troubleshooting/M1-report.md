@@ -1,6 +1,6 @@
 # M1 최종 작업 보고서
 
-완료일: 2026-10-15. 브랜치: `feat/m1-org-permission` (develop `73ebe93`에서 분기).
+완료일: 2026-10-15. 브랜치: `feat/m1-org-permission` (develop `2b473c0`에서 분기).
 
 ## 결과
 
@@ -55,7 +55,7 @@ Java 17.0.16 + 실행 중인 Docker / MariaDB 10.11: **총 146개, 성공 145개
 - `backend/src/main/java/com/minierp/backend/domain/permission/entity/Role.java`
 - `backend/src/main/java/com/minierp/backend/domain/permission/entity/RolePermission.java`
 
-### M1-2 — `1600900`
+### M1-2 — `63921cb`
 
 문서: [M1-2-role-compatibility.md](M1-2-role-compatibility.md)
 
@@ -67,7 +67,7 @@ Java 17.0.16 + 실행 중인 Docker / MariaDB 10.11: **총 146개, 성공 145개
 - `backend/src/test/resources/data-integration.sql`
 - `docs/troubleshooting/M1-2-role-compatibility.md`
 
-### M1-3 — `ff00ebb`
+### M1-3 — `bcd2b3b`
 
 문서: [M1-3-permission-boundary.md](M1-3-permission-boundary.md)
 
@@ -88,7 +88,7 @@ Java 17.0.16 + 실행 중인 Docker / MariaDB 10.11: **총 146개, 성공 145개
 - `backend/src/test/java/com/minierp/backend/global/security/PasswordPolicyTest.java`
 - `docs/troubleshooting/M1-3-permission-boundary.md`
 
-### M1-4 — `e0ad41b`
+### M1-4 — `36ffc79`
 
 문서: [M1-4-organization-api.md](M1-4-organization-api.md)
 
@@ -117,7 +117,7 @@ Java 17.0.16 + 실행 중인 Docker / MariaDB 10.11: **총 146개, 성공 145개
 - `docs/known-issues.md`
 - `docs/troubleshooting/M1-4-organization-api.md`
 
-### M1-5 — `b96c0ea`
+### M1-5 — `546fdb6`
 
 문서: [M1-5-initial-admin.md](M1-5-initial-admin.md)
 
@@ -127,7 +127,7 @@ Java 17.0.16 + 실행 중인 Docker / MariaDB 10.11: **총 146개, 성공 145개
 - `docs/troubleshooting/M1-5-initial-admin.md`
 - `docs/troubleshooting/M1-report.md`
 
-### M1-6 — `18d2f69`
+### M1-6 — `38121e2`
 
 문서: [M1-6-legacy-request-scope.md](M1-6-legacy-request-scope.md)
 
@@ -142,7 +142,7 @@ Java 17.0.16 + 실행 중인 Docker / MariaDB 10.11: **총 146개, 성공 145개
 - `backend/src/test/java/com/minierp/backend/integration/M1RegressionTest.java`
 - `docs/troubleshooting/M1-6-legacy-request-scope.md`
 
-### M1-7 — `cbf71e0`
+### M1-7 — `2dba88a`
 
 문서: [M1-7-auditing-clock.md](M1-7-auditing-clock.md)
 
@@ -151,7 +151,7 @@ Java 17.0.16 + 실행 중인 Docker / MariaDB 10.11: **총 146개, 성공 145개
 - `backend/src/test/java/com/minierp/backend/integration/AuditClockMariaDbTest.java`
 - `docs/troubleshooting/M1-7-auditing-clock.md`
 
-### M1-8 — `8ac7193`
+### M1-8 — `3905e19`
 
 문서: [M1-8-registration-role-guard.md](M1-8-registration-role-guard.md)
 
@@ -159,7 +159,7 @@ Java 17.0.16 + 실행 중인 Docker / MariaDB 10.11: **총 146개, 성공 145개
 - `backend/src/test/java/com/minierp/backend/integration/M1AcceptanceTest.java`
 - `docs/troubleshooting/M1-8-registration-role-guard.md`
 
-### M1-9 — `0ef892c`
+### M1-9 — `7c5ee90`
 
 문서: [M1-9-secure-verification-code.md](M1-9-secure-verification-code.md)
 
@@ -167,7 +167,7 @@ Java 17.0.16 + 실행 중인 Docker / MariaDB 10.11: **총 146개, 성공 145개
 - `backend/src/test/java/com/minierp/backend/domain/user/service/AuthVerificationCodeTest.java`
 - `docs/troubleshooting/M1-9-secure-verification-code.md`
 
-### M1-10 — `5ddfa6b`
+### M1-10 — `3f24079`
 
 문서: [M1-10-hire-date-update.md](M1-10-hire-date-update.md)
 

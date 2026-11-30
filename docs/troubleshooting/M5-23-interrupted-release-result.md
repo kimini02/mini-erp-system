@@ -1,10 +1,10 @@
 # M5-23 — 중단된 배포 작업을 성공으로 기록하는 문제
 
 ## 증상
-5fb39d3의 release-job.sh는 SIGTERM으로 종료될 때 EXIT 트랩이 직전 명령의 0을 받아 exit.code=0과 RELEASE_RESULT exit=0을 기록했다. follow도 0을 반환해 운영자가 완료되지 않은 작업을 성공으로 해석할 수 있었다. WAITING에서는 실제 배포를 시작하지 않았고 RUNNING의 health 대기에서는 app만 NEW, web은 OLD였다.
+15b9490의 release-job.sh는 SIGTERM으로 종료될 때 EXIT 트랩이 직전 명령의 0을 받아 exit.code=0과 RELEASE_RESULT exit=0을 기록했다. follow도 0을 반환해 운영자가 완료되지 않은 작업을 성공으로 해석할 수 있었다. WAITING에서는 실제 배포를 시작하지 않았고 RUNNING의 health 대기에서는 app만 NEW, web은 OLD였다.
 
 ## 재현 방법
-작업 브랜치는 feat/m5-deploy, 수정 전 기준은 5fb39d3이다. 운영 스크립트를 바꾸기 전에 그 커밋의 common.sh, release.sh, release-job.sh를 /private/tmp/m5-interrupt-before에 복사했다. 먼저 추가한 release-disconnect.py의 interruption_checks에 --before-interrupt-source로 이 원본 경로를 전달했다.
+작업 브랜치는 feat/m5-deploy, 수정 전 기준은 15b9490이다. 운영 스크립트를 바꾸기 전에 그 커밋의 common.sh, release.sh, release-job.sh를 /private/tmp/m5-interrupt-before에 복사했다. 먼저 추가한 release-disconnect.py의 interruption_checks에 --before-interrupt-source로 이 원본 경로를 전달했다.
 
 일회용 Ubuntu 24.04 컨테이너에서 실제 systemd 255.4-1ubuntu8.18을 PID 1로 실행했다. Bash는 5.2.21, aarch64이다. --privileged --cgroupns=private, /run·/run/lock·실행 가능한 /tmp tmpfs를 사용했고, 호스트 파일·소켓 마운트와 공개 포트 없이 --network none으로 실행했다. 이 옵션은 검증 컨테이너용이며 운영 배포 설정이 아니다. 앱 systemctl/curl/journalctl·DB 버전은 기존 fixture를 쓰고, 배포 유닛의 systemctl stop과 systemd-run은 실제 서비스 관리자에 연결했다.
 
@@ -170,7 +170,7 @@ OFFLINE_EXIT=0
 검증용 workflow-m5-interrupt 컨테이너와 workflow-m5-interrupt-systemd 이미지만 종료·제거했다. 사용자 개발 컨테이너와 볼륨은 대상이 아니다. 원본/전체 출력은 로컬 임시 로그와 이 문서에 보존한다.
 
 ## 재실행
-M5-22의 일회성 systemd 컨테이너 준비 절차를 사용한다. /run/m5-release-test-container 표시와 실제 PID 1 systemd를 요구하므로 운영 서버에서 실행하지 않는다. 수정 전 source는 5fb39d3의 common.sh/release.sh/release-job.sh 세 파일이다.
+M5-22의 일회성 systemd 컨테이너 준비 절차를 사용한다. /run/m5-release-test-container 표시와 실제 PID 1 systemd를 요구하므로 운영 서버에서 실행하지 않는다. 수정 전 source는 15b9490의 common.sh/release.sh/release-job.sh 세 파일이다.
 
 ```bash
 # 컨테이너에 원본 세 파일을 /before, 현재 deploy를 /work로 복사한 뒤

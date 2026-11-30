@@ -34,7 +34,7 @@
 
 ## 수정 전 실패
 
-05f32e8을 작업 트리 밖 archive로 풀고 새 테스트만 추가했다. 기존 공개 클래스·실제 API만 사용해 수정 전에도 컴파일됐다.
+d033032을 작업 트리 밖 archive로 풀고 새 테스트만 추가했다. 기존 공개 클래스·실제 API만 사용해 수정 전에도 컴파일됐다.
 
 ```text
 ApprovalSelfEscalationTest: Tests run: 17, Failures: 8, Errors: 0, Skipped: 0
@@ -96,8 +96,8 @@ REFACTORING_CLASSPATH=target/ki15-record/classpath.txt JAVA_HOME=/Users/kimmini/
 - 최종 전체: **370/0/0/0**(실행/실패/오류/건너뜀), 67개 테스트 클래스, Maven **10:15 min**, BUILD SUCCESS. 기존 293개 + 등록/재초대 2개 + 운영 설정 58개 + 결재선 17개.
 - `/private/tmp/onboarding-approval-review/full-final` 외부 archive, Java 17, `-Duser.timezone=UTC`, Testcontainers만 사용했다. 기록 옵션을 끈 일반 실행이다. `backend/src` 373개 파일의 SHA-256이 최종 작업 트리와 동일하다.
 - 응답 기록은 별도 `/private/tmp/onboarding-approval-review/record-final`에서 위 세 클래스만 수행했으며, 일반 전체 실행을 대체하지 않는다.
-- 초대 메일: `9b77385` — `fix(api): 초대 메일 아이디 안내`.
-- 초기 관리자 설정: `e8e5eb2` — `fix(deploy): 초기 관리자 비밀번호 검사 일치`.
+- 초대 메일: `df0aa54` — `fix(api): 초대 메일 아이디 안내`.
+- 초기 관리자 설정: `688e5c9` — `fix(deploy): 초기 관리자 비밀번호 검사 일치`.
 - 결재선: 이 기록과 같은 `fix(api): 본인 결재 단계 상향과 최상위 부서 기안` 커밋.
 - 셸 구문·정책 51개 일치·기존 메일 설정 검사 결과는 KI-14를 따른다. frontend·backend/md·마이그레이션·기준선·정책은 변경하지 않았다. 실제 DB/Redis/서버/메일 호출, 병합·푸시·배포는 하지 않았다.
 - 작업 중 별도로 바뀐 KI-10 문서는 수정·스테이징·커밋하지 않았다.
@@ -119,7 +119,7 @@ archive에는 `backend docs/refactoring`을 함께 포함한다. 셸 검증까�
 
 ### 처음 규칙·재현·원인
 
-초기 KI-15는 본인 위에서 재직 부서장을 못 찾으면 이유와 관계없이 SELF로 돌아가도록 구현했다. 대표 본인 기안과, 팀장 위의 결재자가 공석·휴직인 경우를 구별하지 못했다. 리뷰의 실제 API 점검에서 최상위 부서장을 비우고 팀장 특근을 상신하면 APPROVED·SKIPPED(SELF)가 되는 것이 확인됐다. 이번 재현은 실제 서버 대신 7de5cc0의 외부 archive와 MariaDB Testcontainers만 사용했다.
+초기 KI-15는 본인 위에서 재직 부서장을 못 찾으면 이유와 관계없이 SELF로 돌아가도록 구현했다. 대표 본인 기안과, 팀장 위의 결재자가 공석·휴직인 경우를 구별하지 못했다. 리뷰의 실제 API 점검에서 최상위 부서장을 비우고 팀장 특근을 상신하면 APPROVED·SKIPPED(SELF)가 되는 것이 확인됐다. 이번 재현은 실제 서버 대신 f8d8ac1의 외부 archive와 MariaDB Testcontainers만 사용했다.
 
 새 회귀 테스트만 넣은 수정 전 실행:
 

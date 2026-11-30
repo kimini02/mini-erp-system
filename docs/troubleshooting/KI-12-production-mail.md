@@ -45,7 +45,7 @@ application-prod.properties에서 환경 변수를 연결하고 MailConfig에서
 
 ### 수정 전 실패 → 수정 후 검증
 
-기존 32cbf2c에 새 테스트만 넣은 외부 archive에서 먼저 실행했다. 새 운영 클래스에 의존하지 않아 수정 전에도 컴파일됐다.
+기존 21cbf83에 새 테스트만 넣은 외부 archive에서 먼저 실행했다. 새 운영 클래스에 의존하지 않아 수정 전에도 컴파일됐다.
 
 ```text
 productionSmtpTimeoutsDefaultToFiveSeconds: expected: "5000" / but was: null
@@ -60,7 +60,7 @@ ProdMailConfigTest: Tests run: 27, Failures: 3, Errors: 0, Skipped: 0
 - 수정 후 선택 실행: **42/0/0/0**(실행/실패/오류/건너뜀), Maven **01:47 min**. ProdMailConfigTest 27, FindIdRecoveryTest 8, PasswordResetRecoveryTest 6, AuthVerificationCodeTest 1.
 - 로컬 무응답 SMTP 출력: `SMTP_SILENT_PROBE elapsed_ms=404 result=READ_TIMEOUT`.
 - 최종 전체 UTC: **293/0/0/0**, 65개 테스트 클래스, Maven **12:07 min**, BUILD SUCCESS. 기존 281개 + 새 12개. 전체 실행의 로컬 SMTP 출력은 `SMTP_SILENT_PROBE elapsed_ms=430 result=READ_TIMEOUT`이었다.
-- 실행 사본: `/private/tmp/mail-account-recovery-review/full`. `git archive 32cbf2c backend docs/refactoring` 후 이번 변경 파일을 적용했다. `backend/src` 370개 파일의 SHA-256이 작업 트리와 모두 같다.
+- 실행 사본: `/private/tmp/mail-account-recovery-review/full`. `git archive 21cbf83 backend docs/refactoring` 후 이번 변경 파일을 적용했다. `backend/src` 370개 파일의 SHA-256이 작업 트리와 모두 같다.
 - 실행 명령: `JAVA_HOME=/Users/kimmini/Library/Java/JavaVirtualMachines/ms-17.0.16/Contents/Home ./mvnw -Duser.timezone=UTC test`. 기록 옵션은 사용하지 않았다.
 
 ### 남은 한계

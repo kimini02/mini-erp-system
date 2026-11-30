@@ -1,20 +1,20 @@
 # M4 1차 — 프로젝트·보드 결과
 
 ## 기준과 범위
-- 작업 브랜치: `feat/m4-home-board`, 시작점 `develop e20da6b`.
-- 읽은 명세: `git show 57cf2a8:backend/md/15-rest-api-v2-m4.md` 0·1·3·4·6·7장과 8장 측정 1·2·3·5·6. ERD는 같은 커밋의 10번 문서 4장. 공통 권한·응답·시계·트랜잭션 규칙은 12·13·14번 문서를 따른다.
+- 작업 브랜치: `feat/m4-home-board`, 시작점 `develop 72cb811`.
+- 읽은 명세: `git show 81dbcf2:backend/md/15-rest-api-v2-m4.md` 0·1·3·4·6·7장과 8장 측정 1·2·3·5·6. ERD는 같은 커밋의 10번 문서 4장. 공통 권한·응답·시계·트랜잭션 규칙은 12·13·14번 문서를 따른다.
 - 1차 구현: V6, 프로젝트 메뉴 권한·SQL 범위, 프로젝트 CRUD 중 명세의 등록/조회/수정/멤버 변경, 보드·업무 등록/상세/수정/이동, 이력·배정 알림, 프로젝트 행 잠금·상태 집계·번호·version·간격 정렬.
 - 2차 미구현: GET /home, 마감 알림 배치, 구 조회·프로젝트별 권한 API의 최종 삭제, 측정 4·7·8의 삭제 확인. 미완료가 아닌 사용자가 분리한 다음 범위다.
 
 ## 커밋과 변경 파일
-모두 로컬 독립 커밋이며 병합·푸시는 하지 않았다. 아래 파일 경로는 저장소 루트 기준이다. 전체 변경 파일은 `git diff --name-only e20da6b..HEAD`로 확인할 수 있다.
+모두 로컬 독립 커밋이며 병합·푸시는 하지 않았다. 아래 파일 경로는 저장소 루트 기준이다. 전체 변경 파일은 `git diff --name-only 72cb811..HEAD`로 확인할 수 있다.
 
 | 커밋 | 작업 / 주요 변경 파일 | 테스트 | troubleshooting |
 |---|---|---|---|
-| `6fea420` | `backend/src/main/resources/db/migration/V6__project_board.sql`, `M4DataMigrationTest`, `MariaDbMigrationTest` | V5 데이터 이관, 빈 MariaDB 전체 Flyway와 validate | [M4-01](M4-01-schema-migration.md) |
-| `ba520b5` | `M4LegacyExperimentTest`, `support/BoardTestSupport`, `support/JdbcProbe` | 수정 전 쓰기 왜곡·전체 목록 비용·전체 재번호/무잠금 이동 | [M4-02](M4-02-baseline-experiments.md) |
-| `4b7b6d8` | `domain/project/controller/{ProjectBoardController,ProjectController}`, `dto/{BoardProjectRequests,ProjectUpdateRequestDto,ProjectPermissionUpdateRequestDto}`, `service/BoardProjectService`; `global/exception/{BusinessException,ErrorCode,GlobalExceptionHandler}`, `global/response/ErrorResponse` | M4BoardApiTest의 프로젝트·권한·쿼리 수 검증, M4LegacyWriteBridgeTest | [M4-03](M4-03-project-permissions.md), [M4-08](M4-08-legacy-write-bridge.md) |
-| `fbbf0e2` | `domain/task/controller/{TaskBoardController,TaskController}`, `dto/{BoardTaskRequests,TaskCreateRequestDto,TaskUpdateRequestDto,TaskStatusUpdateDto}`, `service/BoardTaskService`; `domain/project/service/ProjectStateStore`, `domain/notification/service/NotificationService`; `M4BoardApiTest`, `M4BoardConcurrencyTest`, `M4LegacyWriteBridgeTest` | 잠금/집계/순서/version/번호/롤백/구 쓰기 연결 | [M4-04](M4-04-write-skew.md), [M4-05](M4-05-status-cost.md), [M4-06](M4-06-card-order.md), [M4-07](M4-07-task-numbers-and-rollback.md), [M4-08](M4-08-legacy-write-bridge.md) |
+| `ddb106f` | `backend/src/main/resources/db/migration/V6__project_board.sql`, `M4DataMigrationTest`, `MariaDbMigrationTest` | V5 데이터 이관, 빈 MariaDB 전체 Flyway와 validate | [M4-01](M4-01-schema-migration.md) |
+| `7c8f59f` | `M4LegacyExperimentTest`, `support/BoardTestSupport`, `support/JdbcProbe` | 수정 전 쓰기 왜곡·전체 목록 비용·전체 재번호/무잠금 이동 | [M4-02](M4-02-baseline-experiments.md) |
+| `fbab70e` | `domain/project/controller/{ProjectBoardController,ProjectController}`, `dto/{BoardProjectRequests,ProjectUpdateRequestDto,ProjectPermissionUpdateRequestDto}`, `service/BoardProjectService`; `global/exception/{BusinessException,ErrorCode,GlobalExceptionHandler}`, `global/response/ErrorResponse` | M4BoardApiTest의 프로젝트·권한·쿼리 수 검증, M4LegacyWriteBridgeTest | [M4-03](M4-03-project-permissions.md), [M4-08](M4-08-legacy-write-bridge.md) |
+| `a1e77fb` | `domain/task/controller/{TaskBoardController,TaskController}`, `dto/{BoardTaskRequests,TaskCreateRequestDto,TaskUpdateRequestDto,TaskStatusUpdateDto}`, `service/BoardTaskService`; `domain/project/service/ProjectStateStore`, `domain/notification/service/NotificationService`; `M4BoardApiTest`, `M4BoardConcurrencyTest`, `M4LegacyWriteBridgeTest` | 잠금/집계/순서/version/번호/롤백/구 쓰기 연결 | [M4-04](M4-04-write-skew.md), [M4-05](M4-05-status-cost.md), [M4-06](M4-06-card-order.md), [M4-07](M4-07-task-numbers-and-rollback.md), [M4-08](M4-08-legacy-write-bridge.md) |
 
 축약된 운영 코드 경로 앞에는 `backend/src/main/java/com/minierp/backend/`, 테스트 클래스 앞에는 `backend/src/test/java/com/minierp/backend/integration/`을 붙인다. support는 같은 테스트 루트의 support 패키지다. 문서 자체의 최종 정리 커밋은 이 표의 구현 커밋 이후이며 `git log`에서 확인한다.
 

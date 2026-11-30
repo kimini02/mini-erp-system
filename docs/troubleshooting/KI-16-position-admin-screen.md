@@ -35,7 +35,7 @@
 
 ## 수정 전 재현
 
-9dd304d의 frontend를 작업 트리 밖에 풀고 새 점검 스크립트의 API 어댑터 검사부터 실행했다.
+edb13a8의 frontend를 작업 트리 밖에 풀고 새 점검 스크립트의 API 어댑터 검사부터 실행했다.
 
 ```text
 node scripts/check-positions.mjs
@@ -66,7 +66,7 @@ POSITION_VIEW permission_combinations=8/8 addition_notice=PASS server_409_messag
 
 ### 목 브라우저 — 최초 구현 당시 기록
 
-아래는 7de5cc0 당시의 검증이다. login_only 결과는 당시의 잘못된 화면 권한을 검증한 것이므로 현재 완료 증거로 사용하지 않는다. 권한 원복 후의 검증은 맨 아래 리뷰 보완 절을 따른다.
+아래는 f8d8ac1 당시의 검증이다. login_only 결과는 당시의 잘못된 화면 권한을 검증한 것이므로 현재 완료 증거로 사용하지 않는다. 권한 원복 후의 검증은 맨 아래 리뷰 보완 절을 따른다.
 
 별도 임시 Chrome 프로필과 외부 사본의 `npm run dev:mock`(127.0.0.1:5189)에서 확인했다. API 기본 주소를 같은 목 개발 서버의 `/api/v1`로 지정해 실제 localhost:8080 서버에 가지 않도록 했다. 등록된 가상 계정·목 데이터만 사용했다.
 
@@ -92,9 +92,9 @@ POSITION_BROWSER delete_409=PASS delete_unused=PASS employee_options=PASS login_
 
 ### 최초 화면 추가 당시의 백엔드·범위
 
-이번 추가는 frontend와 이 문서뿐이다. 9dd304d 이후 backend 변경 0이며 앞 세 건의 최종 Java 17·UTC·Testcontainers 전체 **370/0/0/0**, 67개 클래스, 10:15분 결과를 함께 사용한다. 기준선 3개·backend/md·마이그레이션·시드·포트폴리오 재현 항목은 변경하지 않았다. 별도로 변경된 KI-10 문서는 이번 커밋에 포함하지 않는다.
+이번 추가는 frontend와 이 문서뿐이다. edb13a8 이후 backend 변경 0이며 앞 세 건의 최종 Java 17·UTC·Testcontainers 전체 **370/0/0/0**, 67개 클래스, 10:15분 결과를 함께 사용한다. 기준선 3개·backend/md·마이그레이션·시드·포트폴리오 재현 항목은 변경하지 않았다. 별도로 변경된 KI-10 문서는 이번 커밋에 포함하지 않는다.
 
-커밋: 이 문서와 같은 `feat(frontend): 직급 관리 화면` 커밋. 앞 세 건은 9b77385·e8e5eb2·9dd304d다. 병합·푸시·배포와 다음 단계는 진행하지 않는다.
+커밋: 이 문서와 같은 `feat(frontend): 직급 관리 화면` 커밋. 앞 세 건은 df0aa54·688e5c9·edb13a8다. 병합·푸시·배포와 다음 단계는 진행하지 않는다.
 
 ## 남은 한계
 
@@ -133,7 +133,7 @@ POSITION_MOCK permissions=4/4 create_201_rank_zero=PASS rename=PASS order_atomic
 POSITION_VIEW permission_combinations=16/16 menu_and_route=PASS rename_label=PASS addition_notice=PASS server_409_message=PASS
 ```
 
-App.jsx와 navigation.js는 직급 화면 추가 전 9dd304d의 파일과 바이트 단위로 같고, DepartmentsPage에는 canView가 없으며 직급 카드와 기존 C/U/D 검사는 유지된다. 이번 백엔드 공석 정정 커밋은 `c537e39`이며 전체 UTC 테스트는 **373/0/0/0**, 67개 클래스, 08:33분이다. 상세 근거는 KI-15의 같은 날짜 리뷰 보완 절을 따른다.
+App.jsx와 navigation.js는 직급 화면 추가 전 edb13a8의 파일과 바이트 단위로 같고, DepartmentsPage에는 canView가 없으며 직급 카드와 기존 C/U/D 검사는 유지된다. 이번 백엔드 공석 정정 커밋은 `e9425b8`이며 전체 UTC 테스트는 **373/0/0/0**, 67개 클래스, 08:33분이다. 상세 근거는 KI-15의 같은 날짜 리뷰 보완 절을 따른다.
 
 ### 범위·남은 한계·커밋
 
