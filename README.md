@@ -12,10 +12,10 @@
 ## Overview
 
 WorkFlow는 휴가 승인이 연차 차감으로 이어지듯, 결재 결과가 근태·연차 기록에 어긋남 없이 반영되는 그룹웨어를 목표로 한 개인 프로젝트입니다.
-2026년 8월 팀 프로젝트 "Mini ERP"의 코드를 출발점으로 삼았고, 10월부터 혼자 요구사항과 설계(ERD, 아키텍처, API)를 다시 잡아 새로 만들었습니다.
-출발점이 된 8월 저장소에는 팀원들의 작업이 남아 있습니다: [프런트엔드](https://github.com/JangSeonguk1011/mini-erp-system_frontend) · [백엔드](https://github.com/kimini02/mini-erp-system-backend)
+2026년 3~4월 팀 프로젝트 "Mini ERP"의 코드를 출발점으로 삼았고, 10월부터 혼자 요구사항과 설계(ERD, 아키텍처, API)를 다시 잡아 새로 만들었습니다.
+출발점이 된 팀 프로젝트 저장소에는 팀원들의 작업이 남아 있습니다: [프런트엔드](https://github.com/JangSeonguk1011/mini-erp-system_frontend) · [백엔드](https://github.com/kimini02/mini-erp-system-backend)
 
-| 현재 코드 | 전체 줄 | 남은 8월 코드 | 그중 실질 코드 |
+| 현재 코드 | 전체 줄 | 남은 팀 프로젝트 코드 | 그중 실질 코드 |
 | --- | ---: | ---: | ---: |
 | 백엔드 운영 코드 (`backend/src/main`) | 13,607 | 2,504 (18.4%) | 약 1,029 |
 | 프런트엔드 (`frontend/src`) | 17,115 | 245 (1.4%) | 약 115 |
