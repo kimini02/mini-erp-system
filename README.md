@@ -44,7 +44,6 @@ Claude Code와 Codex를 설계 검토, 구현, 실험 코드 작성에 적극적
 ## System Architecture
 
 ![WorkFlow 시스템 아키텍처](docs/images/architecture.png)
-<!-- 그림: 사용자 제공 예정 -->
 
 - React SPA가 `/api/v1` REST API를 JWT와 함께 호출합니다. Spring Boot 애플리케이션 하나가 요청마다 토큰 버전·계정 상태와 메뉴 권한을 확인하고, 조회에 데이터 범위를 적용합니다.
 - 업무 도메인은 조직·권한, 전자결재, 근태·연차, 프로젝트·업무, 알림입니다. 결재 결과에 따른 연차·근태 반영과 알림 저장은 결재와 같은 트랜잭션에서 처리합니다.
@@ -54,7 +53,6 @@ Claude Code와 Codex를 설계 검토, 구현, 실험 코드 작성에 적극적
 ## Deployment
 
 ![WorkFlow 배포 구성](docs/images/deployment.png)
-<!-- 그림: 사용자 제공 예정 -->
 
 System Architecture가 코드의 논리 구조라면, 이 절은 실제 서버 배치와 배포·백업 경로를 다룹니다.
 
