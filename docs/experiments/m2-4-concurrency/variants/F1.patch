@@ -1,0 +1,12 @@
+diff --git a/backend/src/main/resources/db/migration/V7__exp_f1_approver_fk_index.sql b/backend/src/main/resources/db/migration/V7__exp_f1_approver_fk_index.sql
+new file mode 100644
+index 0000000..a6b6912
+--- /dev/null
++++ b/backend/src/main/resources/db/migration/V7__exp_f1_approver_fk_index.sql
+@@ -0,0 +1,6 @@
++-- 실험 변형 F1(운영 미적용): approval_lines.approver_id 외래 키가 (approver_id) 단독 인덱스를 쓰게 한다.
++-- 단독 인덱스를 더하기만 하거나 외래 키를 지웠다 다시 만들면 외래 키는 기존 결재함 인덱스를 계속 쓴다
++-- (ForeignKeyIndexProbe DDL 경로 E1·E2). 결재함 인덱스를 지우면 단독 인덱스로 옮겨 가고 다시 만든 뒤에도 유지된다(E3·E4).
++ALTER TABLE approval_lines ADD INDEX idx_approval_lines_approver(approver_id);
++ALTER TABLE approval_lines DROP INDEX idx_approval_lines_turn;
++ALTER TABLE approval_lines ADD INDEX idx_approval_lines_turn(approver_id,status,document_id);

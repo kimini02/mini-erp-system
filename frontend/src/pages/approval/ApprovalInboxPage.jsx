@@ -125,7 +125,7 @@ export default function ApprovalInboxPage() {
         >
           {INBOX_BOXES.map((b) => {
             const active = b.key === box;
-            const count = counts[b.key];
+            const count = b.key === 'todo' ? counts.todo : 0;
             return (
               <button
                 key={b.key}
@@ -140,14 +140,7 @@ export default function ApprovalInboxPage() {
               >
                 {b.label}
                 {count > 0 && (
-                  <span
-                    className={cn(
-                      'rounded-full px-1.5 text-[11px] tabular-nums',
-                      b.key === 'todo' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600',
-                    )}
-                  >
-                    {count}
-                  </span>
+                  <span className="rounded-full bg-blue-600 px-1.5 text-[11px] text-white tabular-nums">{count}</span>
                 )}
               </button>
             );

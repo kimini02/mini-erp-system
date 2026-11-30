@@ -1,0 +1,19 @@
+run_id,variant,scenario,trial,tx,step,t_ms,duration_ms,affected_rows,note
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,B,tx_begin,8.760,,,isolation=REPEATABLE_READ
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,A,tx_begin,8.761,,,isolation=REPEATABLE_READ
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,A,other_read,10.952,0.783,,select app_status from leave_requests where id=1
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,B,other_read,11.122,0.952,,select app_status from leave_requests where id=1
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,B,app_read,17.712,,,app_status=PENDING
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,A,app_read,17.712,,,app_status=PENDING
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,A,other_read,18.612,0.819,,select remaining_annual_leave from users where id=1
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,B,other_read,18.616,0.823,,select remaining_annual_leave from users where id=1
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,B,app_read,19.374,,,remaining_annual_leave=10.0
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,A,app_read,19.374,,,remaining_annual_leave=10.0
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,B,read_barrier_passed,19.396,,,두 요청이 모두 읽은 뒤
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,A,read_barrier_passed,19.398,,,두 요청이 모두 읽은 뒤
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,A,other_write,20.128,0.543,1,update leave_requests set app_status='approved' where id=1
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,A,other_write,26.591,1.076,1,"update users set used_annual_leave=1,remaining_annual_leave=? where id=1"
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,B,other_write,28.061,8.612,1,update leave_requests set app_status='approved' where id=1
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,A,commit,28.325,1.060,,
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,B,other_write,28.871,0.678,1,"update users set used_annual_leave=1,remaining_annual_leave=? where id=1"
+20261129T051142Z-legacy-LEGACY-7d68d93,LEGACY,LEGACY,1,B,commit,29.415,0.520,,

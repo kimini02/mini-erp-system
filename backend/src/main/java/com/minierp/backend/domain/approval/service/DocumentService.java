@@ -21,6 +21,8 @@ import static com.minierp.backend.global.persistence.SqlStore.*;
 
 @Service
 @RequiredArgsConstructor
+// 첫 문서 읽기가 사용자 행 잠금보다 앞이라, REPEATABLE_READ면 잠금을 기다린 뒤에도 그 시점 스냅샷의 잔여 연차를 읽어
+// 동시 상신이 잔여를 넘긴다(M2-4 동시성 심화 3절, S3a). 문장마다 최신 커밋을 읽도록 READ_COMMITTED를 둔다.
 @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
 public class DocumentService {
     private final DocumentQueries queries;

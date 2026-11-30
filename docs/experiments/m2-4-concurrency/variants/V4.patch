@@ -1,0 +1,76 @@
+diff --git a/backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java b/backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java
+index 36c9e1f..1eccdc5 100644
+--- a/backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java
++++ b/backend/src/main/java/com/minierp/backend/domain/approval/service/DocumentService.java
+@@ -21,7 +21,7 @@ import static com.minierp.backend.global.persistence.SqlStore.*;
+ 
+ @Service
+ @RequiredArgsConstructor
+-@Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
++@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+ public class DocumentService {
+     private final DocumentQueries queries;
+     private final DocumentStore store;
+@@ -128,7 +128,7 @@ public class DocumentService {
+         return manual == null ? List.of() : resolver.resolveLine(form, user, dept, manual);
+     }
+ 
+-    @Transactional(isolation = Isolation.READ_COMMITTED)
++    @Transactional(isolation = Isolation.REPEATABLE_READ)
+     public ApprovalDraftResponseDto createDocument(DocumentRequest request) {
+         long actor = access.actor();
+         var form = resolver.getForm(request.formCode());
+@@ -144,7 +144,7 @@ public class DocumentService {
+         return new ApprovalDraftResponseDto(id, "DRAFT");
+     }
+ 
+-    @Transactional(isolation = Isolation.READ_COMMITTED)
++    @Transactional(isolation = Isolation.REPEATABLE_READ)
+     public ApprovalDocumentResponseDto updateDocument(long id, DocumentRequest request) {
+         var initial = raw(id);
+         own(initial);
+@@ -166,7 +166,7 @@ public class DocumentService {
+         return getDocument(id);
+     }
+ 
+-    @Transactional(isolation = Isolation.READ_COMMITTED)
++    @Transactional(isolation = Isolation.REPEATABLE_READ)
+     public void deleteDocument(long id) {
+         var document = raw(id);
+         own(document);
+@@ -196,7 +196,7 @@ public class DocumentService {
+         }
+     }
+ 
+-    @Transactional(isolation = Isolation.READ_COMMITTED)
++    @Transactional(isolation = Isolation.REPEATABLE_READ)
+     public ApprovalDocumentResponseDto submitDocument(long id) {
+         var initial = raw(id);
+         own(initial);
+@@ -247,7 +247,7 @@ public class DocumentService {
+         }
+     }
+ 
+-    @Transactional(isolation = Isolation.READ_COMMITTED)
++    @Transactional(isolation = Isolation.REPEATABLE_READ)
+     public ApprovalDocumentResponseDto decideDocument(long id, boolean approve, String comment) {
+         long actor = access.actor();
+         var initial = raw(id);
+@@ -304,7 +304,7 @@ public class DocumentService {
+         }
+     }
+ 
+-    @Transactional(isolation = Isolation.READ_COMMITTED)
++    @Transactional(isolation = Isolation.REPEATABLE_READ)
+     public ApprovalDocumentResponseDto withdrawDocument(long id) {
+         var initial = raw(id);
+         own(initial);
+@@ -325,7 +325,7 @@ public class DocumentService {
+         return getDocument(id);
+     }
+ 
+-    @Transactional(isolation = Isolation.READ_COMMITTED)
++    @Transactional(isolation = Isolation.REPEATABLE_READ)
+     public ApprovalDraftResponseDto resubmitDocument(long id) {
+         var initial = raw(id);
+         own(initial);
