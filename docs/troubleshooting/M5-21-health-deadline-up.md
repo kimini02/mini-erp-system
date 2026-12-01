@@ -4,7 +4,7 @@
 health_wait는 UP을 받으면 플래그를 켜고 while 처음으로 돌아갔다. 응답 처리 중 제한 시간이 지나면 systemd 재검사보다 while 조건이 먼저 실패해 정상 응답도 TIMEOUT이었다.
 
 ## 재현 방법
-기준 1f27cb0 common.sh 복사본으로 먼저 실행했다. health-wait.py의 deadline_checks는 가짜 curl이 1.2초 뒤 UP 본문을 돌려주고, 가짜 jq가 그 본문을 받은 뒤 1초 기다려 실제 jq에 전달한다. 제한은 2초다. curl 응답 자체는 요청 제한 안에 들어오며 본문 처리 중 경계를 반드시 넘기도록 해 실행 시각의 소수점에 좌우되지 않는다. 실제 네트워크 지연·운영 발생 확률을 뜻하지 않는다.
+기준 ec9ae86 common.sh 복사본으로 먼저 실행했다. health-wait.py의 deadline_checks는 가짜 curl이 1.2초 뒤 UP 본문을 돌려주고, 가짜 jq가 그 본문을 받은 뒤 1초 기다려 실제 jq에 전달한다. 제한은 2초다. curl 응답 자체는 요청 제한 안에 들어오며 본문 처리 중 경계를 반드시 넘기도록 해 실행 시각의 소수점에 좌우되지 않는다. 실제 네트워크 지연·운영 발생 확률을 뜻하지 않는다.
 
 정상 UP 3회는 모두 수정 전 실패했다. 별도 UP_THEN_RESTART에서는 가짜 curl이 응답을 보낸 뒤 systemctl의 NRestarts를 증가시켰다. 수정 전에는 이 경우도 재검사를 못 하고 TIMEOUT이었다.
 

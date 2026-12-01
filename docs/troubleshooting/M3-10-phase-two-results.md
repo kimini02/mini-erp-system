@@ -1,23 +1,23 @@
 # M3 2차 결과
 
 ## 기준·범위
-- 작업 브랜치: `feat/m3-attendance`. 1차 `b0dd5fb`에서 계속했다. 병합·푸시하지 않았다.
-- 기준: `feat/m3-frontend`의 `d689d15:backend/md/14-rest-api-v2-m3.md`를 읽기 전용으로 참조했다. 로컬 develop에 없는 명세를 임의 복사·병합하지 않았다.
+- 작업 브랜치: `feat/m3-attendance`. 1차 `9e637d7`에서 계속했다. 병합·푸시하지 않았다.
+- 기준: `feat/m3-frontend`의 `2b95d56:backend/md/14-rest-api-v2-m3.md`를 읽기 전용으로 참조했다. 로컬 develop에 없는 명세를 임의 복사·병합하지 않았다.
 - 2차 월간 관리·근태 정정·연차 자동 부여/관리·구 계약 삭제와 사용자가 확정한 퇴사일 보완을 구현했다.
 - frontend/, backend/md/, V1~V4, pom.xml, 미추적 .claude/는 이번 2차에서 수정하지 않았다. 로컬 개발 DB는 연결하지 않았다.
 
 ## 작업별 커밋·테스트·기록
 | 작업 | 커밋 | 테스트 | troubleshooting |
 |---|---|---|---|
-| 퇴사일·결근 배치 보완 | `a746ced` | M3RetirementTest, M3BatchTest, MariaDbMigrationTest | [M3-5-retirement-window.md](M3-5-retirement-window.md) |
-| 월간 표·상세·CSV·재판정 | `761bd74` | M3MonthlyTest | [M3-6-monthly-query.md](M3-6-monthly-query.md) |
-| 근태 정정 결재 | `7aac727` | M3AttendanceFixTest | [M3-7-attendance-correction.md](M3-7-attendance-correction.md) |
-| 연차 부여·관리·조정 | `2e6d226` | M3LeaveGrantTest, M3GrantRegistrationTest, M3LeaveAdjustmentConcurrencyTest | [M3-8-leave-grants-and-adjustments.md](M3-8-leave-grants-and-adjustments.md) |
-| 구 근태 계약 정리 | `66a52fc` | M3LegacyRoutesTest | [M3-9-legacy-attendance-removal.md](M3-9-legacy-attendance-removal.md) |
+| 퇴사일·결근 배치 보완 | `8d37a76` | M3RetirementTest, M3BatchTest, MariaDbMigrationTest | [M3-5-retirement-window.md](M3-5-retirement-window.md) |
+| 월간 표·상세·CSV·재판정 | `91d4216` | M3MonthlyTest | [M3-6-monthly-query.md](M3-6-monthly-query.md) |
+| 근태 정정 결재 | `8cd9366` | M3AttendanceFixTest | [M3-7-attendance-correction.md](M3-7-attendance-correction.md) |
+| 연차 부여·관리·조정 | `a6400b9` | M3LeaveGrantTest, M3GrantRegistrationTest, M3LeaveAdjustmentConcurrencyTest | [M3-8-leave-grants-and-adjustments.md](M3-8-leave-grants-and-adjustments.md) |
+| 구 근태 계약 정리 | `9bde898` | M3LegacyRoutesTest | [M3-9-legacy-attendance-removal.md](M3-9-legacy-attendance-removal.md) |
 
 ### 변경 파일 전체
 
-**a746ced — 퇴사일·결근 배치 보완**
+**8d37a76 — 퇴사일·결근 배치 보완**
 
 - `backend/src/main/java/com/minierp/backend/domain/attendance/service/AbsenceBatchWork.java`
 - `backend/src/main/java/com/minierp/backend/domain/attendance/service/AttendanceStore.java`
@@ -28,7 +28,7 @@
 - `backend/src/test/java/com/minierp/backend/integration/MariaDbMigrationTest.java`
 - `docs/troubleshooting/M3-5-retirement-window.md`
 
-**761bd74 — 월간 표·상세·CSV·재판정**
+**91d4216 — 월간 표·상세·CSV·재판정**
 
 - `backend/src/main/java/com/minierp/backend/domain/attendance/controller/AttendanceAdminController.java`
 - `backend/src/main/java/com/minierp/backend/domain/attendance/service/AttendanceAdminService.java`
@@ -36,7 +36,7 @@
 - `backend/src/test/java/com/minierp/backend/integration/M3MonthlyTest.java`
 - `docs/troubleshooting/M3-6-monthly-query.md`
 
-**7aac727 — 근태 정정 결재**
+**8cd9366 — 근태 정정 결재**
 
 - `backend/src/main/java/com/minierp/backend/domain/attendance/handler/AttendanceFixFormHandler.java`
 - `backend/src/main/java/com/minierp/backend/domain/attendance/service/AttendanceStore.java`
@@ -44,7 +44,7 @@
 - `backend/src/test/java/com/minierp/backend/support/AttendanceTestSupport.java`
 - `docs/troubleshooting/M3-7-attendance-correction.md`
 
-**2e6d226 — 연차 부여·관리·조정**
+**a6400b9 — 연차 부여·관리·조정**
 
 - `backend/src/main/java/com/minierp/backend/domain/attendance/service/AbsenceBatchService.java`
 - `backend/src/main/java/com/minierp/backend/domain/leave/controller/LeaveAdminController.java`
@@ -61,7 +61,7 @@
 - `backend/src/test/java/com/minierp/backend/integration/M3LeaveGrantTest.java`
 - `docs/troubleshooting/M3-8-leave-grants-and-adjustments.md`
 
-**66a52fc — 구 근태 계약 정리**
+**9bde898 — 구 근태 계약 정리**
 
 - `backend/src/main/java/com/minierp/backend/domain/attendance/dto/AttendanceSummaryDto.java`
 - `backend/src/main/java/com/minierp/backend/domain/attendance/dto/AttendanceUpdateRequestDto.java`
@@ -76,7 +76,7 @@
 - `docs/troubleshooting/M3-9-legacy-attendance-removal.md`
 
 ## 전체 테스트
-최종 UTC JVM: **230 실행 / 230 성공 / 0 실패 / 0 오류 / 0 건너뜀**, 10분 21초. 기본 JVM(Asia/Seoul): **230 실행 / 230 성공 / 0 실패 / 0 오류 / 0 건너뜀**, 10분 33초. 최종 소스 커밋은 `66a52fc`이며 이후에는 보고 문서만 수정한다. 기본 시간대 실행은 이 커밋에서 git archive로 추적된 backend만 추출한 임시 폴더에서 실행하여 원본 UTC 실행의 빌드 디렉터리와 격리한다.
+최종 UTC JVM: **230 실행 / 230 성공 / 0 실패 / 0 오류 / 0 건너뜀**, 10분 21초. 기본 JVM(Asia/Seoul): **230 실행 / 230 성공 / 0 실패 / 0 오류 / 0 건너뜀**, 10분 33초. 최종 소스 커밋은 `9bde898`이며 이후에는 보고 문서만 수정한다. 기본 시간대 실행은 이 커밋에서 git archive로 추적된 backend만 추출한 임시 폴더에서 실행하여 원본 UTC 실행의 빌드 디렉터리와 격리한다.
 
 ```sh
 cd /Users/kimmini/sk-final-deepfake/mini-erp-system/backend

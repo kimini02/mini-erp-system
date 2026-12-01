@@ -13,7 +13,7 @@ users에는 현재 상태만 있고 퇴사 날짜가 없었다. 1차 결근 배�
 updated_at으로 과거 퇴사일을 추정하면 무관한 수정 날짜를 퇴사일로 만들게 된다. 임의로 기존 퇴사자를 배치에서 제외하는 것도 확정된 NULL 무제한 규칙과 다르다.
 
 ## 선택한 방법
-사용자 확정과 feat/m3-frontend d689d15 명세를 따른다. V5로 retired_date NULL 컬럼만 추가한다. 실제 RETIRED 전환 때 한국 Clock 날짜, RETIRED→ACTIVE 때 NULL, 반복 RETIRED는 기존 날짜 유지. 목록·상세에 retiredDate를 포함한다. 새 결근 대상은 입사일(없으면 생성일)≤대상일<퇴사일(NULL 무제한)이고 현재 ON_LEAVE가 아닌 사람이다. 기존 기록의 재판정은 유지한다.
+사용자 확정과 feat/m3-frontend 2b95d56 명세를 따른다. V5로 retired_date NULL 컬럼만 추가한다. 실제 RETIRED 전환 때 한국 Clock 날짜, RETIRED→ACTIVE 때 NULL, 반복 RETIRED는 기존 날짜 유지. 목록·상세에 retiredDate를 포함한다. 새 결근 대상은 입사일(없으면 생성일)≤대상일<퇴사일(NULL 무제한)이고 현재 ON_LEAVE가 아닌 사람이다. 기존 기록의 재판정은 유지한다.
 
 ## 부작용·남은 위험
 결정 필요: 상태 변경 이력 테이블. 휴직 기간을 복원하지 못하므로 현재 휴직 상태를 과거 배치에도 사용한다. 기존 RETIRED+NULL은 명세대로 퇴사 날짜 제한이 없다. 재입사 때 퇴사일을 지우므로 과거 퇴사 기간도 별도 이력 없이는 복원할 수 없다.

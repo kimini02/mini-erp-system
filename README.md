@@ -1,158 +1,125 @@
-# Mini ERP System
+# WorkFlow
 
-React 기반 프론트엔드와 Spring Boot 기반 백엔드를 하나의 저장소로 구성한 팀 ERP 프로젝트입니다.
+전자결재와 근태·연차 업무를 통합 관리하는 사내 그룹웨어
 
-## 주요 기능
+![WorkFlow 사원 홈 화면](docs/images/home.png)
 
-- 관리자 사원 등록·초대·로그인 및 역할 기반 접근 제어
-- 사용자·권한 관리
-- 출퇴근 및 근태 현황 관리
-- 연차·특근 신청과 승인
-- 프로젝트·업무·일정·대시보드 관리
+<sub>사원 홈 화면. 표시된 이름과 기록은 시연용 합성 데이터입니다.</sub>
+
+- 운영 주소: https://workflow-groupware.duckdns.org (2026-12-11까지 운영, 로그인 계정은 공개하지 않습니다)
+<!-- 시연 영상 링크: 사용자 제공 예정 -->
+
+## Overview
+
+WorkFlow는 휴가 승인이 연차 차감으로 이어지듯, 결재 결과가 근태·연차 기록에 어긋남 없이 반영되는 그룹웨어를 목표로 한 개인 프로젝트입니다.
+2026년 3~4월 팀 프로젝트 "Mini ERP"의 코드를 출발점으로 삼았고, 10월부터 혼자 요구사항과 설계(ERD, 아키텍처, API)를 다시 잡아 새로 만들었습니다.
+출발점이 된 팀 프로젝트 저장소에는 팀원들의 작업이 남아 있습니다: [프런트엔드](https://github.com/JangSeonguk1011/mini-erp-system_frontend) · [백엔드](https://github.com/kimini02/mini-erp-system-backend)
+
+| 현재 코드 | 전체 줄 | 남은 팀 프로젝트 코드 | 그중 실질 코드 |
+| --- | ---: | ---: | ---: |
+| 백엔드 운영 코드 (`backend/src/main`) | 13,607 | 2,504 (18.4%) | 약 1,029 |
+| 프런트엔드 (`frontend/src`) | 17,115 | 245 (1.4%) | 약 115 |
+
+<sub>2026-11-30 `d229a33` 기준, 이미지 제외. `git blame`의 작성 시각이 2026-10-01(UTC)보다 이른 줄을 셌고, 실질 코드는 import·package·어노테이션·괄호·빈 줄을 뺀 줄입니다. 형식만 바꾼 커밋을 건너뛰고 세면 백엔드는 2,841줄(실질 약 1,333줄)입니다.</sub>
+
+Claude Code와 Codex를 설계 검토, 구현, 실험 코드 작성에 적극적으로 사용했습니다. 무엇을 문제로 볼지, 어떤 대안을 채택할지, 측정 결과를 어떻게 해석할지는 직접 정했고, AI가 쓴 코드도 같은 테스트와 리뷰 기준을 통과해야 병합했습니다.
+
+## Key Features
+
+**전자결재**<br>
+휴가·특근·근태 정정·일반 품의를 기안하면 부서장 규칙에 따라 결재선이 만들어집니다. 상신부터 승인·반려·회수·재기안까지 결재함에서 이어집니다.
+
+**근태·연차**<br>
+출퇴근은 서버 시각으로 기록하고 결근은 매일 배치로 판정합니다. 휴가와 근태 정정이 승인되면 연차 원장과 근태 기록이 같은 트랜잭션에서 바뀝니다.
+
+**조직·권한**<br>
+부서 트리, 직급, 근무시간, 공휴일을 관리합니다. 역할마다 메뉴별 권한과 데이터 범위(본인·부서·하위 부서·전체)를 정합니다.
+
+**계정**<br>
+등록한 사원은 초대 메일의 링크로 첫 비밀번호를 정합니다. 아이디 찾기와 비밀번호 재설정도 메일로 처리합니다.
+
+**홈·업무**<br>
+홈에서 결재 대기, 내 업무, 팀 일정을 확인합니다. 앱 안 알림, 프로젝트 칸반 보드, 캘린더를 제공합니다.
+
+## System Architecture
+
+![WorkFlow 시스템 아키텍처](docs/images/architecture.png)
+
+- React SPA가 `/api/v1` REST API를 JWT와 함께 호출합니다. Spring Boot 애플리케이션 하나가 요청마다 토큰 버전·계정 상태와 메뉴 권한을 확인하고, 조회에 데이터 범위를 적용합니다.
+- 업무 도메인은 조직·권한, 전자결재, 근태·연차, 프로젝트·업무, 알림입니다. 결재 결과에 따른 연차·근태 반영과 알림 저장은 결재와 같은 트랜잭션에서 처리합니다.
+- 업무 데이터는 MariaDB에 둡니다. Redis는 초대·비밀번호 재설정에 쓰는 토큰과 인증번호, 메일 요청 횟수에만 씁니다.
+- 초대와 계정 찾기 메일은 커밋 뒤 외부 SMTP로 보내고, 결근 판정·연차 부여·마감 알림은 매일 배치로 실행합니다.
+
+## Deployment
+
+![WorkFlow 배포 구성](docs/images/deployment.png)
+
+System Architecture가 코드의 논리 구조라면, 이 절은 실제 서버 배치와 배포·백업 경로를 다룹니다.
+
+| 항목 | 구성 |
+| --- | --- |
+| 서버 | AWS EC2 t3.small, Ubuntu 24.04. 계정의 리전이 고정돼 시드니를 사용 |
+| 실행 | Spring Boot jar를 systemd 서비스로 실행. MariaDB 10.11과 Redis는 같은 서버 |
+| 공개 범위 | 80·443만 전체 공개, SSH는 관리자 IP만. 앱·DB·Redis는 서버 안에서만 접속 |
+| 도메인·HTTPS | DuckDNS 도메인, Let's Encrypt 인증서. HTTP 요청은 HTTPS로 이동 |
+| 리버스 프록시 | nginx. 정적 파일 제공, `/api` 프록시, 인증 API 요청 제한(IP당 분당 10회), 앱 장애 시 점검 페이지 |
+| 배포 | 로컬 빌드 → 업로드 → 링크 교체·재시작 → 헬스 체크. 실패하면 이전 릴리스로 자동 복귀 |
+| 되돌리기 | 로컬 스크립트로 직전 릴리스 복귀. DB 스키마는 되돌리지 않음 |
+| 백업·복구 | 매일 03:30(KST) 덤프를 서버에 7세트 보관, 임시 DB 복구 리허설, 로컬 내려받기는 수동 |
+| 로그·점검 | nginx 접근 로그, 느린 쿼리 로그, journald, sysstat, 배치 점검 타이머 |
+
+2026-11-27에 배포했고 12-11까지 운영할 예정입니다. 배포 당일 로그인, 초대 메일, 백업·복구 리허설은 확인했지만 가용성·부하·장애 대응 같은 운영 안정성은 검증하지 않았습니다.
+운영 서버는 11-27 배포 버전이라, 아래 Troubleshooting의 409 응답과 배지 개선은 아직 반영되지 않았습니다(2026-11-30 기준).
+`develop`·`main` 대상 PR과 push에서는 GitHub Actions가 백엔드 테스트와 프런트 lint·build를 실행합니다. 자동 배포(CD)는 구성하지 않았고, Docker는 테스트와 로컬 복구 확인에만 씁니다. 명령과 절차는 [배포 문서](deploy/README.md)에 있습니다.
+
+## Troubleshooting
+
+### 1. 전자결재 동시성 제어
+
+- **Problem** — 이전 구조를 재현하면 같은 문서의 동시 승인 두 건이 10회 모두 성공했습니다(승인 2번, 연차 차감 1번).
+- **Solution** — 사용자·문서번호·문서 행을 정해진 순서로 잠그고, 조건부 갱신과 version, `READ COMMITTED`를 적용했습니다. 교착과 잠금 대기 초과의 응답은 500에서 409 "다시 시도" 안내로 바꿨습니다.
+- **Result** — 장치를 하나씩 바꾼 실험(변형 6 × 시나리오 5 × 10회)
+  - 현재 구성은 정합성 위반이 없었습니다.
+  - 격리 수준만 `REPEATABLE READ`로 바꾸면, 잔여 2일에서 2일짜리 두 건을 동시에 상신했을 때 잔여가 −2일이 됐습니다(10/10).
+  - 서로의 문서를 동시에 승인·상신하면 현재 순서에서도 교착이 각각 20/20 났습니다. 교착 자체는 v2 과제입니다.
+  - 운영에서는 DB 잠금 대기 제한(50초)이 화면의 요청 제한(10초)과 nginx 제한(30초)보다 길어, 대기 초과의 409는 화면에 닿지 않습니다.
+- **Details** — [동시성 제어](docs/troubleshooting/M2-4-document-concurrency.md) · [장치 제거 실험](docs/troubleshooting/M2-4-concurrency-depth.md) · [409 응답](docs/troubleshooting/KI-18-lock-conflict-response.md)
+
+### 2. 결재함 배지 조회 비용
+
+- **Problem** — 60초마다 호출되는 배지가 결재함 6개를 모두 셌습니다. 5년치 합성 데이터의 대표 계정은 1회에 행 읽기 368,346회(약 45ms)로, 완료함 목록(272,238회, 약 105~118ms)보다 많았습니다.
+- **Solution** — 배지를 대기함 하나로 줄였습니다. 인덱스와 SQL 재작성으로 6개를 유지하는 대안은 가장 적게 읽는 안도 45,490회였고 데이터가 쌓일수록 늘었습니다.
+- **Result** — 배지 1회의 행 읽기가 368,346회에서 326회로 줄었습니다(개발 장비 약 0.5ms). 대신 나머지 탭의 숫자는 없앴습니다. 완료함 목록 개선은 v2로 미뤘습니다.
+- **Details** — [채택 기록](docs/troubleshooting/M6-03-approval-inbox-adoption.md) · [기준선](docs/troubleshooting/M6-03-approval-inbox-baseline.md) · [원인과 대안 비교](docs/troubleshooting/M6-03-approval-inbox-badge-depth.md)
+
+### 3. 도메인 불변식과 자기 승인 방지
+
+- **Problem** — 본인 결재 단계를 건너뛰는 규칙 때문에 팀장의 특근이 결재자 없이 승인됐고, 결재자로 본인만 지정해도 즉시 승인됐습니다.
+- **Solution** — 부서장 본인 단계는 상위 부서장에게 올리고(그 사이가 공석이라 찾지 못하면 상신 거절), 직접 지정에서는 본인을 거절합니다. 결재자가 0명이면 기안자가 자기 부서부터 최상위까지 모두 부서장일 때만 승인합니다. 본인 제외를 끈 규칙 결재선은 본인 결재를 남깁니다.
+- **Result** — 개발 중 발견해 고쳤습니다. 회귀 테스트 33개 중 수정 전 26개가 실패했고 수정 후 모두 통과했습니다. 직접 지정 검사와 0명 검사는 하나만 꺼도 테스트가 실패해 서로를 대신하지 못함을 확인했습니다.
+- **Details** — [부서장 본인 상향](docs/troubleshooting/KI-15-self-approval-escalation.md) · [결재자 0명 규칙](docs/troubleshooting/KI-17-self-approval-invariant.md)
 
 ## Tech Stack
 
-### Frontend
-
-`React` `Vite` `JavaScript` `Tailwind CSS` `Zustand` `Axios`
-
-### Backend
-
-`Java 17` `Spring Boot` `Spring Security` `Spring Data JPA` `MariaDB` `Redis` `Flyway`
-
-## Repository Structure
-
-```text
-mini-erp-system/
-├── frontend/   # React + Vite
-└── backend/    # Spring Boot + Maven
-```
-
-## 실행 방법
-
-### Frontend
-
-```bash
-cd frontend
-cp .env.example .env
-npm install
-npm run dev
-```
-
-### Backend
-
-```bash
-cd backend
-cp src/main/resources/application-local.properties.example \
-   src/main/resources/application-local.properties
-export JWT_SECRET="replace-with-a-base64-encoded-secret"
-./mvnw spring-boot:run
-```
-
-MariaDB와 Redis가 로컬에서 실행 중이어야 하며, DB·메일 관련 값은 환경변수로 설정할 수 있습니다.
-
-## Source Repositories
-
-- Frontend: [JangSeonguk1011/mini-erp-system_frontend](https://github.com/JangSeonguk1011/mini-erp-system_frontend)
-- Backend: [kimini02/mini-erp-system-backend](https://github.com/kimini02/mini-erp-system-backend)
-
-
-## M0: 빈 MariaDB에서 처음 실행하기
-
-> 이 절의 삭제·재생성은 M0 이전 DB 전용입니다. 이미 M0 V1을 적용한 DB의 M1 이관에는 실행하지 마세요. 아래 M1 절을 참고하세요.
-
-MariaDB **10.11**, Java **17**을 사용합니다. 스키마는 Flyway `V1__init.sql`이 만들고 Hibernate는 `validate`만 수행합니다.
-
-**기존 로컬 DB는 지우고 다시 만들기:** 과거 V1~V5를 V1 하나로 통합했으므로 기존 스키마와 Flyway 이력을 그대로 사용할 수 없습니다. 필요한 데이터는 먼저 백업하고, 삭제 대상이 개발용 로컬 DB인지 확인하세요. 운영 DB에 이 초기화 절차를 적용하지 마세요.
-
-1. MariaDB 관리자 계정으로 개발용 DB를 삭제·재생성합니다. 신규 설치는 CREATE만 실행합니다.
-   ```sql
-   DROP DATABASE IF EXISTS mini_erp;
-   CREATE DATABASE mini_erp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
-   애플리케이션용 DB 계정에 이 DB의 테이블 생성·변경 및 데이터 읽기·쓰기 권한을 부여합니다.
-2. 위 Backend 절차로 로컬 설정 예제를 복사하고 `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`을 환경에 주입합니다. 기존 로컬 설정을 유지한다면 반드시 `spring.jpa.hibernate.ddl-auto=validate`, `spring.flyway.baseline-on-migrate=false`로 변경합니다. 실제 비밀번호와 JWT 비밀키는 저장소에 기록하지 않습니다.
-3. Redis를 실행합니다(기존 비밀번호 재설정 기능용). 메일을 사용하지 않는 개발 환경에서는 `APP_MAIL_ENABLED=false`로 실행할 수 있습니다.
-4. `cd backend` 후 `./mvnw spring-boot:run`을 실행합니다. Flyway V1 적용, EntityManagerFactory 초기화, `Started BackendApplication` 로그를 확인합니다.
-
-빈 스키마만 지원하며, `baseline-on-migrate` 또는 `ddl-auto=update`로 검증 오류를 우회하지 않습니다. 이후 스키마 변경은 V2부터 새 마이그레이션으로 추가합니다.
-
-## 백엔드 테스트 (M0)
-
-`backend/`에서 Java 17로 실행합니다.
-
-```bash
-./mvnw test                                  # 기존 H2·단위 테스트 + MariaDB 테스트
-./mvnw -Dtest=MariaDbMigrationTest test       # 빈 DB → Flyway → validate
-./mvnw -Dtest=CoreApiIntegrationTest test     # 기존 H2 통합 테스트
-```
-
-MariaDB 테스트는 Docker가 실행 중일 때 `mariadb:10.11` 임시 컨테이너를 사용하며 개발용 DB에 접속하지 않습니다. 처음 실행할 때는 이미지와 테스트 의존성을 내려받을 수 있어야 합니다. Docker를 사용할 수 없으면 해당 테스트만 **skipped**로 표시됩니다. Docker를 찾은 뒤 이미지 다운로드·마이그레이션·기동에 실패하면 테스트 실패로 처리합니다.
-
-새 MariaDB 테스트는 `com.minierp.backend.support.MariaDbIntegrationTest`를 상속하고 이름을 `*Test`로 끝내세요. 각 테스트 클래스는 빈 DB에서 시작하며, 클래스 종료 시 Spring 컨텍스트와 컨테이너를 정리합니다. 클래스 내 테스트 간 데이터 정리가 필요하면 `@Transactional` 롤백 또는 명시적 정리를 사용하세요. 이 공통 베이스를 쓰는 테스트 클래스는 병렬 실행하지 마세요. 기존 `integration` 프로필의 H2 설정은 유지합니다.
-
-M0-4에서 날짜에 의존하던 실패를 해결했습니다. 알려진 특근 요청 버그 테스트 1개만 이유를 명시해 비활성화하며, 처리 단계와 복구 조건은 `docs/known-issues.md`를 참고하세요. 이전 실패 기록은 `docs/troubleshooting/M0-2-mariadb-tests.md`에 보존합니다.
-
-## 최초 관리소장 계정 (M0)
-
-최초 기동 전에 다음 환경변수 네 개를 모두 주입하세요. 실제 비밀번호는 명령문·설정 파일·저장소에 적지 말고, 배포 환경의 비밀값 주입 기능이나 터미널의 숨김 입력을 사용하세요.
-
-| 환경변수 | 저장 항목 |
+| 분야 | 기술 |
 | --- | --- |
-| `INITIAL_ADMIN_LOGIN_ID` | `login_id` |
-| `INITIAL_ADMIN_NAME` | `user_name` |
-| `INITIAL_ADMIN_EMAIL` | `user_email` |
-| `INITIAL_ADMIN_PASSWORD` | 기존 BCrypt로 암호화한 `user_pw` |
+| Frontend | JavaScript, React 18, Vite 6, React Router 6, Zustand 5, Axios, Tailwind CSS 3 |
+| Backend | Java 17, Spring Boot 3.5.13, Spring Security, JWT, JdbcTemplate, Spring Data JPA, Flyway |
+| Database | MariaDB 10.11, Redis |
+| Infrastructure | AWS EC2, Ubuntu 24.04, nginx, systemd, Let's Encrypt, DuckDNS |
+| Testing | JUnit 5, Spring Boot Test, Testcontainers, H2, ESLint |
+| CI | GitHub Actions |
 
-M1에서는 앱 시작 시 `CHIEF` 역할 사용자가 없을 때만 생성합니다. 초기 비밀번호는 기존 정책(8~20자, 대문자·소문자·숫자·특수문자)을 만족해야 하며, 미충족이면 경고만 남깁니다. 생성된 계정은 `must_change_pw=true`이므로 첫 로그인 뒤 `GET /api/v1/me`와 `PATCH /api/v1/me/password`만 사용할 수 있습니다. 직급은 관리소장, 부서는 현재 `DepartmentCode` 첫 값, 연차 세 수치는 모두 0입니다. 하나라도 누락·빈 값이면 경고만 남기고 계정은 만들지 않습니다. 이미 관리자가 있으면 환경값을 읽거나 계정·비밀번호를 변경하지 않습니다.
+데이터 접근은 대부분 SQL을 직접 작성해 `JdbcTemplate`으로 실행하고, Spring Data JPA는 일부에만 씁니다.
 
-관리자가 없는데 입력한 아이디·이메일이 일반 계정과 중복되면 기존 BusinessException 오류로 기동을 중단합니다. 기존 계정을 승격하거나 덮어쓰지 않으므로 사용하지 않는 값을 지정하세요. 최초 설치는 한 앱 인스턴스로 실행하세요. 여러 인스턴스의 동시 최초 생성은 이번 단계에서 보장하지 않습니다. 초기 생성 후에는 주입한 초기 비밀번호 환경변수를 제거할 수 있습니다.
+## Documentation
 
-```bash
-cd backend
-./mvnw -Dtest=InitialAdminInitializerTest,InitialAdminMariaDbTest,MariaDbMigrationTest test
-```
-
-첫 테스트는 Docker 없이 실행되며, 나머지는 실제 MariaDB의 생성·로그인·중복 방지와 초기 스키마를 확인합니다.
-
-### 테스트에서 시계를 고정·변경하는 방법 (M0-4)
-
-운영 `ClockConfig`는 서버 기본 시간대와 관계없이 `Asia/Seoul` 시스템 시계를 제공합니다. 날짜가 필요한 서비스에는 `Clock`을 생성자로 주입하고 `LocalDate.now(clock)` 등을 사용하세요. 엔티티에는 `Task.isOverdue(today)`처럼 기준 날짜를 인자로 전달합니다.
-
-Spring 테스트에는 `@Import(FixedClockTestConfiguration.class)`를 붙이면 `@Primary`인 `Clock.fixed`가 사용됩니다. 순수 단위 테스트는 `TestClocks.fixed()` / `TestClocks.today()`를 사용하고 날짜 데이터는 기준일에 일수를 더하거나 빼서 만드세요. 기본 고정 시각은 `TestClocks` 한 곳에 정의되어 있습니다. 새로운 지각·결근 테스트는 고정 시계나 `Clock.offset(fixedClock, duration)`을 직접 주입해 경계를 검증할 수 있습니다.
-
-```bash
-cd backend
-./mvnw test
-# 한국 날짜 2027-01-01 00:00, JVM 기본 시간대 UTC에서도 동일 검증
-./mvnw -Dtest.clock.instant=2026-12-31T15:00:00Z -Duser.timezone=UTC test
-```
-
-`test.clock.instant`는 테스트 전용 속성이며 운영 시계를 고정하지 않습니다. 공휴일 정책을 검증하는 테스트는 의도한 근무일·공휴일에 맞는 데이터를 선택해야 합니다. JWT 유효기간은 기존 동작을 유지합니다. M1부터 JPA 자동 생성·수정 시각도 같은 Clock의 DateTimeProvider로 제어하며, JVM 기본 시간대가 UTC인 MariaDB 테스트로 검증합니다.
-
-## M1: 조직·권한 이관 및 실행
-
-V2는 비활성 기존 계정(`is_active=false`)을 `RETIRED`로 이관하며, 기존 입사일은 `NULL`로 보존합니다. 선택 이유와 검증은 `docs/troubleshooting/M1-1-schema-migration.md`에 있습니다. 이관 SQL은 Flyway INFO 로그에 `M1: migrated_inactive_to_retired=N`을 남기므로 기동 로그를 보관하세요.
-
-1. **기존 M0 DB:** 앱을 정지하고 DB를 백업합니다. `flyway_schema_history`의 V1 성공 및 체크섬을 확인합니다. 기존 부서 코드가 01/02/03인지, 이관 후 사용할 ACTIVE 관리소장 접근 경로가 있는지 확인한 뒤 복제 DB에서 먼저 V2 이관을 검증합니다. 기존 DB와 V1 이력은 지우지 않습니다.
-2. **새 DB:** MariaDB 10.11에 빈 DB와 앱 전용 계정을 준비합니다. Java 17을 사용하고 DB/JWT 환경값을 주입합니다. 새 DB는 Flyway V1 → V2 순서로 적용됩니다.
-3. 공통으로 Hibernate는 `validate`, Flyway는 `baseline-on-migrate=false`를 유지합니다. `backend/`에서 `./mvnw spring-boot:run`을 실행해 V2와 validate 완료를 확인합니다. 과거 토큰에는 ver가 없으므로 다시 로그인해야 합니다.
-4. 최초 관리자 환경변수 네 개는 위 절과 같습니다. 첫 로그인 후 비밀번호를 변경하고 새 토큰을 사용합니다. 이미 CHIEF가 있으면 추가 생성하지 않습니다.
-5. 초대를 쓰려면 Redis와 메일 설정을 준비하고 `APP_MAIL_ENABLED=true`, `APP_INVITATION_SETUP_URL`을 프론트의 비밀번호 설정 페이지 주소로 설정합니다. 링크의 쿼리 키는 `setupToken`입니다. 화면은 별도 작업이므로 연결 전에는 메일을 꺼 둘 수 있습니다. 메일이 꺼져 있거나 발송 실패 시 사원은 등록되고 `invitationSent=false`를 받습니다.
-
-테스트 명령:
-
-```bash
-cd backend
-./mvnw test
-./mvnw -Dtest=M1DataMigrationTest,MariaDbMigrationTest test
-./mvnw -Dtest=M1AcceptanceTest,M1RegressionTest,AuditClockMariaDbTest test
-```
-
-Docker가 켜져 있어야 MariaDB 테스트가 실행됩니다. 테스트 메일·초대 토큰 저장소는 가짜를 사용하므로 외부 메일을 보내지 않습니다. API 명세 9장의 일곱 검증은 `M1AcceptanceTest`에 있으며, 조직도는 실제 MariaDB의 `Com_select` 증가량이 부서 수와 상관없이 2인지 확인합니다.
-
-신규 사원 등록의 `hireDate`는 필수입니다. 이관 사원의 입사일은 `PATCH /api/v1/users/{id}`에 `{"hireDate":"2020-03-02"}`처럼 보정할 수 있습니다(EMPLOYEE U와 기존 데이터 범위 적용). 아이디와 발급 시퀀스는 바뀌지 않으며, 필드를 생략하거나 null을 보내면 기존 날짜를 유지합니다. EMPLOYEE 이외 역할을 붙여 새 사원을 등록하려면 EMPLOYEE C 외에 ROLE U도 필요합니다.
-
-## 운영 배포
-
-M5 운영 배포는 EC2 한 대에서 Nginx·Java 17·MariaDB·Redis를 실행합니다. 처음 설치, DuckDNS·HTTPS, 배포·되돌리기, 백업·복구·종료 절차는 [운영 문서](deploy/README.md)를 따릅니다. 실제 서버 측정은 운영자가 별도로 수행합니다.
+| 문서 | 내용 |
+| --- | --- |
+| [Getting Started](docs/dev-setup.md) | 로컬 실행, 테스트, 최초 관리자 계정 |
+| [System Architecture](backend/md/11-architecture.md) | 모듈 경계, 트랜잭션, 권한 처리 |
+| [ERD](backend/md/10-erd-v2.md) | 테이블 설계 |
+| API | [조직·권한](backend/md/12-rest-api-v2-m1.md) · [전자결재](backend/md/13-rest-api-v2-m2.md) · [근태·휴가](backend/md/14-rest-api-v2-m3.md) · [홈·프로젝트](backend/md/15-rest-api-v2-m4.md) · [공통 규칙(2장)](backend/md/03-rest-api.md) |
+| [Deployment Guide](deploy/README.md) | 서버 설치, 배포·되돌리기, 백업·복구 |
+| [Troubleshooting](docs/troubleshooting) | 단계별 문제 해결 기록 |
+| [Contributing](CONTRIBUTING.md) | 브랜치·커밋·PR 규칙, [CI](.github/workflows/ci.yml) 통과 기준, 로컬 확인 명령 |

@@ -4,7 +4,7 @@
 
 ## 시작 기준과 준비 보완
 
-4단계 시작 커밋: `5b6430af0d814dc1bd60c368e64c5205b3592f65`. develop 수신 병합 `632449c6ef68f654bd5734f284f2110faf8d751b`에서는 `backend/md/17-refactoring.md` 한 파일만 들어왔고 머리말의 9차를 확인했다. 병합 archive의 test-compile은 exit 0, 8.42초였다.
+4단계 시작 커밋: `b1e929b61a22b27a585daf16915f6a1790ecd280`. develop 수신 병합 `c2c761fb34fe576ac64edfd3e6109e0515e5b59c`에서는 `backend/md/17-refactoring.md` 한 파일만 들어왔고 머리말의 9차를 확인했다. 병합 archive의 test-compile은 exit 0, 8.42초였다.
 
 원래 지정된 미사용 import 8곳: HomeService ErrorCode, BoardProjectService ProjectSummaryQuery, NotificationService static SqlStore.map, NotificationQueries java.time.*, NotificationStore ErrorCode·java.util.*, TaskStore ErrorCode, LeaveGrantWork global.exception.*. 추가로 발견하여 사용자 승인 후 제거한 5곳: LeaveRequest JoinColumn, AuthController SignupRequestDto·UserResponseDto·HttpStatus, AuthService SignupRequestDto. 원래 Java 내용과 같은 병합 사본에서 정확히 13곳, 보완 후 main 전체 0곳이다.
 
@@ -14,12 +14,12 @@ AttendanceFixStore의 upsertBody·copyBody, TaskQueries의 findMaxPosition, Proj
 
 | 순서 | 해시 | 내용 | 파일 수 |
 | --- | --- | --- | --- |
-| 0 | 632449c6ef68 | 명세 17 9차 수신 병합 | 1 |
-| 1 | 5b6430af0d81 | 묶음 3 보완 / 4단계 시작 기준 | 16 |
-| 2 | c26842d74ff5 | 검증 도구 | 8 |
-| 3 | 7ce396362b0c | org | 9 |
-| 4 | f1ea5da96ea8 | user | 13 |
-| 5 | ad49e943467d | permission | 7 |
+| 0 | c2c761fb34fe | 명세 17 9차 수신 병합 | 1 |
+| 1 | b1e929b61a22 | 묶음 3 보완 / 4단계 시작 기준 | 16 |
+| 2 | 71cb4dc49c51 | 검증 도구 | 8 |
+| 3 | f5eb0fd9979d | org | 9 |
+| 4 | 5043e3a47409 | user | 13 |
+| 5 | 0988d0c85e09 | permission | 7 |
 
 순서 6은 `docs(refactor): R-04 4단계 묶음 1 기록` 문서 커밋이다.
 

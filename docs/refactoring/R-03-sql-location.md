@@ -3,8 +3,8 @@
 ## 범위와 기준
 
 - 브랜치: `refactor/backend-readability`, 별도 작업 트리에서 진행. 묶음 1 `org · user · permission`까지만이며 묶음 2·3 및 응답 record 도입은 미착수.
-- 모든 정적 비교 기준: `952a64e2fabaeb49590426d594b2f900669ba8cf`.
-- develop `c550f893753dc0ae7da083a3e2527d3c5aa79fb8` 및 명세 17 12행의 6차 개정을 확인했다. merge-tree 사전 검사와 실제 병합 차이 모두 `backend/md/17-refactoring.md` 1개.
+- 모든 정적 비교 기준: `2158e306d1ce548e4472248c974b9e139a500d69`.
+- develop `7023dc7ff0c924aa6049dc5899903e78764ff9f8` 및 명세 17 12행의 6차 개정을 확인했다. merge-tree 사전 검사와 실제 병합 차이 모두 `backend/md/17-refactoring.md` 1개.
 - 새 클래스는 `@Repository`·`@RequiredArgsConstructor`. 잠금 조회는 Store, 값 계산·권한·유효성 검사·결과 가공·트랜잭션 경계는 기존 서비스에 둔다.
 - SQL 값·파라미터 이름·동적 연결 순서, API·오류 응답·스키마·격리 수준·잠금 순서는 유지한다. 테스트 및 안전망 파일은 수정하지 않았다.
 
@@ -12,11 +12,11 @@
 
 | 커밋 | 범위 | 변경 파일 | 검증 |
 |---|---|---:|---|
-| `5dc7396` | 명세 17 develop 병합 | 1 | 별도 archive test-compile 0, 8.70초 |
-| `f67f42e` | R-02 남은 모양 기록 | 1 | 별도 archive test-compile 0, 7.45초 |
-| `8938288` | org SQL 이동 | 4 | 아래 (a)~(f) |
-| `ccd31f0` | user SQL 이동 | 4 | 아래 (a)~(f) |
-| `08bfc66` | permission SQL 이동 | 3 | 아래 (a)~(f) |
+| `d785abe` | 명세 17 develop 병합 | 1 | 별도 archive test-compile 0, 8.70초 |
+| `9a690d1` | R-02 남은 모양 기록 | 1 | 별도 archive test-compile 0, 7.45초 |
+| `63aee75` | org SQL 이동 | 4 | 아래 (a)~(f) |
+| `229f713` | user SQL 이동 | 4 | 아래 (a)~(f) |
+| `31fccc8` | permission SQL 이동 | 3 | 아래 (a)~(f) |
 | 이 문서 커밋 | R-03 보고서·읽기 전용 측정 스크립트 | 2 | Java 변경 없음, 별도 archive test-compile 종료 0 |
 
 ### (a)~(c) 적용 전 정적 검사
@@ -102,7 +102,7 @@ R-02 측정기로 매 후보를 검사했다. 120자 초과(리터럴 예외 제
 
 ## 만든 클래스와 메서드
 
-원래 위치는 모두 `952a64e` 기준이며, `backend/src/main/java/com/minierp/backend/domain/` 아래 경로다. SQL 호출은 반환 타입을 바꾸지 않았다. `rows`의 stream·number·응답 map 처리는 서비스에 남아 있다.
+원래 위치는 모두 `2158e30` 기준이며, `backend/src/main/java/com/minierp/backend/domain/` 아래 경로다. SQL 호출은 반환 타입을 바꾸지 않았다. `rows`의 stream·number·응답 map 처리는 서비스에 남아 있다.
 
 ### org/repository/OrgQueries.java
 
@@ -272,7 +272,7 @@ global 2개는 의도적으로 별도 보고한다. `WebConfig`의 HTTP 메서�
 
 ```bash
 R03_BASE=$(mktemp -d)
-git archive 952a64e | tar -x -C "$R03_BASE"
+git archive 2158e30 | tar -x -C "$R03_BASE"
 cat > /tmp/r03-merged-counts.json <<'JSON'
 {
   "id": 8,
@@ -553,32 +553,32 @@ ternary_layout (1개):
 
 | 대조 | 결과 |
 |---|---|
-| 한 줄 단위: 952a64e | main 1(ProjectMember:14–15), test 0 |
-| 한 줄 단위: c6270e0 | main 4, test 0 |
+| 한 줄 단위: 2158e30 | main 1(ProjectMember:14–15), test 0 |
+| 한 줄 단위: 967bf9f | main 4, test 0 |
 | 한 줄 단위: 준비 보완 뒤 | main 1(동일 기존 예외), test 0 |
-| 952a64e → c6270e0, standalone/put 보완 도구 | 호출 87, 자동 84, 간접 흐름 3; 타입 차이 2, exit 1 |
-| 952a64e → 준비 보완 후보 | 호출 87, 자동 84, 간접 흐름 3; 차이 0, exit 0 |
+| 2158e30 → 967bf9f, standalone/put 보완 도구 | 호출 87, 자동 84, 간접 흐름 3; 타입 차이 2, exit 1 |
+| 2158e30 → 준비 보완 후보 | 호출 87, 자동 84, 간접 흐름 3; 차이 0, exit 0 |
 | put 3곳 | scheduleId Long→Long, q String→String, departmentId Long→Long; 타입 차이 0 |
 
 간접 흐름 3곳은 OrgService.departmentSchedule INSERT/UPDATE와 UserLookupService.lookup이다. 근무시간 값은 startTime→endTime→lateGraceMin→이름 순서로 서비스에서 보관하고, repository map도 start/end/grace/name 순서이며 UPDATE에만 Long id를 마지막에 붙인다. 검색은 원래 이스케이프 식을 서비스의 prefix에 그대로 보관한다. size→q→dept 바인딩 순서와 검색/부서 조건 조립 순서를 유지했다. put q의 식→지역 변수 흐름은 도구에도 수동 확인으로 표시된다.
 
-준비 보완 최종 검증: `a843fc1`, UTC 기록 ON 231/0/0/0, 588.24초, `REFACTORING_COMPARE differences=0 sqlOrderChanges=10`. (a) 문자열 집합 동일, (b) 트랜잭션 83개 동일, (c) repository 금지 호출 0, (f) 기존 예외만 남았다. OFF는 지시대로 생략했다.
+준비 보완 최종 검증: `153b9d9`, UTC 기록 ON 231/0/0/0, 588.24초, `REFACTORING_COMPARE differences=0 sqlOrderChanges=10`. (a) 문자열 집합 동일, (b) 트랜잭션 83개 동일, (c) repository 금지 호출 0, (f) 기존 예외만 남았다. OFF는 지시대로 생략했다.
 타입 두 곳을 반영하기 전 예비 실행은 231/0/0/0·694.27초·differences=0이었지만 최종 후보의 완료 증거로 쓰지 않았다. 위 최종 실행으로 대체했다.
 
 ## 묶음 2 — approval · leave · overtime
 
 ### 범위와 커밋
 
-develop `26226bd2392ff8b6840e10a3fa918b16286679c5`의 7차 머리말과 merge-tree를 확인하고 병합했다. 실제 병합 차이는 backend/md/17-refactoring.md 한 파일이다. 모든 누적 비교는 952a64e 기준이다. 묶음 3·4단계, 다른 기능/버그 수정, develop으로의 병합·푸시는 하지 않는다.
+develop `e0c8a844bf3f6bd28856d1db10357b47db561549`의 7차 머리말과 merge-tree를 확인하고 병합했다. 실제 병합 차이는 backend/md/17-refactoring.md 한 파일이다. 모든 누적 비교는 2158e30 기준이다. 묶음 3·4단계, 다른 기능/버그 수정, develop으로의 병합·푸시는 하지 않는다.
 
 | 커밋 | 묶음 | 변경 파일 수 | 검증 |
 |---|---|---:|---|
-| `f9aa570` | 명세 17 7차 병합 | 1 | archive test-compile exit 0, 9.43초 |
-| `a843fc1` | 묶음 1 보완 | 6 | 정적 검사 + ON 전체 |
-| `649f4e9` | 읽기 전용 도구 3개 | 3 | archive test-compile exit 0, 9.87초 |
-| `e839fce` | approval SQL 이동 | 10 | 적용 전 (a)(b)(c)(g), 적용 뒤 (d)(e)(f) |
-| `03ed3a0` | leave SQL 이동 | 6 | 적용 전 (a)(b)(c)(g), 적용 뒤 (d)(e)(f) |
-| `7a28fcc` | overtime SQL 이동 | 2 | 적용 전 (a)(b)(c)(g), 적용 뒤 (d)(e)(f) |
+| `904d83b` | 명세 17 7차 병합 | 1 | archive test-compile exit 0, 9.43초 |
+| `153b9d9` | 묶음 1 보완 | 6 | 정적 검사 + ON 전체 |
+| `f5ddced` | 읽기 전용 도구 3개 | 3 | archive test-compile exit 0, 9.87초 |
+| `c2d10da` | approval SQL 이동 | 10 | 적용 전 (a)(b)(c)(g), 적용 뒤 (d)(e)(f) |
+| `4a65b73` | leave SQL 이동 | 6 | 적용 전 (a)(b)(c)(g), 적용 뒤 (d)(e)(f) |
+| `4c7bb47` | overtime SQL 이동 | 2 | 적용 전 (a)(b)(c)(g), 적용 뒤 (d)(e)(f) |
 | 이 문서 커밋 | 묶음 2 기록 | 1 | Java 변경 없음, archive test-compile exit 0 |
 
 ### (a)·(b)·(c)·(g) 적용 전 검사
@@ -689,7 +689,7 @@ predicate 호출 위치(선언 제외):
 
 ### 만든 클래스·메서드와 원래 SQL 위치
 
-원래 위치는 952a64e, 경로는 backend/src/main/java/com/minierp/backend/domain/ 아래다. 같은 메서드로 합친 호출도 원래 위치별로 표시한다.
+원래 위치는 2158e30, 경로는 backend/src/main/java/com/minierp/backend/domain/ 아래다. 같은 메서드로 합친 호출도 원래 위치별로 표시한다.
 
 | 새 메서드 | 원래 파일:줄 | SQL 요약 | 반환 타입 |
 |---|---|---|---|
@@ -767,7 +767,7 @@ predicate 호출 위치(선언 제외):
 ### 재현 명령
 
 ```bash
-# 먼저 952a64e를 작업 트리 밖에 git archive하고, 그 사본에서 UTC test-compile한다.
+# 먼저 2158e30를 작업 트리 밖에 git archive하고, 그 사본에서 UTC test-compile한다.
 # JAVA_HOME은 설치된 Java 17로 지정한다. root에는 저장소 최상위 경로를 넘긴다.
 python3 docs/refactoring/R-03-sql-location-measure.py --root "$PWD" \
   --baseline "$BASE_DIR" --allow-count-reductions /tmp/r03-reductions.json \
@@ -1010,15 +1010,15 @@ ternary_layout: 1개
 
 ## 묶음 2 리뷰 보완
 
-시작은 `64b5555`이며 당시에는 develop 병합을 하지 않았다. 이후 `3fb2902`에서 명세 17 8차를 병합했고, `632449c`에서 9차를 먼저 병합했다. 이어진 이 리뷰 보완 커밋에서 미사용 import 13곳(리뷰 목록 8곳과 추가 발견 5곳)과 쿼리 메서드·매개변수 이름을 정리했다. 이 보완 커밋을 4단계 시작 기준으로 삼으며 해시는 R-04 보고서에 기록한다. 준비 보완 `5584474`에서 DocumentQueries·FormQueries·LeaveQueries의 닫는 줄 4곳을 복원하고, LeaveAdminService/LeaveQueries의 `prefix`를 `pattern`, LeaveQueryService의 `filter`를 `entryType`으로 바꿨다. 값 이름이 달라진 기존 7곳은 그대로 뒀다. 닫는 줄 검사: 원본 64b5555 **4건 → 준비 후보 0건**.
+시작은 `7b976ea`이며 당시에는 develop 병합을 하지 않았다. 이후 `eeb8831`에서 명세 17 8차를 병합했고, `c2c761f`에서 9차를 먼저 병합했다. 이어진 이 리뷰 보완 커밋에서 미사용 import 13곳(리뷰 목록 8곳과 추가 발견 5곳)과 쿼리 메서드·매개변수 이름을 정리했다. 이 보완 커밋을 4단계 시작 기준으로 삼으며 해시는 R-04 보고서에 기록한다. 준비 보완 `0f18c1a`에서 DocumentQueries·FormQueries·LeaveQueries의 닫는 줄 4곳을 복원하고, LeaveAdminService/LeaveQueries의 `prefix`를 `pattern`, LeaveQueryService의 `filter`를 `entryType`으로 바꿨다. 값 이름이 달라진 기존 7곳은 그대로 뒀다. 닫는 줄 검사: 원본 7b976ea **4건 → 준비 후보 0건**.
 
 기록 ON: **231/0/0/0**, 578.23초, `REFACTORING_COMPARE differences=0 sqlOrderChanges=12`. 순서 경고는 모두 기존 13개 목록 안이다. 준비에는 지시대로 OFF를 추가 실행하지 않았다. 문자열 집합 1,314개·@Transactional 83개·허용 목록·형식·호출 지점은 모두 통과했다.
 
 ### 도구 보완
 
-- `298be1b`: `R-03-call-site-check.py`는 map 이후 인자 토큰열(ErrorCode 포함)도 대조하고, `--moved 옛경로=새경로`로 같은 메서드의 직접 SQL 호출을 짝짓는다. SQL 식·키·값 순서·standalone 타입 및 기존 put 대조는 유지했다.
+- `7043c98`: `R-03-call-site-check.py`는 map 이후 인자 토큰열(ErrorCode 포함)도 대조하고, `--moved 옛경로=새경로`로 같은 메서드의 직접 SQL 호출을 짝짓는다. SQL 식·키·값 순서·standalone 타입 및 기존 put 대조는 유지했다.
 - 정상 묶음 1 **87개(자동 84·수동 3), 차이 0**, 묶음 2 **70개(자동 65·수동 5), 차이 0**. DocumentStore.lockDocument의 ErrorCode만 USER_NOT_FOUND로 바꾼 작업 트리 밖 사본은 **차이 1, 종료 1**이었다. 사본은 저장소에 적용하지 않았다.
-- `R-03-text-block-check.py`: 952a64e의 SQL 호출과 옮긴 텍스트 블록을 연결하고, 닫는 줄 뒤 인자 토큰이 같은 경우 물리적인 닫는 줄을 비교한다. SQL 호출 밖의 `> 0`·`.stream()`은 서비스에 남아도 위반으로 세지 않는다. 인자 이름이 달라진 경우는 별도 목록으로 남긴다.
+- `R-03-text-block-check.py`: 2158e30의 SQL 호출과 옮긴 텍스트 블록을 연결하고, 닫는 줄 뒤 인자 토큰이 같은 경우 물리적인 닫는 줄을 비교한다. SQL 호출 밖의 `> 0`·`.stream()`은 서비스에 남아도 위반으로 세지 않는다. 인자 이름이 달라진 경우는 별도 목록으로 남긴다.
 - `R-03-package-move-check.py`: 옮긴 클래스는 package/import 줄만, 바뀐 테스트는 import 줄만 제외하고 나머지 원문을 대조한다. 빈 줄도 비교한다.
 - `R-03-sql-location-measure.py`: `--rename-class`로 ProjectStateStore의 트랜잭션 소유자만 대응한다. `--preserve-repository`는 원본에도 존재하는 지정된 기존 위반 3개만 별도 출력한다. 새로운 위반은 허용하지 않는다. 키워드 없는 파라미터·비교식 조각도 별도 수집한다.
 - 프로젝트 후보 검사 중 `ScopeFilter.scope()` getter가 권한을 계산하는 `access.scope(...)`처럼 집계되는 오탐 2건을 발견했다. 명시된 ScopeFilter 변수의 무인자 scope 접근자만 구분하도록 프로젝트 커밋에서 도구를 추가 보완했다. `access.scope("PROJECT")` 등 권한 조회는 여전히 금지 호출로 탐지한다. 기록기·비교기·기준선은 바꾸지 않았다.
@@ -1033,21 +1033,21 @@ ternary_layout: 1개
 
 |커밋|묶음|추가·변경·삭제 경로 수|
 |---|---|---|
-|5584474|묶음 2 Java 리뷰 보완|5|
-|298be1b|읽기 전용 측정 도구|4|
-|d26988f|moved|23|
-|fdf3fb6|notification|4|
-|52cc02c|attendance|7|
-|41ecb91|project|4|
-|d6b2354|task|4|
-|292f6fd|home|2|
+|0f18c1a|묶음 2 Java 리뷰 보완|5|
+|7043c98|읽기 전용 측정 도구|4|
+|7410161|moved|23|
+|86c2492|notification|4|
+|75d804f|attendance|7|
+|017b579|project|4|
+|3ca8c72|task|4|
+|ab0f991|home|2|
 |이 문서 커밋|R-03 보고서|1|
 
 패키지 이동의 수는 삭제·새 경로를 각각 센다. Git rename 표시에서는 5쌍이 이동으로 표시된다.
 
 ### 커밋별 (a)~(g) 검증
 
-후보는 `/private/tmp/r03-group3/`에서 만들었다. 정적 검사를 통과한 파일의 SHA-256을 고정하고 적용했다. 각 코드 커밋은 ON과 OFF 전체 UTC 테스트가 끝난 뒤 만들었다. 비교 기준은 누적 `952a64e`다. Java 17, Testcontainers MariaDB만 사용했다.
+후보는 `/private/tmp/r03-group3/`에서 만들었다. 정적 검사를 통과한 파일의 SHA-256을 고정하고 적용했다. 각 코드 커밋은 ON과 OFF 전체 UTC 테스트가 끝난 뒤 만들었다. 비교 기준은 누적 `2158e30`다. Java 17, Testcontainers MariaDB만 사용했다.
 
 |후보|문자열 출현|서로 다른 값|새 값/사라진 값 (a)|트랜잭션 (b)|신규 위반 (c)|호출 자동/수동/차이 (g)|120자 일반 초과/기존 한 줄 예외/닫는 줄 차이 (f)|
 |---|---|---|---|---|---|---|---|
@@ -1062,12 +1062,12 @@ ternary_layout: 1개
 
 |커밋|후보|ON 전체/실패/오류/건너뜀|ON 초|기록 비교 (d)|오류 응답 수/차이|OFF 전체/실패/오류/건너뜀|OFF 초 (e)|OFF 기록 출력|
 |---|---|---|---|---|---|---|---|---|
-|d26988f|moved|231/0/0/0|784.62|REFACTORING_COMPARE differences=0 sqlOrderChanges=11|191 / 0|231/0/0/0|656.17|0|
-|fdf3fb6|notification|231/0/0/0|569.24|REFACTORING_COMPARE differences=0 sqlOrderChanges=11|191 / 0|231/0/0/0|517.23|0|
-|52cc02c|attendance|231/0/0/0|552.36|REFACTORING_COMPARE differences=0 sqlOrderChanges=10|191 / 0|231/0/0/0|530.95|0|
-|41ecb91|project|231/0/0/0|492.81|REFACTORING_COMPARE differences=0 sqlOrderChanges=10|191 / 0|231/0/0/0|497.95|0|
-|d6b2354|task|231/0/0/0|524.09|REFACTORING_COMPARE differences=0 sqlOrderChanges=12|191 / 0|231/0/0/0|465.35|0|
-|292f6fd|home|231/0/0/0|488.08|REFACTORING_COMPARE differences=0 sqlOrderChanges=10|191 / 0|231/0/0/0|460.6|0|
+|7410161|moved|231/0/0/0|784.62|REFACTORING_COMPARE differences=0 sqlOrderChanges=11|191 / 0|231/0/0/0|656.17|0|
+|86c2492|notification|231/0/0/0|569.24|REFACTORING_COMPARE differences=0 sqlOrderChanges=11|191 / 0|231/0/0/0|517.23|0|
+|75d804f|attendance|231/0/0/0|552.36|REFACTORING_COMPARE differences=0 sqlOrderChanges=10|191 / 0|231/0/0/0|530.95|0|
+|017b579|project|231/0/0/0|492.81|REFACTORING_COMPARE differences=0 sqlOrderChanges=10|191 / 0|231/0/0/0|497.95|0|
+|3ca8c72|task|231/0/0/0|524.09|REFACTORING_COMPARE differences=0 sqlOrderChanges=12|191 / 0|231/0/0/0|465.35|0|
+|ab0f991|home|231/0/0/0|488.08|REFACTORING_COMPARE differences=0 sqlOrderChanges=10|191 / 0|231/0/0/0|460.6|0|
 
 로그와 정적 결과: `backend/target/r03-group3-validation/{preparation,moved,notification,attendance,project,task,home}/`. target은 커밋하지 않는다. 시간은 해당 실행 환경의 관측값이다.
 
@@ -1107,7 +1107,7 @@ ternary_layout: 1개
 
 ### 새 실행 메서드와 원래 위치
 
-아래 원래 위치는 64b5555의 소스다. 같은 SQL의 복수 호출은 모두 표시한다. SQL 본문은 전체 복사하지 않고 식의 앞부분만 요약한다. 반환 타입과 전체 map 대조는 methods/calls JSON에도 남아 있다.
+아래 원래 위치는 7b976ea의 소스다. 같은 SQL의 복수 호출은 모두 표시한다. SQL 본문은 전체 복사하지 않고 식의 앞부분만 요약한다. 반환 타입과 전체 map 대조는 methods/calls JSON에도 남아 있다.
 
 |쿼리 메서드|원래 파일:줄|SQL 요약|반환 타입|
 |---|---|---|---|

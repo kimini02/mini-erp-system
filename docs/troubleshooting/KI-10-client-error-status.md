@@ -6,7 +6,7 @@
 
 ## 재현 방법과 수정 전 실패
 
-- 시작: 깨끗한 `refactor/backend-readability` 작업 트리를 확인하고 `develop(5956bd0)`에서 `fix/client-error-status` 생성.
+- 시작: 깨끗한 `refactor/backend-readability` 작업 트리를 확인하고 `develop(eb6ad25)`에서 `fix/client-error-status` 생성.
 - 운영 코드 수정 전에 `ClientErrorStatusTest`를 추가했다. 관리소장 JWT로 실제 컨트롤러를 호출하며, 인증 없음과 제거된 경로는 별도 계약으로 확인한다.
 - `git archive HEAD backend docs/refactoring`로 작업 트리 밖 사본을 만들고 새 테스트만 복사했다. Java 17.0.16, UTC JVM, MariaDB 10.11 Testcontainers 사용.
 
@@ -111,7 +111,7 @@ JAVA_HOME=/Users/kimmini/Library/Java/JavaVirtualMachines/ms-17.0.16/Contents/Ho
 
 ## 리뷰 보완 — Allow·406·역할 멤버 페이지 (2026-11-11)
 
-기준은 `fix/client-error-status`의 `9c82fab`이다. 위의 최초 수정 기록은 당시 결과이며, catch-all의 로그와 406 처리는 이번 보완에서 바뀐다. 500 로그의 별도 이슈는 [KI-11](KI-11-server-error-logging.md)에 기록했다.
+기준은 `fix/client-error-status`의 `490fdc1`이다. 위의 최초 수정 기록은 당시 결과이며, catch-all의 로그와 406 처리는 이번 보완에서 바뀐다. 500 로그의 별도 이슈는 [KI-11](KI-11-server-error-logging.md)에 기록했다.
 
 ### 증상·재현·원인
 
@@ -121,7 +121,7 @@ JAVA_HOME=/Users/kimmini/Library/Java/JavaVirtualMachines/ms-17.0.16/Contents/Ho
 
 ### 수정 전 실패부터 확인
 
-운영 코드는 `9c82fab` 그대로인 외부 `git archive` 사본에 테스트만 추가했다. Java 17·UTC·MariaDB 10.11 Testcontainers로 실행했으며 종료 코드는 1이었다. 요청 덤프·JWT는 아래 발췌에 포함하지 않았다.
+운영 코드는 `490fdc1` 그대로인 외부 `git archive` 사본에 테스트만 추가했다. Java 17·UTC·MariaDB 10.11 Testcontainers로 실행했으며 종료 코드는 1이었다. 요청 덤프·JWT는 아래 발췌에 포함하지 않았다.
 
 ```text
 ClientErrorStatusTest: Tests run: 20, Failures: 3, Errors: 0, Skipped: 0

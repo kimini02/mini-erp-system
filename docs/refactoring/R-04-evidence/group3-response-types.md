@@ -1,6 +1,6 @@
 # 묶음 3 응답 구성요소 대조
 
-기준 d693843의 실제 map 인자·put 값·SELECT 별칭을 새 record 구성요소와 대조한다. 행의 정수는 `SqlStore.number`의 long, SUM은 BigDecimal, 날짜는 SqlStore가 변환한 LocalDate/LocalDateTime이다. 여러 출처가 같은 record를 만드는 경우 모두 남겼다. 원문 식의 SQL/행 키는 수정하지 않았다.
+기준 3fac28b의 실제 map 인자·put 값·SELECT 별칭을 새 record 구성요소와 대조한다. 행의 정수는 `SqlStore.number`의 long, SUM은 BigDecimal, 날짜는 SqlStore가 변환한 LocalDate/LocalDateTime이다. 여러 출처가 같은 record를 만드는 경우 모두 남겼다. 원문 식의 SQL/행 키는 수정하지 않았다.
 
 | record · 구성요소 | 타입 | 시작 코드의 실제 식/열 | 근거 위치 |
 |---|---|---|---|

@@ -57,8 +57,8 @@ smtpWaitDoesNotHoldHttpResponse: Expecting value to be true but was false
 
 ## 커밋 범위
 
-- 운영 설정: `7a44d5a` — prod 환경 변수·조기 실패·안전한 비밀값 입력·문서/검증.
-- 인증 연결: `c051305` — `fix(frontend): 아이디·비밀번호 찾기 화면을 인증 API에 연결`. 사용자 추가 승인에 따른 아이디 찾기 백엔드 계약 변경·회귀 테스트·실제 초대 링크 키 호환도 포함한다.
+- 운영 설정: `26e5bc6` — prod 환경 변수·조기 실패·안전한 비밀값 입력·문서/검증.
+- 인증 연결: `3799245` — `fix(frontend): 아이디·비밀번호 찾기 화면을 인증 API에 연결`. 사용자 추가 승인에 따른 아이디 찾기 백엔드 계약 변경·회귀 테스트·실제 초대 링크 키 호환도 포함한다.
 - 비밀번호 보기 버튼: 아래 검증 절과 같은 `feat(frontend): 비밀번호 보기 버튼` 독립 커밋. 최종 전체 검증은 이 프론트 변경도 포함한 소스를 기준으로 수행했다.
 
 ## 공통 비밀번호 보기 버튼
@@ -95,7 +95,7 @@ PasswordInput 하나로 통합했다. 각 필드는 별도 표시 상태를 가�
 
 ### 수정 전 실패
 
-작업 트리 밖 32cbf2c archive에 테스트만 추가했다. 모든 새 회귀 테스트는 기존 AuthService·MockMvc·JavaMailSender만 사용하므로 새 이벤트/리스너 클래스 없이 컴파일됐다. MariaDB 10.11·Redis 7.4-alpine은 Testcontainers, 메일은 Mockito 가짜 또는 KI-12의 로컬 소켓이다.
+작업 트리 밖 21cbf83 archive에 테스트만 추가했다. 모든 새 회귀 테스트는 기존 AuthService·MockMvc·JavaMailSender만 사용하므로 새 이벤트/리스너 클래스 없이 컴파일됐다. MariaDB 10.11·Redis 7.4-alpine은 Testcontainers, 메일은 Mockito 가짜 또는 KI-12의 로컬 소켓이다.
 
 ```text
 FindIdRecoveryTest: Tests run: 8, Failures: 3, Errors: 0, Skipped: 0
@@ -118,7 +118,7 @@ Total time: 49.830 s
 - 수정 후 선택 실행: **42/0/0/0**(실행/실패/오류/건너뜀), Maven **01:47 min**. ProdMailConfigTest 27, FindIdRecoveryTest 8, PasswordResetRecoveryTest 6, AuthVerificationCodeTest 1.
 - 로컬 무응답 SMTP 출력: `SMTP_SILENT_PROBE elapsed_ms=404 result=READ_TIMEOUT`.
 - 최종 전체 UTC: **293/0/0/0**, 65개 테스트 클래스, Maven **12:07 min**, BUILD SUCCESS. 기존 281개 + 새 12개. 전체 실행의 로컬 SMTP 출력은 `SMTP_SILENT_PROBE elapsed_ms=430 result=READ_TIMEOUT`이었다.
-- 실행 사본: `/private/tmp/mail-account-recovery-review/full`. `git archive 32cbf2c backend docs/refactoring` 후 이번 변경 파일을 적용했다. `backend/src` 370개 파일의 SHA-256이 작업 트리와 모두 같다.
+- 실행 사본: `/private/tmp/mail-account-recovery-review/full`. `git archive 21cbf83 backend docs/refactoring` 후 이번 변경 파일을 적용했다. `backend/src` 370개 파일의 SHA-256이 작업 트리와 모두 같다.
 - 실행 명령: `JAVA_HOME=/Users/kimmini/Library/Java/JavaVirtualMachines/ms-17.0.16/Contents/Home ./mvnw -Duser.timezone=UTC test`. 기록 옵션은 사용하지 않았다.
 
 - FindIdRecoveryTest: 기존 5개 + 한도/독립성/만료 3개. 기존 테스트도 실제 일회용 Redis로 실행한다. 만료 테스트는 1분을 기다리는 대신 해당 키만 expire(Duration.ZERO)하여 다음 요청이 다시 허용되는지 확인한다. 첫 요청 TTL이 1~60초인 것도 확인한다.

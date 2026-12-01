@@ -1,20 +1,20 @@
 # M3 3차 리뷰 수정 결과
 
 ## 기준·범위
-- 브랜치 `feat/m3-attendance`, 시작 `88d59f2`, 최종 소스 `6d1d062`.
-- 기준은 `feat/m3-frontend`의 `de9d307:backend/md/14-rest-api-v2-m3.md`. git show로 읽기만 했다.
+- 브랜치 `feat/m3-attendance`, 시작 `f5567e7`, 최종 소스 `7aceb29`.
+- 기준은 `feat/m3-frontend`의 `7ff058a:backend/md/14-rest-api-v2-m3.md`. git show로 읽기만 했다.
 - 여섯 항목별 독립 커밋. frontend/, backend/md/, V1~V5, pom.xml, 미추적 .claude/, remainingAnnualLeave 호환 필드를 변경하지 않았다. 스키마 변경·새 라이브러리·병합·푸시는 없다.
 - 검증은 Java 17 및 MariaDB 10.11 Testcontainers. 로컬 개발 DB는 접속·수정하지 않았다.
 
 ## 작업별 커밋·테스트·문서
 | 작업 | 커밋 | 테스트 | 기록 |
 | --- | --- | --- | --- |
-| 결근 대상 | `b130515` | M3RetirementTest, M3BatchTest | [M3-11-absence-eligibility.md](M3-11-absence-eligibility.md) |
-| 정정 상신 검사 | `9da9d04` | M3AttendanceFixTest | [M3-12-correction-submit-validation.md](M3-12-correction-submit-validation.md) |
-| 미래 부여 날짜 차단 | `bd3879e` | M3GrantRunDateTest | [M3-13-grant-run-date.md](M3-13-grant-run-date.md) |
-| 실행 연도·옛 GRANT 정책 | `f73cc0e` | M3LeaveGrantTest | [M3-14-current-year-legacy-grants.md](M3-14-current-year-legacy-grants.md) |
-| 실행 API 응답 | `6d1d062` | M3BatchResponseTest, M3BatchTest | [M3-15-batch-run-response.md](M3-15-batch-run-response.md) |
-| CSV 한글 칸 | `315fcce` | M3CsvLabelsTest | [M3-16-csv-korean-labels.md](M3-16-csv-korean-labels.md) |
+| 결근 대상 | `37035d6` | M3RetirementTest, M3BatchTest | [M3-11-absence-eligibility.md](M3-11-absence-eligibility.md) |
+| 정정 상신 검사 | `7b97839` | M3AttendanceFixTest | [M3-12-correction-submit-validation.md](M3-12-correction-submit-validation.md) |
+| 미래 부여 날짜 차단 | `81ef32d` | M3GrantRunDateTest | [M3-13-grant-run-date.md](M3-13-grant-run-date.md) |
+| 실행 연도·옛 GRANT 정책 | `d9e704c` | M3LeaveGrantTest | [M3-14-current-year-legacy-grants.md](M3-14-current-year-legacy-grants.md) |
+| 실행 API 응답 | `7aceb29` | M3BatchResponseTest, M3BatchTest | [M3-15-batch-run-response.md](M3-15-batch-run-response.md) |
+| CSV 한글 칸 | `8e2e905` | M3CsvLabelsTest | [M3-16-csv-korean-labels.md](M3-16-csv-korean-labels.md) |
 
 ## 수정 전 실패와 수정 후 검증
 처음 추가한 회귀 묶음: **20 실행 / 9 실패 / 오류 0 / 건너뜀 0**. 운영 코드를 바꾸기 전에 `/private/tmp/m3-phase3-before.log`로 재현했다. 응답 두 API는 별도 테스트로 나눠 수정 전 **2/2 실패**를 추가 확인했다(`/private/tmp/m3-phase3-response-before.log`; 같은 실행의 연차 테스트 6개는 통과). 테스트 결과를 합산해 중복 재현을 별도 버그로 세지 않는다.
@@ -34,7 +34,7 @@
 수정 후 관련 묶음은 **23/23 통과**(`/private/tmp/m3-phase3-after-main.log`). 응답 수정 후 M3BatchTest 4개와 미래 날짜 1개 통과. 응답 검증 초안의 JSON 숫자 노드 타입 비교 문제를 바로잡은 최종 응답 회귀는 **2/2 통과**(`/private/tmp/m3-phase3-response-final.log`). 수정 전 제품 결함과 이 테스트 비교 문제를 구분한다.
 
 ## 전체 테스트
-최종 소스 `6d1d062`, Java 17.0.16에서 완료했다. Maven 종료 코드와 XML 보고서 합계를 대조했다.
+최종 소스 `7aceb29`, Java 17.0.16에서 완료했다. Maven 종료 코드와 XML 보고서 합계를 대조했다.
 
 | 실행 | 총 실행 | 성공 | 실패 | 오류 | 건너뜀 | 소요 |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -65,34 +65,34 @@ export JAVA_HOME=/Users/kimmini/Library/Java/JavaVirtualMachines/ms-17.0.16/Cont
 
 ## 변경 파일 전체
 
-### b130515 — 결근 대상
+### 37035d6 — 결근 대상
 
 - `backend/src/main/java/com/minierp/backend/domain/attendance/service/AbsenceBatchWork.java`
 - `backend/src/main/java/com/minierp/backend/domain/attendance/service/AttendanceStore.java`
 - `backend/src/test/java/com/minierp/backend/integration/M3RetirementTest.java`
 - `docs/troubleshooting/M3-11-absence-eligibility.md`
 
-### 9da9d04 — 정정 상신 검사
+### 7b97839 — 정정 상신 검사
 
 - `backend/src/main/java/com/minierp/backend/domain/attendance/handler/AttendanceFixFormHandler.java`
 - `backend/src/main/java/com/minierp/backend/global/exception/ErrorCode.java`
 - `backend/src/test/java/com/minierp/backend/integration/M3AttendanceFixTest.java`
 - `docs/troubleshooting/M3-12-correction-submit-validation.md`
 
-### bd3879e — 미래 부여 날짜 차단
+### 81ef32d — 미래 부여 날짜 차단
 
 - `backend/src/main/java/com/minierp/backend/domain/leave/service/LeaveGrantService.java`
 - `backend/src/test/java/com/minierp/backend/integration/M3GrantRunDateTest.java`
 - `docs/troubleshooting/M3-13-grant-run-date.md`
 
-### f73cc0e — 실행 연도·옛 GRANT 정책
+### d9e704c — 실행 연도·옛 GRANT 정책
 
 - `backend/src/main/java/com/minierp/backend/domain/leave/service/LeaveGrantRules.java`
 - `backend/src/main/java/com/minierp/backend/domain/leave/service/LeaveGrantWork.java`
 - `backend/src/test/java/com/minierp/backend/integration/M3LeaveGrantTest.java`
 - `docs/troubleshooting/M3-14-current-year-legacy-grants.md`
 
-### 6d1d062 — 실행 API 응답
+### 7aceb29 — 실행 API 응답
 
 - `backend/src/main/java/com/minierp/backend/domain/attendance/service/AbsenceBatchService.java`
 - `backend/src/main/java/com/minierp/backend/domain/leave/service/LeaveGrantService.java`
@@ -100,7 +100,7 @@ export JAVA_HOME=/Users/kimmini/Library/Java/JavaVirtualMachines/ms-17.0.16/Cont
 - `backend/src/test/java/com/minierp/backend/integration/M3BatchResponseTest.java`
 - `docs/troubleshooting/M3-15-batch-run-response.md`
 
-### 315fcce — CSV 한글 칸
+### 8e2e905 — CSV 한글 칸
 
 - `backend/src/main/java/com/minierp/backend/domain/attendance/service/AttendanceAdminService.java`
 - `backend/src/test/java/com/minierp/backend/integration/M3CsvLabelsTest.java`

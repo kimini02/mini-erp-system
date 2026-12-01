@@ -1,13 +1,13 @@
 # R-04 4단계 묶음 3 — 근태·홈·프로젝트 응답 정리
 
-4단계 마지막 묶음이다. 최초 완료는 코드 3dbc348·보고서 4a9e59d 기준이며, 그 뒤의 P3 보완과 검증은 마지막 "리뷰 보완" 절에 구분했다. 요청·응답·SQL·트랜잭션·CSV 동작을 보존하면서 응답 record, Java 이름, 순수 변환/집계 메서드를 정리했다. calendar는 이미 타입이 있고 catch 매개변수만 남아 변경하지 않았고, dashboard는 DTO만 있어 변경하지 않았다. 다음 단계·develop으로 병합·푸시는 하지 않았다.
+4단계 마지막 묶음이다. 최초 완료는 코드 f7a1a6d·보고서 a3290b4 기준이며, 그 뒤의 P3 보완과 검증은 마지막 "리뷰 보완" 절에 구분했다. 요청·응답·SQL·트랜잭션·CSV 동작을 보존하면서 응답 record, Java 이름, 순수 변환/집계 메서드를 정리했다. calendar는 이미 타입이 있고 catch 매개변수만 남아 변경하지 않았고, dashboard는 DTO만 있어 변경하지 않았다. 다음 단계·develop으로 병합·푸시는 하지 않았다.
 
 ## 기준과 준비
 
-- 시작 `1a47c98`, 명세 11차 병합 `9424ffa2c226e41b46f24b1ab29d35b6a7c6e5da`. 병합 차이는 `backend/md/17-refactoring.md` 하나이며 `backend/src` 차이는 0. 외부 archive 컴파일 통과(10.29초).
-- 묶음 2 보완/이번 비교 BASE: `d6938434a965788f29d4aaf15a2cdba84e529598`. 공통 단계 람다 step, 예약 원장 reservation, 문서 id number 통일, 내부 수동 단계 행 map 복원. group2 보고서의 남은 Map·길이·기존 버그도 반영했다.
+- 시작 `4e7cd76`, 명세 11차 병합 `b41cc66b440794435db76a5f97946a908c28cb77`. 병합 차이는 `backend/md/17-refactoring.md` 하나이며 `backend/src` 차이는 0. 외부 archive 컴파일 통과(10.29초).
+- 묶음 2 보완/이번 비교 BASE: `3fac28bb184694a6dff0390e8e3c1910ad059c6c`. 공통 단계 람다 step, 예약 원장 reservation, 문서 id number 통일, 내부 수동 단계 행 map 복원. group2 보고서의 남은 Map·길이·기존 버그도 반영했다.
 - 준비 검증: test-compile, 호출 순서/응답/SQL 차이 0, 결재함 문자열 51곳 분류 유지, 트랜잭션 83개 동일, 미사용 import 0. 기록 ON 231/0/0/0, 838.93초, differences=0, 경고 11개(승인된 14개 안). [준비 증거](R-04-evidence/group3-preparation-result.json).
-- 검증 도구: `9f04495166e08647e3e971ab37f54dab4f267d2a`. 최종 archive test-compile 통과. 원본/후보 모두 Testcontainers만 사용했다.
+- 검증 도구: `3b81650e76ab7dc03b7a72496bef916e22d6075b`. 최종 archive test-compile 통과. 원본/후보 모두 Testcontainers만 사용했다.
 
 ## 도구 보완
 
@@ -31,12 +31,12 @@ AttendanceStore.Schedule.view의 원래 출현만 예외로 분류한다. startT
 
 | 묶음 | 커밋 | 파일 수 | ON 수 / 초 | differences / 경고 | OFF 수 / 초 | 추가 비교 |
 |---|---|---:|---|---|---|---|
-| attendance | `02918dc8aea1cdfdd5d2c233b6da3151e99d1e02` | 15 | 231/0/0/0 · 676.66 | 0 / 9 | 231/0/0/0 · 697.9 | 4/0/0/0 · 차이 0 |
-| notification | `7b7c0235ffb0dca52db0ebfb7405d64f0838efee` | 4 | 231/0/0/0 · 1067.27 | 0 / 11 | 231/0/0/0 · 929.87 | 4/0/0/0 · 차이 0 |
-| project | `6e826bcafc43776cb2c3ff07b4521cf87100b531` | 10 | 231/0/0/0 · 827.89 | 0 / 11 | 231/0/0/0 · 482.14 | 4/0/0/0 · 차이 0 |
-| task | `1309e5a6296303a2b5d8bdf9a9d1a73d4f3d398e` | 10 | 231/0/0/0 · 601.92 | 0 / 9 | 231/0/0/0 · 649.6 | 4/0/0/0 · 차이 0 |
-| home | `f6df95c04a638ce92026f876a4e5044bd22ffd3e` | 3 | 231/0/0/0 · 905.79 | 0 / 11 | 231/0/0/0 · 1007.47 | 4/0/0/0 · 차이 0 |
-| global | `3dbc348e59fa786e9aa58fa67a9e94e69474cb76` | 3 | 231/0/0/0 · 1009.59 | 0 / 11 | 231/0/0/0 · 751.91 | 4/0/0/0 · 차이 0 |
+| attendance | `c8b34dd4d4722bd5cc6a7a3d7091a662cd16e142` | 15 | 231/0/0/0 · 676.66 | 0 / 9 | 231/0/0/0 · 697.9 | 4/0/0/0 · 차이 0 |
+| notification | `7500f72dadb6606e235613cb69342d7b164ad16c` | 4 | 231/0/0/0 · 1067.27 | 0 / 11 | 231/0/0/0 · 929.87 | 4/0/0/0 · 차이 0 |
+| project | `bcdb9fd8653bb5ca4eeaffdf61dc39475c5ed350` | 10 | 231/0/0/0 · 827.89 | 0 / 11 | 231/0/0/0 · 482.14 | 4/0/0/0 · 차이 0 |
+| task | `1be422ca0d7301dfd318db05768add392d1412b0` | 10 | 231/0/0/0 · 601.92 | 0 / 9 | 231/0/0/0 · 649.6 | 4/0/0/0 · 차이 0 |
+| home | `2b2b14f9b39490205d16219c729c12763a85d76c` | 3 | 231/0/0/0 · 905.79 | 0 / 11 | 231/0/0/0 · 1007.47 | 4/0/0/0 · 차이 0 |
+| global | `f7a1a6ddef4e4f049dd0711542136b5cbe6faccd` | 3 | 231/0/0/0 · 1009.59 | 0 / 11 | 231/0/0/0 · 751.91 | 4/0/0/0 · 차이 0 |
 
 각 커밋의 a~j: (a) src/test 해시 동일, (b) SQL 값·출현·위치 대조 통과, (c) 트랜잭션 83개 동일, (d) 이름 대응 후 호출 순서 차이 0, (e) 응답 키·중첩·순서 대조 통과, (f) 형식 및 미사용 import 검사 통과, (g) 해당 도메인 한 글자 이름 0 및 두 글자 이름 목록, (h) ON 231개/기준선 차이 0/경고 승인 목록 안, (i) OFF 231개/기록 출력 0, (j) 별도 4개 probe 기준선 대비 차이 0. API는 모든 커밋에서 98개였다. 도메인별 `group3-<묶음>-static-final.json`·`-commit.json`·`-probe.json`에 상세 결과와 실제 소스 해시가 있다.
 
@@ -127,11 +127,11 @@ AttendanceStore.Schedule.view의 원래 출현만 예외로 분류한다. startT
 
 4단계 전체 ApiResponse<?>는 시작 93개 → 이번 묶음 시작 20개 → 최종 0개, API 98개 그대로다. 이번 묶음 domain/global 한 글자 이름은 100 → 0이다. EmployeeService.page 정의·호출은 0이다. 세는 방식은 factory 호출 수가 아니라 원래 요청대로 호출이 있는 서로 다른 줄 수이며 repository를 제외한다. 새 record의 from 매개변수 Map은 반환 Map으로 세지 않는다.
 
-재측정: `R-04-group3-check.py --before <컴파일된 d693843 archive> --after <컴파일된 대상 커밋 archive> --classpath <classpath.txt> --renames <group3-도메인-renames.json> --responses <group3-도메인-response-map.json> --output <외부 결과 폴더>`. `R-04-names.py`, `R-04-response-check.py`, `R-03-sql-location-measure.py`, `R-02-format-measure.py`, `R-03-format-units.py`를 이용한다. 전부 JDK/Python 표준 라이브러리만 쓰며 원본은 읽기 전용이다. 비교 archive에는 backend와 docs/refactoring을 함께 포함해야 한다. backend만 풀면 R-03-format-units.py:87에서 필요한 형식 도구를 찾지 못해 멈춘다.
+재측정: `R-04-group3-check.py --before <컴파일된 3fac28b archive> --after <컴파일된 대상 커밋 archive> --classpath <classpath.txt> --renames <group3-도메인-renames.json> --responses <group3-도메인-response-map.json> --output <외부 결과 폴더>`. `R-04-names.py`, `R-04-response-check.py`, `R-03-sql-location-measure.py`, `R-02-format-measure.py`, `R-03-format-units.py`를 이용한다. 전부 JDK/Python 표준 라이브러리만 쓰며 원본은 읽기 전용이다. 비교 archive에는 backend와 docs/refactoring을 함께 포함해야 한다. backend만 풀면 R-03-format-units.py:87에서 필요한 형식 도구를 찾지 못해 멈춘다.
 
 ## global 커밋 뒤 전체 main 재측정
 
-최초 완료 코드 커밋 `3dbc348e59fa786e9aa58fa67a9e94e69474cb76`을 별도 git archive로 풀어 test-compile(11.28초) 뒤 전체 검사를 다시 수행했다. 후보 디렉터리의 과거 결과를 재사용하지 않았다. main 257개·test 79개 Java, 전체 src 파일 해시 362개가 검증 후보·작업 트리와 모두 같았다. 전체 main ApiResponse<?>·ResponseEntity<?>·한 글자 이름은 각각 0, API 98개, 트랜잭션 83개, EmployeeService.page 정의·호출 0, 테스트 및 금지 경로 변화 0이다. 상세 수치와 명령 결과는 [커밋 후 측정](R-04-evidence/group3-final-commit-measurement.json)과 group3-final-commit-* 파일에 있다.
+최초 완료 코드 커밋 `f7a1a6ddef4e4f049dd0711542136b5cbe6faccd`을 별도 git archive로 풀어 test-compile(11.28초) 뒤 전체 검사를 다시 수행했다. 후보 디렉터리의 과거 결과를 재사용하지 않았다. main 257개·test 79개 Java, 전체 src 파일 해시 362개가 검증 후보·작업 트리와 모두 같았다. 전체 main ApiResponse<?>·ResponseEntity<?>·한 글자 이름은 각각 0, API 98개, 트랜잭션 83개, EmployeeService.page 정의·호출 0, 테스트 및 금지 경로 변화 0이다. 상세 수치와 명령 결과는 [커밋 후 측정](R-04-evidence/group3-final-commit-measurement.json)과 group3-final-commit-* 파일에 있다.
 
 ## 남긴 것과 판단
 
@@ -144,7 +144,7 @@ AttendanceStore.Schedule.view의 원래 출현만 예외로 분류한다. startT
 ## 기존 버그·한계
 
 - 드라이버 격리 수준 조회의 비결정성: 프로젝트 첫 ON에서 드라이버 격리 수준 조회 한 번이 실행된 테스트가 달라 차이 6건이 났다. 진단과 전체 재검증은 통과했지만 이 비결정성을 고친 것은 아니다. 위 프로젝트 첫 기록 절에 실패와 재검증을 함께 남겼다.
-- 숫자 쿼리에 문자(page=x)를 넣으면 500: GlobalExceptionHandler의 MethodArgumentTypeMismatchException 처리가 없으며 c531e1f에서도 동일. 이번에는 이름만 바꾸고 고치지 않았다.
+- 숫자 쿼리에 문자(page=x)를 넣으면 500: GlobalExceptionHandler의 MethodArgumentTypeMismatchException 처리가 없으며 19d24cc에서도 동일. 이번에는 이름만 바꾸고 고치지 않았다.
 - AttendanceService.getMyMonthlyAttendance의 쓰이지 않는 LocalDate.now(clock), 날짜마다 records.day 조회를 유지했다. 지우거나 조회 수를 줄이는 것은 동작/시계·SQL 순서 변경이다.
 - 실제 프론트·운영 서버·개발 DB/Redis는 검증하지 않았다. SQL 지문은 파라미터 값을 저장하지 않으므로 소스의 키/값 식·순서와 타입 근거를 함께 확인했다. 모든 데이터 조합을 완전 탐색한 것은 아니며 기준선의 누락/항상 null 경로를 별도 probe로 보완했다.
 - 순서 경고는 승인된 14개 목록 안의 프레임뿐이었다. 목록을 넓히거나 경고를 삭제하지 않았다. 합집합은 `group3-observed-warnings.json`에 있다. 기본 기록 정책·비교 기준선 세 파일 해시는 그대로이며 테스트 소스 변화는 0이다.
@@ -164,7 +164,7 @@ AttendanceStore.Schedule.view의 원래 출현만 예외로 분류한다. startT
 
 ## 리뷰 보완
 
-코드 기준은 `3dbc348`, 묶음 전체 기준은 `d693843`, 작업 시작 HEAD는 `4a9e59d`이다. 지정된 P3만 반영했으며 다음 단계는 시작하지 않았다. 한 커밋으로 정리한다: `refactor: 묶음 3 리뷰 보완 — 이름·중괄호·홈 사람 record·보고서`. 커밋 해시는 최종 전달에 기록하며 저장소에서는 `git log --diff-filter=A --format=%H -- docs/refactoring/R-04-evidence/group3-review-result.json`으로 이 보완 커밋을 확인할 수 있다.
+코드 기준은 `f7a1a6d`, 묶음 전체 기준은 `3fac28b`, 작업 시작 HEAD는 `a3290b4`이다. 지정된 P3만 반영했으며 다음 단계는 시작하지 않았다. 한 커밋으로 정리한다: `refactor: 묶음 3 리뷰 보완 — 이름·중괄호·홈 사람 record·보고서`. 커밋 해시는 최종 전달에 기록하며 저장소에서는 `git log --diff-filter=A --format=%H -- docs/refactoring/R-04-evidence/group3-review-result.json`으로 이 보완 커밋을 확인할 수 있다.
 
 - `TaskOverdueWork.run`: Map 반복 변수 projectId → projectRow.
 - `AttendanceStore.judge`: Schedule 값 scheduleRow → scheduleSnapshot. schedule()의 실제 조회 행 scheduleRow는 유지했다.
@@ -179,7 +179,7 @@ AttendanceStore.Schedule.view의 원래 출현만 예외로 분류한다. startT
 | test-compile | BASE 8.91초, 코드 기준 8.29초, 후보 9.3초, 모두 exit 0 |
 | javap -c -p | main/test 클래스 466→467개, 기존 464개 동일. 차이는 HomeResponseDto$Todo·$Mine와 새 $Person뿐. 홈 바깥 차이 0 |
 | 중괄호 1회성 검사 | main 257개 파일, if/else·for·향상된 for·while·do-while 본문 414곳, 누락 0 |
-| R-04-group3-check (d693843 대비) | SQL·응답·실행 순서·미사용 import 0, API 98, @Transactional 83, repository 밖 SQL 0, src/test 동일, 닫는 줄 차이 0 (83.4초) |
+| R-04-group3-check (3fac28b 대비) | SQL·응답·실행 순서·미사용 import 0, API 98, @Transactional 83, repository 밖 SQL 0, src/test 동일, 닫는 줄 차이 0 (83.4초) |
 | 기록 ON 전체 UTC | 231/0/0/0, 849.41초, differences=0, 순서 경고 9개 모두 승인된 14개 안 |
 | 기록 OFF 전체 UTC | 231/0/0/0, 776.6초, 기록 출력 0건 |
 | R04Group3Probe | 새 BASE 31.62초 / 후보 29.98초, 각각 4/0/0/0, differences=0 |

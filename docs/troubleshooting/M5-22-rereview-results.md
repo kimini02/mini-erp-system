@@ -1,9 +1,9 @@
 # M5-22 — 재리뷰 수정 최종 결과
 
 ## 범위와 커밋
-작업 경로: /Users/kimmini/sk-final-deepfake/mini-erp-system-m5-deploy, 브랜치 feat/m5-deploy. 기준 1f27cb0. 공유 원본의 feat/m4-home-board는 유지했다. 병합·푸시는 하지 않았다.
+작업 경로: /Users/kimmini/sk-final-deepfake/mini-erp-system-m5-deploy, 브랜치 feat/m5-deploy. 기준 ec9ae86. 공유 원본의 feat/m4-home-board는 유지했다. 병합·푸시는 하지 않았다.
 
-- 61fb6d2: P2 SSH 독립 실행. M5-20-detached-release.md.
+- b9635c3: P2 SSH 독립 실행. M5-20-detached-release.md.
 - 이 문서를 추가한 커밋: P3 UP 경계 판정. M5-21-health-deadline-up.md. 최종 해시는 사용자 완료 보고와 git log에서 확인한다.
 
 ## 변경 파일
@@ -87,7 +87,7 @@ docker cp deploy/. workflow-m5-rereview:/work/
 docker exec workflow-m5-rereview python3 /work/checks/offline-tools.py --release-jobs
 ```
 
-수정 전 실험은 git show 1f27cb0:deploy/server/common.sh와 release.sh를 컨테이너 /before에 복사한 뒤 release-disconnect.py --before-source /before를 실행한다. health 경계도 runpy로 health-wait.py를 읽고 deadline_checks('/before/common.sh')를 호출한다. fixture는 root 및 /run/m5-release-test-container·실제 systemd PID 1을 요구하며 임의 서버에서 실행하지 않는다.
+수정 전 실험은 git show ec9ae86:deploy/server/common.sh와 release.sh를 컨테이너 /before에 복사한 뒤 release-disconnect.py --before-source /before를 실행한다. health 경계도 runpy로 health-wait.py를 읽고 deadline_checks('/before/common.sh')를 호출한다. fixture는 root 및 /run/m5-release-test-container·실제 systemd PID 1을 요구하며 임의 서버에서 실행하지 않는다.
 
 ## 선택·버린 방법
 분리 실행과 health 판정의 대안·이유는 M5-20·21에 각각 기록했다. 명세를 조용히 변경하지 않았다. systemd transient 서비스, root 전용 결과 파일, 중복 접수 75, 불확실 결과 125는 이번 지시를 구현하기 위한 운영 인터페이스다. 기존 작업 성공/실패 종료 코드는 유지한다.

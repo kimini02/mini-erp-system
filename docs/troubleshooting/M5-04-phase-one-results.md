@@ -2,23 +2,23 @@
 
 ## 기준과 작업 위치
 
-- 작업 브랜치: `feat/m5-deploy`, 시작점 `develop=f2c83697869dac8ddc008923f1c41546188573b4`.
+- 작업 브랜치: `feat/m5-deploy`, 시작점 `develop=77460277e3e51011a88521612d26bfb5eefbdabf`.
 - 별도 작업 트리: `/Users/kimmini/sk-final-deepfake/mini-erp-system-m5-deploy`.
 - 공유 원본 `/Users/kimmini/sk-final-deepfake/mini-erp-system`의 브랜치는 변경하지 않았고 최종 조회에서 `feat/m4-home-board`입니다.
-- 처음 요청한 명세는 3dba704. 작업 중 추가된 2027ebd의 자동 공인 IP·부팅 DuckDNS 방식은 사용자 확인을 받아 적용했습니다. 명세 파일은 읽기만 했습니다.
+- 처음 요청한 명세는 f2047bd. 작업 중 추가된 85fbb49의 자동 공인 IP·부팅 DuckDNS 방식은 사용자 확인을 받아 적용했습니다. 명세 파일은 읽기만 했습니다.
 - 병합·푸시·실제 서버 작업 없음. SSH/AWS CLI/DuckDNS 업데이트 실제 호출 없음. 검증은 Testcontainers·별도 로컬 Docker·가짜 HTTP/전송으로 수행했습니다.
 
 ## 커밋
 
 | 커밋 | 작업 | 기록 |
 |---|---|---|
-| `7c0b849` | 운영 프로필·계정 분리·health·CORS·신규 테스트 | [M5-01-production-profile.md](M5-01-production-profile.md) |
-| `f417c28` | 서버 설치·설정·비밀값·부팅 DNS·백업 | [M5-02-server-containers.md](M5-02-server-containers.md) |
-| `2fe74e4` | 배포·rollback·로컬 복구·probe·runbook | [M5-03-release-recovery-observability.md](M5-03-release-recovery-observability.md) |
-| `4f176bd` | 첫 migration 전 빈 DB 복구 보완 | [M5-03-release-recovery-observability.md](M5-03-release-recovery-observability.md) |
-| `0be68a4` | 로컬 복구 익명 볼륨 정리 | [M5-03-release-recovery-observability.md](M5-03-release-recovery-observability.md) |
-| `be9838a` | 1차 검증 결과 문서 | 이 문서 초판 |
-| `f5ce4fa` | skip-name-resolve와 TCP 계정 호스트 보완 | [M5-05-loopback-db-accounts.md](M5-05-loopback-db-accounts.md) |
+| `a0b286f` | 운영 프로필·계정 분리·health·CORS·신규 테스트 | [M5-01-production-profile.md](M5-01-production-profile.md) |
+| `1f2482d` | 서버 설치·설정·비밀값·부팅 DNS·백업 | [M5-02-server-containers.md](M5-02-server-containers.md) |
+| `35a3dc8` | 배포·rollback·로컬 복구·probe·runbook | [M5-03-release-recovery-observability.md](M5-03-release-recovery-observability.md) |
+| `8e8d423` | 첫 migration 전 빈 DB 복구 보완 | [M5-03-release-recovery-observability.md](M5-03-release-recovery-observability.md) |
+| `d9880d3` | 로컬 복구 익명 볼륨 정리 | [M5-03-release-recovery-observability.md](M5-03-release-recovery-observability.md) |
+| `e397d04` | 1차 검증 결과 문서 | 이 문서 초판 |
+| `346fc85` | skip-name-resolve와 TCP 계정 호스트 보완 | [M5-05-loopback-db-accounts.md](M5-05-loopback-db-accounts.md) |
 
 이 최종 결과 문서는 별도 문서 커밋입니다. 아래 파일 목록은 각 구현 커밋에 실제 포함된 경로를 기록합니다.
 
@@ -78,7 +78,7 @@ JAVA_HOME=/Users/kimmini/Library/Java/JavaVirtualMachines/ms-17.0.16/Contents/Ho
 
 ## 명세와 달라지거나 구체화한 곳
 
-1. **IP 방식 변경은 사용자 승인**: 최신 2027ebd에 따라 Elastic IP를 빼고 자동 공인 IP와 DuckDNS 부팅 갱신을 구현했습니다.
+1. **IP 방식 변경은 사용자 승인**: 최신 85fbb49에 따라 Elastic IP를 빼고 자동 공인 IP와 DuckDNS 부팅 갱신을 구현했습니다.
 2. Nginx 화면에 내부 health subrequest를 추가했습니다. 앱 장애 때 정적 index만 200으로 보이는 것을 막기 위해서이며 방문마다 상태 조회 비용이 있습니다.
 3. 사이트 error_log를 비활성화했습니다. Nginx 오류 로그는 쿼리 문자열의 토큰을 지울 수 없어, 상세 요청 오류 대신 쿼리 없는 access JSON과 시작 로그를 사용합니다.
 4. 느린 쿼리 로그를 하위 폴더에 배치했습니다. Ubuntu 기본 logrotate wildcard와 겹치지 않게 했습니다.
@@ -109,7 +109,7 @@ JAVA_HOME=/Users/kimmini/Library/Java/JavaVirtualMachines/ms-17.0.16/Contents/Ho
 
 ## 커밋별 변경 파일
 
-### 7c0b849 — 운영 프로필·계정 분리·health·CORS·신규 테스트
+### a0b286f — 운영 프로필·계정 분리·health·CORS·신규 테스트
 
 ```text
 backend/pom.xml
@@ -124,7 +124,7 @@ docs/troubleshooting/M4-18-strict-overdue-claim.md
 docs/troubleshooting/M5-01-production-profile.md
 ```
 
-### f417c28 — 서버 설치·설정·비밀값·부팅 DNS·백업
+### 1f2482d — 서버 설치·설정·비밀값·부팅 DNS·백업
 
 ```text
 deploy/server/backup.sh
@@ -158,7 +158,7 @@ deploy/server/workflow.service
 docs/troubleshooting/M5-02-server-containers.md
 ```
 
-### 2fe74e4 — 배포·rollback·로컬 복구·probe·runbook
+### 35a3dc8 — 배포·rollback·로컬 복구·probe·runbook
 
 ```text
 README.md
@@ -174,7 +174,7 @@ deploy/server/release.sh
 docs/troubleshooting/M5-03-release-recovery-observability.md
 ```
 
-### 4f176bd — 첫 migration 전 빈 DB 복구 보완
+### 8e8d423 — 첫 migration 전 빈 DB 복구 보완
 
 ```text
 deploy/bin/restore-local.sh
@@ -183,7 +183,7 @@ deploy/server/restore-rehearsal.sh
 docs/troubleshooting/M5-03-release-recovery-observability.md
 ```
 
-### 0be68a4 — 로컬 복구 익명 볼륨 정리
+### d9880d3 — 로컬 복구 익명 볼륨 정리
 
 ```text
 deploy/README.md
@@ -191,7 +191,7 @@ deploy/bin/restore-local.sh
 docs/troubleshooting/M5-03-release-recovery-observability.md
 ```
 
-### f5ce4fa — TCP 계정 및 최종 서버 준비 확인
+### 346fc85 — TCP 계정 및 최종 서버 준비 확인
 
 ```text
 deploy/README.md
@@ -202,4 +202,4 @@ docs/troubleshooting/M5-05-loopback-db-accounts.md
 
 ## 다음 리뷰 요청
 
-클로드에게 이 브랜치와 M5-01~05, `deploy/README.md`, 기준 명세 `2027ebd`를 전달해 읽기 리뷰를 요청합니다. 실제 서버 실행·SSH·AWS CLI·DuckDNS 갱신·병합·푸시는 별도 사용자 지시 전까지 하지 않습니다. 특히 비밀값 처리, 부팅 순서, health 실패 시 rollback, 백업 잠금과 스키마 호환성, 공개 Nginx 경로를 검토하면 됩니다.
+클로드에게 이 브랜치와 M5-01~05, `deploy/README.md`, 기준 명세 `85fbb49`를 전달해 읽기 리뷰를 요청합니다. 실제 서버 실행·SSH·AWS CLI·DuckDNS 갱신·병합·푸시는 별도 사용자 지시 전까지 하지 않습니다. 특히 비밀값 처리, 부팅 순서, health 실패 시 rollback, 백업 잠금과 스키마 호환성, 공개 Nginx 경로를 검토하면 됩니다.

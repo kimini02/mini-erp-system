@@ -1,13 +1,10 @@
 package com.minierp.backend.integration;
 
 import com.minierp.backend.support.ApprovalApiTestSupport;
-import com.minierp.backend.domain.user.entity.UserRole;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.MediaType;
-import java.util.*;
+import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 public class M2InboxTest extends ApprovalApiTestSupport {
     @Test
@@ -26,12 +23,15 @@ public class M2InboxTest extends ApprovalApiTestSupport {
         assertThat(data(getAs("/api/v1/approval-inbox?box=todo", outsideToken)).path("content").size()).isZero();
         assertThat(data(getAs("/api/v1/approval-inbox?box=reference", outsideToken)).path("content").size())
                 .isEqualTo(1);
-        assertThat(data(getAs("/api/v1/approval-inbox/counts", employeeToken)).path("mine").asLong()).isEqualTo(1);
+        assertTodoCount(leaderToken, 1);
+        assertTodoCount(outsideToken, 0);
         data(postAs("/api/v1/approval-documents/" + id + "/approve", leaderToken, null));
-        assertThat(data(getAs("/api/v1/approval-inbox/counts", leaderToken)).path("in-progress").asLong()).isEqualTo(1);
+        assertTodoCount(leaderToken, 0);
+        assertTodoCount(chiefToken, 1);
         data(postAs("/api/v1/approval-documents/" + id + "/reject", chiefToken, Map.of("comment", "반려")));
-        assertThat(data(getAs("/api/v1/approval-inbox/counts", leaderToken)).path("done").asLong()).isEqualTo(1);
-        assertThat(data(getAs("/api/v1/approval-inbox/counts", outsideToken)).path("done").asLong()).isZero();
+        assertTodoCount(leaderToken, 0);
+        assertTodoCount(chiefToken, 0);
+        assertTodoCount(outsideToken, 0);
         long older = draft("GENERAL", Map.of("content", "예전"));
         long newer = draft("GENERAL", Map.of("content", "최근"));
         jdbc.update("UPDATE approval_documents SET updated_at=DATE_ADD(updated_at,INTERVAL 1 HOUR) WHERE id=?", older);
@@ -42,5 +42,10 @@ public class M2InboxTest extends ApprovalApiTestSupport {
                 data(getAs("/api/v1/approval-inbox?box=mine&formCode=OVERTIME", employeeToken)).path("content").size())
                 .isZero();
         getAs("/api/v1/approval-inbox?box=unknown", employeeToken).andExpect(status().isBadRequest());
+    }
+
+    private void assertTodoCount(String token, int expected) throws Exception {
+        assertThat(data(getAs("/api/v1/approval-inbox/counts", token)))
+                .isEqualTo(mapper.createObjectNode().put("todo", expected));
     }
 }

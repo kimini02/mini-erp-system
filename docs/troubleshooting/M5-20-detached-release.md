@@ -4,7 +4,7 @@
 900초까지 health를 기다리는 release.sh의 stdout이 SSH에 연결돼 있었다. Mac의 연결이 끊기면 다음 printf가 SIGPIPE로 종료돼 백엔드만 새 버전이 되거나 자동 rollback이 실행되지 않았다.
 
 ## 재현 조건·방법
-기준 1f27cb0의 common.sh/release.sh를 먼저 복사해 시험했다. Ubuntu 24.04, systemd 255.4-1ubuntu8.18, Docker Desktop arm64의 일회성 컨테이너다. 호스트 디렉터리 마운트·공개 포트 없이 --network none, --privileged, --cgroupns=private와 /run·/run/lock·/tmp tmpfs로 PID 1 systemd를 실행했다. /tmp는 fixture 실행을 위해 exec로 remount했다. 프로덕션에 적용할 옵션은 아니다.
+기준 ec9ae86의 common.sh/release.sh를 먼저 복사해 시험했다. Ubuntu 24.04, systemd 255.4-1ubuntu8.18, Docker Desktop arm64의 일회성 컨테이너다. 호스트 디렉터리 마운트·공개 포트 없이 --network none, --privileged, --cgroupns=private와 /run·/run/lock·/tmp tmpfs로 PID 1 systemd를 실행했다. /tmp는 fixture 실행을 위해 exec로 remount했다. 프로덕션에 적용할 옵션은 아니다.
 
 release-disconnect.py가 별도 임시 경로에 스크립트를 복사한다. DB 버전은 6으로 고정하고 앱 systemctl/curl/journalctl만 가짜로 대체한다. 배포 관리자의 systemd-run/systemctl은 실제 PID 1에 연결한다. health 중간 gate에서 stdout reader를 닫은 뒤 진행시켰다. 기존 성공·실패 경로 모두 -13(SIGPIPE; 셸 표기 141), restart 1회로 끝나 다음 단계가 없음을 확인했다. 표의 OLD/NEW는 서로 다른 fixture 릴리스다.
 

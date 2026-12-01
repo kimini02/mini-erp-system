@@ -2,26 +2,26 @@
 
 ## 비교 기준과 범위
 
-시작 커밋은 `c531e1f4ade77950eb692b55622ac18bbb8e7400`이다. 명세 10차 병합은 준비보다 먼저 수행했으며 `backend/md/17-refactoring.md` 한 파일만 들어왔다. 병합 후 컴파일을 확인했다. 이후 명세는 편집하지 않았다.
+시작 커밋은 `19d24ccab2f3011d6a8e20613e72ed48577150f2`이다. 명세 10차 병합은 준비보다 먼저 수행했으며 `backend/md/17-refactoring.md` 한 파일만 들어왔다. 병합 후 컴파일을 확인했다. 이후 명세는 편집하지 않았다.
 
 이번 묶음은 응답 record, 이름, 같은 클래스의 private 메서드 분할을 함께 적용했다. SQL·트랜잭션·빈 호출/시계/throw 순서·JSON 계약을 그대로 유지한다. 묶음 3은 시작하지 않았다.
 
 ## 커밋
 
-첫 보고서·증거 커밋은 `83c80d3`이다. 사용자 확인 뒤 검색 매개변수 이름을 `24ac286`에서 보완했다. 최종 문서 커밋은 `docs(refactor): 결재함 검색 이름 보완 검증 기록`이며 Java 변경은 없다. 아래 추가 검증은 최종 Java 소스와 동일한 `24ac286`을 대상으로 새로 실행했다.
+첫 보고서·증거 커밋은 `2af666e`이다. 사용자 확인 뒤 검색 매개변수 이름을 `2a0a694`에서 보완했다. 최종 문서 커밋은 `docs(refactor): 결재함 검색 이름 보완 검증 기록`이며 Java 변경은 없다. 아래 추가 검증은 최종 Java 소스와 동일한 `2a0a694`을 대상으로 새로 실행했다.
 
 | 커밋 | 묶음 | 변경 파일 |
 | --- | --- | --- |
-| 1b4cab1 | 준비 병합 | 1 |
-| c531e1f | 묶음 1 리뷰 보완 | 7 |
-| fac0625 | 검증 도구 | 3 |
-| 21995b1 | 본문 4종 | 10 |
-| 34aa34e | 문서·결재선 | 9 |
-| c46cbf2 | 출현 위치별 검사 보완 | 2 |
-| 47a2cca | 양식·결재함 | 9 |
-| 941e351 | 휴가 | 13 |
-| 83c80d3 | 첫 보고서·증거 | 64 |
-| 24ac286 | 결재함 검색 매개변수 이름 | 1 |
+| 81699ee | 준비 병합 | 1 |
+| 19d24cc | 묶음 1 리뷰 보완 | 7 |
+| 389fcb2 | 검증 도구 | 3 |
+| fe84e93 | 본문 4종 | 10 |
+| 29b6878 | 문서·결재선 | 9 |
+| b043195 | 출현 위치별 검사 보완 | 2 |
+| 35f2461 | 양식·결재함 | 9 |
+| 682743c | 휴가 | 13 |
+| 2af666e | 첫 보고서·증거 | 64 |
+| 2a0a694 | 결재함 검색 매개변수 이름 | 1 |
 
 ## 준비 보완 결과
 
@@ -744,7 +744,7 @@ grep 제시값 30/10과 달리 응답 factory는 attribution으로 SqlStore.map/
 | overtime | id | overtime/repository/OvertimeStore.java:36 | deleteBody |
 | overtime | id | overtime/repository/OvertimeStore.java:40 | countValidTime |
 
-남은 한 글자 이름은 approval·leave·overtime 모두 0개다. `83c80d3`에서 보류했던 InboxRepository의 q 3곳은 사용자 확인 뒤 `24ac286`에서 query로 바꿨다. 최종 이름 측정은 group2-query-rename-names.json이며, group2-leave-names.json은 보완 전 기록으로 남긴다.
+남은 한 글자 이름은 approval·leave·overtime 모두 0개다. `2af666e`에서 보류했던 InboxRepository의 q 3곳은 사용자 확인 뒤 `2a0a694`에서 query로 바꿨다. 최종 이름 측정은 group2-query-rename-names.json이며, group2-leave-names.json은 보완 전 기록으로 남긴다.
 
 ## 재현 명령
 
@@ -777,11 +777,11 @@ SQL의 `:q`, `ESCAPE '!'`, 인자 map의 문자열 키 `"q"`, 와일드카드 �
 
 | 검증 | 결과 |
 | --- | --- |
-| 원본 83c80d3 / 외부 후보 test-compile | exit 0 / exit 0 |
+| 원본 2af666e / 외부 후보 test-compile | exit 0 / exit 0 |
 | 최종 문서 포함 사본 test-compile (UTC) | exit 0 · 10.47초 |
 | 작업 트리 test-compile (UTC) | exit 0 · 8.81초 |
-| 83c80d3 대비 SQL·문자열 | differences=0 |
-| 묶음 2 기준 c531e1f 대비 SQL·문자열 | differences=0, 기존 결재함 51곳 분류 유지 |
+| 2af666e 대비 SQL·문자열 | differences=0 |
+| 묶음 2 기준 19d24cc 대비 SQL·문자열 | differences=0, 기존 결재함 51곳 분류 유지 |
 | 실행 순서·응답 구조 | 각각 differences=0 |
 | 트랜잭션·SQL 위치·미사용 import | 83개 동일 / repository 밖 0 / 미사용 0 |
 | 한 글자 이름 | approval 3→0, leave 0→0, overtime 0→0 |
@@ -789,7 +789,7 @@ SQL의 `:q`, `ESCAPE '!'`, 인자 map의 문자열 키 `"q"`, 와일드카드 �
 | 기록 OFF 전체 UTC | 231/0/0/0 · 458.55초 · 기록 출력 0 |
 | 별도 응답 probe | 2/0/0/0 · differences=0 |
 
-순서 경고 10개는 모두 기존 14개 목록 안이다. 실제 프레임 목록은 group2-query-rename-on.json에 있다. ON/OFF는 변경 커밋 `24ac2868df90a5e9226679564e699499a55c0686`의 작업 트리에서 순차 실행했다. 중단 당시 백그라운드 검증이 계속 진행해 완료되었으며, 재개 뒤 로그·종료 상태·소스 해시를 확인했다. 이전 코드의 검증 결과를 이번 보완의 증거로 대신 쓰지 않았다.
+순서 경고 10개는 모두 기존 14개 목록 안이다. 실제 프레임 목록은 group2-query-rename-on.json에 있다. ON/OFF는 변경 커밋 `2a0a694a2f412c77db87771d0fb9545c0cd7425f`의 작업 트리에서 순차 실행했다. 중단 당시 백그라운드 검증이 계속 진행해 완료되었으며, 재개 뒤 로그·종료 상태·소스 해시를 확인했다. 이전 코드의 검증 결과를 이번 보완의 증거로 대신 쓰지 않았다.
 
 처음 정적 대조 실행은 비교 원본 사본에 컴파일 출력이 없어 도구의 사전 조건에서 멈췄다. 저장소 적용 전 원본 사본을 컴파일해 해소했다. 이후 정적 검사와 probe를 통과한 후보만 저장소에 적용했다.
 
@@ -801,6 +801,6 @@ resolveSteps의 규칙/수동 단계 공통 람다 이름을 step으로, 휴가 
 
 ## 발견한 버그·확인하지 못한 것
 
-- 기존 버그: `GET /api/v1/approval-inbox?box=mine&page=x`는 500이다. GlobalExceptionHandler가 MethodArgumentTypeMismatchException을 400으로 변환하지 않는다. 사용자 독립 리뷰에서 시작 커밋 c531e1f에서도 동일함을 확인했다. 이번에는 고치지 않는다.
+- 기존 버그: `GET /api/v1/approval-inbox?box=mine&page=x`는 500이다. GlobalExceptionHandler가 MethodArgumentTypeMismatchException을 400으로 변환하지 않는다. 사용자 독립 리뷰에서 시작 커밋 19d24cc에서도 동일함을 확인했다. 이번에는 고치지 않는다.
 
 새 기능이나 버그 수정은 하지 않았다. 실제 운영 서버·개발 DB/Redis는 호출하지 않았으며 Testcontainers만 사용했다. 임의의 모든 데이터에 대한 형식적 동등성 증명은 아니다. 정적 대조, 엄격한 기존 기록, 실패/동시성 전체 테스트, 기준선의 빈 경로를 보완한 probe가 검증 범위다. 네트워크 시간이나 운영 성능 변화는 측정하지 않았다.

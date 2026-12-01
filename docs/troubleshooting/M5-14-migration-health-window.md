@@ -4,7 +4,7 @@
 긴 Flyway DDL이 90초를 넘으면 살아 있는 앱을 배포 실패로 보고 중간에 재시작할 수 있었다. MariaDB DDL은 jar rollback으로 되돌아가지 않는다.
 
 ## 재현 방법
-offline-tools.py가 호출하는 health-wait.py에서 실제 common.sh와 release.sh의 버전 비교 구문을 시험 복사본으로 읽는다. systemctl·curl만 가짜 실행 파일이며 서비스나 네트워크를 호출하지 않는다. 운영 900/90초를 시험 복사본에서만 6/2초로 줄였다. UP은 네 번째 요청부터 반환한다. 기존 0271fef의 고정 대기는 동일 시험에서 2초로 줄여 비교한다.
+offline-tools.py가 호출하는 health-wait.py에서 실제 common.sh와 release.sh의 버전 비교 구문을 시험 복사본으로 읽는다. systemctl·curl만 가짜 실행 파일이며 서비스나 네트워크를 호출하지 않는다. 운영 900/90초를 시험 복사본에서만 6/2초로 줄였다. UP은 네 번째 요청부터 반환한다. 기존 b3089d4의 고정 대기는 동일 시험에서 2초로 줄여 비교한다.
 
 ## 원인
 마이그레이션 시간과 일반 기동 시간을 같은 제한으로 취급했고 systemd가 재시작한 프로세스도 단순 health 결과만으로 판단했다.
