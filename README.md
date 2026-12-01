@@ -34,7 +34,7 @@
 
 ### 04. 프로젝트 · 업무 관리
 
-칸반 보드와 캘린더를 통해 프로젝트별 업무와 일정을 관리합니다.
+칸반 보드로 프로젝트별 업무를 관리하고, 캘린더에서 본인의 근태·휴가·특근과 공휴일을 확인합니다.
 
 *프로젝트·업무 화면 캡처 추가 예정*
 
@@ -86,6 +86,8 @@ AWS EC2 단일 서버 환경에 서비스를 배포했으며, Nginx·systemd를 
 
 ---
 
-**Documentation** · [ERD](backend/md/10-erd-v2.md) · [API 명세](backend/md/03-rest-api.md) · [Getting Started](docs/dev-setup.md)
+**Documentation** · [ERD](backend/md/10-erd-v2.md) · [Getting Started](docs/dev-setup.md)
+
+**API 명세** · [조직·권한](backend/md/12-rest-api-v2-m1.md) · [전자결재](backend/md/13-rest-api-v2-m2.md) · [근태·휴가](backend/md/14-rest-api-v2-m3.md) · [홈·프로젝트](backend/md/15-rest-api-v2-m4.md)
 
 *기존 Mini ERP 팀 프로젝트의 일부 코드를 기반으로 개인 재설계·개발한 프로젝트입니다. [기존 Frontend](https://github.com/JangSeonguk1011/mini-erp-system_frontend) · [기존 Backend](https://github.com/kimini02/mini-erp-system-backend)*
