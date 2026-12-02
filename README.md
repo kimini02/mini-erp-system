@@ -18,31 +18,51 @@
 
 휴가·특근·근태 정정·일반 품의의 결재선 구성부터 상신, 승인, 반려까지 관리합니다.
 
-*전자결재 화면 캡처 추가 예정*
+<p>
+<img src="docs/images/features/approval-draft.webp" alt="기안하기" width="49%"> <img src="docs/images/features/approval-document.webp" alt="결재 문서" width="49%">
+</p>
+
+<sub>왼쪽: 기안하기 — 양식을 고르면 결재선이 회사 규칙으로 자동 구성 · 오른쪽: 결재 문서 — 결재선·이력과 승인·반려</sub>
 
 ### 02. 근태 · 연차 관리
 
 출퇴근 기록과 연차 신청을 관리하고, 결재 결과를 연차 원장 및 근태 데이터에 반영합니다.
 
-*근태·연차 화면 캡처 추가 예정*
+<p>
+<img src="docs/images/features/attendance-monthly.webp" alt="월간 근태표" width="49%"> <img src="docs/images/features/leave-balance.webp" alt="내 연차" width="49%">
+</p>
+
+<sub>왼쪽: 월간 근태표 — 사원 × 날짜 판정 · 오른쪽: 내 연차 — 부여·사용·예약과 연차 원장</sub>
 
 ### 03. 조직 · 권한 관리
 
 부서와 사원 정보를 관리하고, 역할에 따른 메뉴 권한과 데이터 접근 범위를 설정합니다.
 
-*조직·권한 화면 캡처 추가 예정*
+<p>
+<img src="docs/images/features/org-departments.webp" alt="부서 관리" width="49%"> <img src="docs/images/features/org-roles.webp" alt="역할·권한" width="49%">
+</p>
+
+<sub>왼쪽: 부서 관리 — 조직도·부서장·근무시간 · 오른쪽: 역할·권한 — 메뉴별 동작 권한과 데이터 범위</sub>
 
 ### 04. 프로젝트 · 업무 관리
 
 칸반 보드로 프로젝트별 업무를 관리하고, 캘린더에서 본인의 근태·휴가·특근과 공휴일을 확인합니다.
 
-*프로젝트·업무 화면 캡처 추가 예정*
+<p>
+<img src="docs/images/features/project-board.webp" alt="프로젝트 보드" width="49%"> <img src="docs/images/features/calendar.webp" alt="캘린더" width="49%">
+</p>
+
+<sub>왼쪽: 프로젝트 칸반 보드 · 오른쪽: 캘린더 — 한 달의 근태·휴가·특근</sub>
 
 ### 05. 계정 관리
 
 사원 초대, 비밀번호 설정·재설정 등 계정 관리 기능을 제공합니다.
 
-*계정 관리 화면 캡처 추가 예정*
+<p>
+<img src="docs/images/features/account-register.webp" alt="사원 등록" width="49%"> <img src="docs/images/features/account-find-password.webp" alt="비밀번호 찾기" width="49%">
+</p>
+
+<sub>왼쪽: 사원 등록 — 아이디 자동 생성, 초대 메일로 첫 비밀번호 설정 · 오른쪽: 비밀번호 찾기</sub>
 
 ---
 

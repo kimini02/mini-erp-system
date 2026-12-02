@@ -334,6 +334,7 @@ export default function AttendanceMonthlyPage() {
                         >
                           <button
                             type="button"
+                            data-demo={c.date === today && r.user.name === '강태오' ? 'monthly-today' : undefined}
                             disabled={!clickable}
                             onClick={() => setSelected({ user: r.user, date: c.date, code: c.code })}
                             aria-label={`${r.user.name} ${Number(c.date.slice(5, 7))}월 ${Number(c.date.slice(8))}일 ${meta.label || '기록 없음'}`}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AlertTriangle, ArrowDown, ArrowUp, Plus, RotateCcw, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { useAuthStore } from '@/store/authStore';
 import { Avatar, Badge, Button, Card, CardHeader, Select } from '@/components/ui';
 import { PersonText } from '@/components/approval/ApprovalBits';
 
@@ -21,6 +22,8 @@ export default function ApprovalLinePanel({
   onChangeLine,
   onReset,
 }) {
+  // 시연 중에는 본인도 후보에 두어, 본인을 결재자로 넣으면 서버가 거절하는 것을 직접 볼 수 있게 합니다.
+  const demo = useAuthStore((s) => !!s.demo);
   const [pick, setPick] = useState('');
   const [addError, setAddError] = useState('');
   const editing = customLine !== null;
@@ -65,7 +68,7 @@ export default function ApprovalLinePanel({
               규칙대로
             </Button>
           ) : (
-            <Button variant="ghost" size="sm" onClick={onStartEdit}>
+            <Button variant="ghost" size="sm" onClick={onStartEdit} data-demo="line-panel">
               결재선 바꾸기
             </Button>
           ))
@@ -146,10 +149,11 @@ export default function ApprovalLinePanel({
               >
                 <option value="">결재자 추가…</option>
                 {people
-                  .filter((p) => p.id !== me?.id && !approvers.some((a) => a.userId === p.id))
+                  .filter((p) => (demo || p.id !== me?.id) && !approvers.some((a) => a.userId === p.id))
                   .map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name} {p.title} · {p.department}
+                      {p.id === me?.id ? ' (나)' : ''}
                     </option>
                   ))}
               </Select>

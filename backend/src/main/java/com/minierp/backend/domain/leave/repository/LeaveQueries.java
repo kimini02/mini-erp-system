@@ -31,7 +31,7 @@ public class LeaveQueries {
     }
 
     public List<Map<String, Object>> findGrantCandidates() {
-        return db.rows("SELECT id FROM users WHERE status IN ('ACTIVE','ON_LEAVE') ORDER BY id", Map.of());
+        return db.rows("SELECT id FROM users WHERE status IN ('ACTIVE','ON_LEAVE') AND demo_session_id IS NULL ORDER BY id", Map.of());
     }
 
     public long countLegacyGrants(long id, int year) {

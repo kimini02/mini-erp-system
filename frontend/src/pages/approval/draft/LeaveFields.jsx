@@ -86,7 +86,7 @@ export default function LeaveFields({ body, set, handoverOptions, days, daysErro
         </Select>
       </Field>
 
-      <Field label="사유" htmlFor="lv-reason" hint="같은 날짜에 이미 신청한 휴가가 있으면 상신할 수 없습니다.">
+      <Field label="사유" htmlFor="lv-reason" required hint="같은 날짜에 이미 신청한 휴가가 있으면 상신할 수 없습니다.">
         <Textarea id="lv-reason" rows={3} value={body.reason} onChange={(e) => set('reason', e.target.value)} />
       </Field>
     </div>

@@ -21,7 +21,16 @@ public class MailService {
     private String fromAddress;
     @Value("${spring.mail.username:}")
     private String smtpUsername;
+    /** 시연 사용자에게, 또는 시연 사용자의 요청으로 메일이 나가면 안 된다. 요청 필터가 놓쳐도 여기서 한 번 더 막는다. */
+    private static void rejectDemo(String toEmail) {
+        if (com.minierp.backend.global.security.DemoRequest.active()
+                || (toEmail != null && toEmail.toLowerCase().endsWith("@demo.invalid"))) {
+            throw new BusinessException(ErrorCode.DEMO_BLOCKED);
+        }
+    }
+
     public void sendVerificationCodeMail(String toEmail, String verificationCode) {
+        rejectDemo(toEmail);
         if (!mailEnabled) {
             log.info("메일 발송 비활성화 상태입니다.");
             return;
@@ -43,6 +52,7 @@ public class MailService {
     }
 
     public void sendInvitationMail(String toEmail, String loginId, String link) {
+        rejectDemo(toEmail);
         String from = resolveFromAddress();
         if (from == null || from.isBlank()) {
             throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE, "메일 발신 주소 설정이 필요합니다.");
@@ -57,6 +67,7 @@ public class MailService {
     }
 
     public void sendFindIdMail(String toEmail, String loginId) {
+        rejectDemo(toEmail);
         if (!mailEnabled) {
             return;
         }

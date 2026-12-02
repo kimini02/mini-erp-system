@@ -19,16 +19,20 @@ public class OrgQueries {
         return db.one("SELECT * FROM departments WHERE id=:id", map("id", id), ErrorCode.DEPARTMENT_NOT_FOUND);
     }
 
-    public List<Map<String, Object>> findDepartments() {
+    /** realm이 null이면 운영 조직, 값이 있으면 그 시연 공간의 조직만 돌려준다. */
+    public List<Map<String, Object>> findDepartments(Long realm) {
         return jdbc.queryForList("""
             SELECT d.id,d.name,d.code,d.parent_id,d.head_user_id,h.user_name AS head_name,p.name AS head_position
             FROM departments d LEFT JOIN users h ON h.id=d.head_user_id LEFT JOIN positions p ON p.id=h.position_id
+            WHERE d.demo_session_id <=> ?
             ORDER BY d.sort_order,d.id
-            """);
+            """, realm);
     }
 
-    public List<Map<String, Object>> findDepartmentMemberCounts() {
-        return jdbc.queryForList("SELECT department_id,COUNT(*) AS members FROM users GROUP BY department_id");
+    public List<Map<String, Object>> findDepartmentMemberCounts(Long realm) {
+        return jdbc.queryForList(
+                "SELECT department_id,COUNT(*) AS members FROM users WHERE demo_session_id <=> ? GROUP BY department_id",
+                realm);
     }
 
     public Map<String, Object> findHead(Object id) {
