@@ -10,7 +10,7 @@
 
 ## Quick Links
 
-[▶ 시연 영상 (1분 20초)](https://drive.google.com/file/d/1sIPjX9o9AxkCszERPaHUrsXKJVRKu6YB/view) · **요구사항 명세** (링크 추가 예정) · [화면 설계](docs/design) · [Troubleshooting](docs/troubleshooting)
+[▶ 시연 영상 (1분 20초)](https://drive.google.com/file/d/1sIPjX9o9AxkCszERPaHUrsXKJVRKu6YB/view) · [요구사항 명세](https://docs.google.com/spreadsheets/d/149QHn6zBvmO1dFnjhHHhr0CTpgMc_JNDTWBD8RoDeFM/edit?usp=sharing) · [화면 설계](docs/design) · [Troubleshooting](docs/troubleshooting)
 
 ## Key Features
 
