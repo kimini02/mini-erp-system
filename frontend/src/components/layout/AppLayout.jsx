@@ -7,6 +7,8 @@ import PageErrorBoundary from './PageErrorBoundary';
 import ProfileModal from './ProfileModal';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
+import DemoBar from '@/components/demo/DemoBar';
+import DemoGuide from '@/components/demo/DemoGuide';
 
 /**
  * 로그인 후 모든 화면(관리소장/팀장/사원)이 공유하는 레이아웃
@@ -14,6 +16,7 @@ import Topbar from './Topbar';
  */
 export default function AppLayout() {
   const { user } = useAuthStore();
+  const demo = useAuthStore((s) => s.demo);
   const permissions = useAuthStore((s) => s.permissions);
   const refresh = useApprovalStore((s) => s.refresh);
   const [navOpen, setNavOpen] = useState(false);
@@ -38,7 +41,15 @@ export default function AppLayout() {
       <Sidebar open={navOpen} onClose={() => setNavOpen(false)} />
 
       <div className="lg:pl-60">
-        <Topbar onOpenNav={() => setNavOpen(true)} onOpenProfile={() => setProfileOpen(true)} />
+        {demo ? (
+          // 시연 띠와 상단바를 함께 붙여, 스크롤해도 남은 시간이 보이게 합니다.
+          <div className="sticky top-0 z-20">
+            <DemoBar />
+            <Topbar onOpenNav={() => setNavOpen(true)} onOpenProfile={() => setProfileOpen(true)} />
+          </div>
+        ) : (
+          <Topbar onOpenNav={() => setNavOpen(true)} onOpenProfile={() => setProfileOpen(true)} />
+        )}
         <main className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <PageErrorBoundary resetKey={pathname}>
             <Suspense fallback={<PageLoader />}>
@@ -49,6 +60,7 @@ export default function AppLayout() {
       </div>
 
       <ProfileModal isOpen={profileOpen} onClose={() => setProfileOpen(false)} user={user} />
+      {demo && <DemoGuide />}
     </div>
   );
 }

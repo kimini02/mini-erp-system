@@ -100,7 +100,8 @@ function fromDocument(doc) {
 
 function isComplete(formCode, title, body, fixRecord = null) {
   if (formCode === 'LEAVE') {
-    if (!body.startDate) return false;
+    // 서버가 사유를 필수로 받으므로 비어 있으면 상신 버튼을 열지 않습니다.
+    if (!body.startDate || !body.reason.trim()) return false;
     return isHalfDay(body.leaveType) || (body.endDate && body.endDate >= body.startDate);
   }
   if (formCode === 'OVERTIME')
@@ -484,6 +485,7 @@ export default function ApprovalDraftPage() {
                   loading={busy === 'submit'}
                   disabled={Boolean(busy) || !canSubmit}
                   onClick={onSubmit}
+                  data-demo="draft-submit"
                 >
                   상신
                 </Button>

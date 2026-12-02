@@ -29,8 +29,13 @@ public class JwtTokenProvider {
     }
 
     public String generateAccessToken(String subject, int tokenVersion) {
+        return generateAccessToken(subject, tokenVersion, accessTokenExpirationMs);
+    }
+
+    /** 시연 토큰처럼 만료 시각을 직접 정해야 할 때 쓴다. */
+    public String generateAccessToken(String subject, int tokenVersion, long expirationMs) {
         Date now = new Date();
-        Date expiry = new Date(now.getTime() + accessTokenExpirationMs);
+        Date expiry = new Date(now.getTime() + expirationMs);
         return Jwts.builder()
                 .subject(subject)
                 .claim(VERSION_CLAIM_KEY, tokenVersion)

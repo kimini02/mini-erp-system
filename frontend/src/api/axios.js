@@ -2,6 +2,8 @@ import axios from 'axios';
 
 export const TOKEN_KEY = 'user_token';
 export const USER_KEY = 'user_info';
+export const DEMO_KEY = 'demo_info';
+export const GUIDE_KEY = 'demo_guide';
 
 /**
  * 모든 API 요청이 쓰는 axios 인스턴스.
@@ -44,16 +46,30 @@ instance.interceptors.request.use((config) => {
 
 instance.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    // 내려받기(responseType: 'blob')가 실패하면 오류 본문도 Blob으로 오므로, JSON이면 풀어서 메시지를 읽게 합니다.
+    const failed = error.response?.data;
+    if (failed instanceof Blob && failed.type.includes('json')) {
+      try {
+        error.response.data = JSON.parse(await failed.text());
+      } catch {
+        // 읽지 못하면 그대로 둡니다.
+      }
+    }
     const status = error.response?.status;
     const code = error.response?.data?.error?.code;
 
     // 토큰 만료·무효(퇴사 처리, 비밀번호 변경 등): 저장된 로그인 정보를 지우고 로그인 화면으로
     if (status === 401 && !isAuthRequest(error.config)) {
+      // 시연 중이었다면 시간이 끝났거나 끝내기를 누른 것이라, 다른 안내를 보여 줍니다.
+      const wasDemo = !!localStorage.getItem(DEMO_KEY);
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
+      localStorage.removeItem(DEMO_KEY);
+      localStorage.removeItem(GUIDE_KEY);
       if (window.location.pathname !== '/login') {
-        window.location.assign(`/login?reason=${code === 'TOKEN_REVOKED' ? 'revoked' : 'expired'}`);
+        const reason = wasDemo ? 'demo-ended' : code === 'TOKEN_REVOKED' ? 'revoked' : 'expired';
+        window.location.assign(`/login?reason=${reason}`);
       }
     }
 

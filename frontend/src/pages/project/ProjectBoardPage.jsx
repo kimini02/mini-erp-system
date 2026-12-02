@@ -22,6 +22,7 @@ function TaskCard({ task, dragging, onOpen, onDragStart, onDragEnd, onDragOver }
   const due = dueText(task);
   return (
     <div
+      data-demo={task.status === 'TODO' && task.canMove ? 'board-card' : undefined}
       draggable={task.canMove}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}

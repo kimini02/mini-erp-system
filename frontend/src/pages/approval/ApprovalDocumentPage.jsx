@@ -296,7 +296,7 @@ export default function ApprovalDocumentPage() {
               </Button>
             )}
             {myActions.canApprove && (
-              <Button icon={Check} onClick={() => openModal('approve')}>
+              <Button icon={Check} onClick={() => openModal('approve')} data-demo="approve">
                 승인
               </Button>
             )}

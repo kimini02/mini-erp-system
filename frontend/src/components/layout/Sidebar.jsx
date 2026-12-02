@@ -63,7 +63,10 @@ export default function Sidebar({ open, onClose }) {
                         />
                         <span className="flex-1">{item.label}</span>
                         {count > 0 && (
-                          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-medium tabular-nums text-white">
+                          <span
+                            data-demo={item.badge === 'approvals' ? 'approvals-badge' : undefined}
+                            className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-medium tabular-nums text-white"
+                          >
                             {count}
                           </span>
                         )}

@@ -22,7 +22,17 @@ public class OrgService {
     private final com.minierp.backend.domain.org.repository.DepartmentTreeLock treeLock;
     private final PermissionAccess permissions;
     private Map<String, Object> department(long id) {
-        return queries.findDepartment(id);
+        var row = queries.findDepartment(id);
+        if (!sameRealm(row)) {
+            throw new BusinessException(ErrorCode.DEPARTMENT_NOT_FOUND);
+        }
+        return row;
+    }
+
+    /** 운영 조직과 시연 공간의 조직은 서로 보이지 않는다. */
+    private static boolean sameRealm(Map<String, Object> department) {
+        return Objects.equals(department.get("demo_session_id"),
+                com.minierp.backend.global.security.DemoRequest.sessionId());
     }
 
     private void lockTree() {
@@ -31,8 +41,13 @@ public class OrgService {
 
     public OrgDepartmentTreeResponseDto tree() {
         // Exactly two queries regardless of department count, including heads/positions.
-        var departments = queries.findDepartments();
-        var counts = queries.findDepartmentMemberCounts();
+        Long realm = com.minierp.backend.global.security.DemoRequest.sessionId();
+        var departments = queries.findDepartments(realm);
+        var counts = queries.findDepartmentMemberCounts(realm);
+        Set<Long> loaded = new HashSet<>();
+        for (var row : departments) {
+            loaded.add(number(row, "id"));
+        }
         Map<Long, Long> members = new HashMap<>();
         for (var row : counts) {
             members.put(number(row, "department_id"), number(row, "members"));
@@ -40,7 +55,8 @@ public class OrgService {
         Map<Long, List<Map<String, Object>>> children = new LinkedHashMap<>();
         Map<String, Object> root = null;
         for (var row : departments) {
-            if (row.get("parent_id") == null) {
+            // 시연 공간의 최상위 부서는 부모가 운영 조직에 있으므로, 불러온 부서 밖을 부모로 두면 뿌리로 본다.
+            if (row.get("parent_id") == null || !loaded.contains(number(row, "parent_id"))) {
                 root = row;
             } else {
                 children.computeIfAbsent(number(row, "parent_id"), parent -> new ArrayList<>()).add(row);
@@ -79,7 +95,10 @@ public class OrgService {
         OrgDepartmentResponseDto.FallbackHead fallback = null;
         Object parent = departmentRow.get("parent_id");
         while (parent != null) {
-            var ancestor = department(((Number) parent).longValue());
+            var ancestor = queries.findDepartment(((Number) parent).longValue());
+            if (!sameRealm(ancestor)) {
+                break;
+            }
             path.add(0, OrgDepartmentResponseDto.Path.from(ancestor));
             if (fallback == null && ancestor.get("head_user_id") != null) {
                 fallback = OrgDepartmentResponseDto.FallbackHead.from(head(ancestor.get("head_user_id")));
