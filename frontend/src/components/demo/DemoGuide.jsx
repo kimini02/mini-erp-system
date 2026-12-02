@@ -56,7 +56,7 @@ export default function DemoGuide() {
       }
     }
     const { path, note: hint } = await DEMO_STEPS[next].resolve(nextRole);
-    go(next, hint || (switched ? '이 화면은 팀장이 볼 수 있어서 팀장으로 바꿔 두었어요.' : ''));
+    go(next, hint || (switched ? '판정 근거는 팀장 화면에서 보여요. 팀장으로 바꿨어요.' : ''));
     setMoving(false);
     if (path) navigate(path);
   };

@@ -65,7 +65,7 @@ export const DEMO_STEPS = [
   {
     title: '자기 승인 방지',
     built: '본인을 결재자로 지정하는 요청은 서버가 거절해요. 화면이 아니라 서버가 막아요.',
-    tryIt: '[결재선 바꾸기]를 눌러 본인을 결재자로 넣어 보세요. 상신 전에 서버가 거절해요.',
+    tryIt: '[결재선 바꾸기]를 눌러 본인을 결재자로 넣어 보세요. 화면이 막지 않아도 서버가 한 번 더 거절해요.',
     resolve: async () => ({ path: '/approvals/new?form=GENERAL' }),
     target: () => 'line-panel',
   },
