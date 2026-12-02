@@ -56,6 +56,7 @@ public class AuthService {
             throw new BusinessException(ErrorCode.TOO_MANY_REQUESTS);
         }
         userRepository.findByUserEmail(requestDto.getEmail())
+                .filter(matchedUser -> !matchedUser.isDemoUser())
                 .filter(matchedUser -> matchedUser.getUserName().equals(requestDto.getName()))
                 .ifPresent(user -> events.publishEvent(
                         new FindIdMailService.Requested(user.getUserEmail(), user.getLoginId())));
@@ -68,7 +69,8 @@ public class AuthService {
         if (requestCount > passwordResetStoreService.getMaxRequestsPerMinute()) {
             throw new BusinessException(ErrorCode.TOO_MANY_REQUESTS);
         }
-        userRepository.findByUserEmail(requestDto.getEmail()).ifPresent(user -> {
+        userRepository.findByUserEmail(requestDto.getEmail()).filter(user -> !user.isDemoUser())
+                .ifPresent(user -> {
             String verificationCode = generateVerificationCode();
             passwordResetStoreService.saveVerificationCode(user.getUserEmail(), verificationCode);
             events.publishEvent(new PasswordResetMailService.Requested(user.getUserEmail(), verificationCode));

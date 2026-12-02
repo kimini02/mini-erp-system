@@ -21,6 +21,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final UserRepository users;
     private final ObjectMapper mapper;
     private final Clock clock;
+    private final com.minierp.backend.domain.demo.service.DemoSessionGate demoGate;
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI().substring(request.getContextPath().length());
@@ -44,6 +45,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 if (!Objects.equals(jwtTokenProvider.getTokenVersion(token), user.getTokenVersion())
                         || !user.isActive()) {
                     throw new BusinessException(ErrorCode.TOKEN_REVOKED);
+                }
+                if (user.isDemoUser()) {
+                    // 시연 사용자는 공간이 끝났거나 만료됐으면 토큰이 남아 있어도 쓸 수 없다.
+                    if (!demoGate.isLive(user.getDemoSessionId())) {
+                        throw new BusinessException(ErrorCode.TOKEN_REVOKED);
+                    }
+                    DemoRequest.mark(request, user.getDemoSessionId());
                 }
                 SecurityContextHolder.getContext()
                         .setAuthentication(jwtTokenProvider.getAuthentication(token, user.getUserRole().name()));

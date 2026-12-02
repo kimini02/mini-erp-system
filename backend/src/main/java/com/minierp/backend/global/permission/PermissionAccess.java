@@ -79,7 +79,7 @@ public class PermissionAccess {
         return jdbc.queryForList("""
             WITH RECURSIVE subtree(id) AS (
               SELECT id FROM departments WHERE id=:id
-              UNION ALL SELECT d.id FROM departments d JOIN subtree s ON d.parent_id=s.id
+              UNION ALL SELECT d.id FROM departments d JOIN subtree s ON d.parent_id=s.id AND d.demo_session_id IS NULL
             ) SELECT id FROM subtree
             """, Map.of("id", departmentId), Long.class);
     }

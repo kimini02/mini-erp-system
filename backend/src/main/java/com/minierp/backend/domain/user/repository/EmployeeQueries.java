@@ -71,7 +71,10 @@ public class EmployeeQueries {
 
     public List<Map<String, Object>> findActiveUsers(int size, String prefix, Long departmentId) {
         var args = map("size", size);
-        String where = "u.status='ACTIVE'";
+        // 운영 사원은 운영 사원만, 시연 사용자는 자기 시연 공간의 사람만 찾는다.
+        Long demoSession = com.minierp.backend.global.security.DemoRequest.sessionId();
+        String where = "u.status='ACTIVE' AND u.demo_session_id <=> :realm";
+        args.put("realm", demoSession);
         if (prefix != null) {
             where += " AND (u.user_name LIKE :q ESCAPE '!' OR u.login_id LIKE :q ESCAPE '!')";
             args.put("q", prefix);

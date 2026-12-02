@@ -40,6 +40,9 @@ public class User extends BaseEntity {
     private int tokenVersion;
     @Column(name = "assign_role", length = 30)
     private String assignRole;
+    // 시연 공간의 사용자만 값이 있다. 운영 사용자는 NULL.
+    @Column(name = "demo_session_id")
+    private Long demoSessionId;
     // Read-only compatibility projections; M1 프론트 작업 후 제거.
     @Formula(
             "(select case d.code when 'D-0002' then '01' when 'D-0003' then '02' when 'D-0004' then '03' else d.code end from departments d where d.id=department_id)")
@@ -162,6 +165,11 @@ public class User extends BaseEntity {
 
     public boolean isActive() {
         return status == UserStatus.ACTIVE;
+    }
+
+    /** 방문자 전용 시연 공간의 사용자인지. 운영 사용자는 false. */
+    public boolean isDemoUser() {
+        return demoSessionId != null;
     }
 
     public List<String> roleCodeList() {

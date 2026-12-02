@@ -42,6 +42,7 @@ public class ApprovalLineResolver {
             throw new BusinessException(ErrorCode.LINE_EDIT_NOT_ALLOWED);
         }
         List<Map<String, Object>> steps = resolveSteps(form, manual, drafter);
+        Long realm = queries.findRealm(drafter);
         List<Resolved> resolved = new ArrayList<>();
         Set<Long> seen = new HashSet<>();
         for (var step : steps) {
@@ -123,6 +124,10 @@ public class ApprovalLineResolver {
                     default -> throw new BusinessException(ErrorCode.INVALID_APPROVAL_STEPS);
                 }
                 if (!"ACTIVE".equals(person.get("status"))) {
+                    throw new BusinessException(ErrorCode.APPROVER_NOT_FOUND);
+                }
+                if (!Objects.equals(person.get("demo_session_id"), realm)) {
+                    // 시연 공간의 결재가 운영 사원에게 가거나 그 반대가 되지 않게 한다.
                     throw new BusinessException(ErrorCode.APPROVER_NOT_FOUND);
                 }
                 long approver = number(person, "id");

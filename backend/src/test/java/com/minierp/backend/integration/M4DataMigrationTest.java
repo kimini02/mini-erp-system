@@ -36,7 +36,8 @@ class M4DataMigrationTest {
         }
         var old = db.queryForList(
                 "SELECT id,task_title,task_content,end_date,task_status,project_id FROM tasks ORDER BY id");
-        var flyway = Flyway.configure().dataSource(source).load();
+        // 이 테스트는 V6 이관만 본다. 그 뒤에 추가된 이관(V7 시연 공간 등)은 target으로 제외한다.
+        var flyway = Flyway.configure().dataSource(source).target("6").load();
         assertThat(flyway.migrate().migrationsExecuted).isEqualTo(1);
         assertThat(
                 db.queryForList(

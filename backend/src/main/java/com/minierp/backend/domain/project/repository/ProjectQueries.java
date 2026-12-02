@@ -88,7 +88,7 @@ public class ProjectQueries {
         String self =
                 "(p.leader_id=:actor OR EXISTS(SELECT 1 FROM project_members pm WHERE pm.project_id=p.id AND pm.user_id=:actor))";
         if (scope.scope() == DataScope.ALL) {
-            return "1=1";
+            return "p.demo_session_id IS NULL";
         }
         if (scope.scope() == DataScope.SELF) {
             return self;
