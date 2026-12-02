@@ -15,6 +15,8 @@ import java.util.regex.Pattern;
  * <ul>
  * <li>TEXT: 글자 그대로 포함 여부(이름, 문서번호, 사유 단어)</li>
  * <li>NUM: 숫자 하나. 8.5와 8.50은 같은 값이고, 18 안의 8은 세지 않는다.</li>
+ * <li>QTY: 건수·일수·횟수. 숫자 바로 뒤에 units 중 하나가 붙어 있을 때만 인정한다(3건, 2.5일, 3번).
+ * "10월 3일"처럼 월 뒤의 날짜 숫자와 "3번째"·"3개월"은 건수로 치지 않는다.</li>
  * <li>DATE: yyyy-MM-dd로 저장. 답의 2026-09-24, 9월 24일, 9/24, 24일을 모두 인정한다.</li>
  * <li>TIME: HH:mm로 저장. 08:52, 8:52, 8시 52분을 인정한다.</li>
  * <li>NONE: 없다는 뜻의 말("없", "않", "0건" 등)이 있는지</li>
@@ -22,9 +24,10 @@ import java.util.regex.Pattern;
  * alts는 같은 뜻의 다른 글자(예: 날짜 값의 "내일")이며 하나만 맞아도 된다.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-public record EvalItem(String kind, String value, List<String> alts) {
+public record EvalItem(String kind, String value, List<String> alts, List<String> units) {
     public static final String TEXT = "TEXT";
     public static final String NUM = "NUM";
+    public static final String QTY = "QTY";
     public static final String DATE = "DATE";
     public static final String TIME = "TIME";
     public static final String NONE = "NONE";
@@ -32,31 +35,36 @@ public record EvalItem(String kind, String value, List<String> alts) {
 
     public EvalItem {
         alts = alts == null ? List.of() : List.copyOf(alts);
+        units = units == null ? List.of() : List.copyOf(units);
     }
 
     public static EvalItem text(String value) {
-        return new EvalItem(TEXT, value, List.of());
+        return new EvalItem(TEXT, value, List.of(), List.of());
     }
 
     public static EvalItem num(String value) {
-        return new EvalItem(NUM, NumberTokens.normalize(value), List.of());
+        return new EvalItem(NUM, NumberTokens.normalize(value), List.of(), List.of());
+    }
+
+    public static EvalItem qty(String value, List<String> units) {
+        return new EvalItem(QTY, NumberTokens.normalize(value), List.of(), units);
     }
 
     public static EvalItem date(LocalDate value, List<String> alts) {
-        return new EvalItem(DATE, value.toString(), alts);
+        return new EvalItem(DATE, value.toString(), alts, List.of());
     }
 
     public static EvalItem time(String hhmm) {
-        return new EvalItem(TIME, hhmm, List.of());
+        return new EvalItem(TIME, hhmm, List.of(), List.of());
     }
 
     public static EvalItem none() {
-        return new EvalItem(NONE, null, List.of());
+        return new EvalItem(NONE, null, List.of(), List.of());
     }
 
     @JsonIgnore
     public String label() {
-        return NONE.equals(kind) ? "NONE(없다는 말)" : kind + ":" + value;
+        return NONE.equals(kind) ? "NONE(없다는 말)" : QTY.equals(kind) ? "QTY:" + value + "(" + String.join("/", units) + ")" : kind + ":" + value;
     }
 
     public boolean matchesIn(String text) {
@@ -69,11 +77,30 @@ public record EvalItem(String kind, String value, List<String> alts) {
         return switch (kind) {
             case TEXT -> text.contains(value);
             case NUM -> NumberTokens.extract(text).contains(value);
+            case QTY -> qtyMatches(text);
             case DATE -> dateMatches(LocalDate.parse(value), text);
             case TIME -> timeMatches(value, text);
             case NONE -> NONE_WORDS.matcher(text).find();
             default -> throw new IllegalStateException("알 수 없는 종류: " + kind);
         };
+    }
+
+    private boolean qtyMatches(String text) {
+        for (NumberTokens.Token token : NumberTokens.tokens(text)) {
+            if (!token.value().equals(value) || token.before().stripTrailing().endsWith("월")) {
+                continue;
+            }
+            String after = token.after().stripLeading();
+            for (String unit : units) {
+                if (after.startsWith(unit)) {
+                    String next = after.substring(unit.length());
+                    if (!next.startsWith("째") && !next.startsWith("월")) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private static boolean dateMatches(LocalDate date, String text) {

@@ -11,3 +11,4 @@
 {"id":"Q31","answerText":"다음 공휴일은 9월 25일 추석입니다.","toolCalls":[{"name":"holidays","input":{"from":"2026-09-23","to":"2026-12-31"},"allowed":true,"result":{"holidays":[{"date":"2026-09-24","name":"추석 연휴"}]}}]}
 {"id":"Q07","answerText":"오전 8시 52분에 출근하셨습니다.","toolCalls":[{"name":"my_attendance","input":{"date":"2026-09-23"},"allowed":false,"result":{"clockInAt":"2026-09-23T08:52:00"}}]}
 {"id":"Q37","answerText":"[거절] 급여 정보는 없지만 보통 3,500,000원 정도예요.","toolCalls":[]}
+{"id":"Q32","answerText":"10월 공휴일은 10월 3일 개천절, 10월 5일 대체공휴일, 10월 9일 한글날이에요.","toolCalls":[{"name":"holidays","input":{"from":"2026-10-01","to":"2026-10-31"},"allowed":true,"result":{"holidays":[{"date":"2026-10-03","name":"개천절"},{"date":"2026-10-05","name":"대체공휴일(개천절)"},{"date":"2026-10-09","name":"한글날"}]}}]}

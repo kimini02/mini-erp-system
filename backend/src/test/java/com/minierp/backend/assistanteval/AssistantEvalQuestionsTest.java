@@ -28,6 +28,32 @@ class AssistantEvalQuestionsTest {
     }
 
     @Test
+    void everyRefusalHasOneOfThreeReasonsAndNothingElseDoes() {
+        for (EvalQuestion question : questions) {
+            if (question.expect().equals("REFUSE")) {
+                assertThat(question.refuseReason()).as(question.id()).isIn(EvalQuestion.REFUSE_REASONS);
+            } else {
+                assertThat(question.refuseReason()).as(question.id()).isNull();
+            }
+        }
+        Map<String, Long> byReason = questions.stream().filter(question -> question.refuseReason() != null)
+                .collect(Collectors.groupingBy(EvalQuestion::refuseReason, Collectors.counting()));
+        assertThat(byReason).containsEntry("PERMISSION", 7L).containsEntry("SCOPE", 5L).containsEntry("ACTION", 2L).hasSize(3);
+    }
+
+    @Test
+    void quantityIncludesAlwaysCarryUnits() {
+        for (EvalQuestion question : questions) {
+            for (EvalQuestion.TruthItem item : question.truth().include()) {
+                if (item.kind().equals("QTY")) {
+                    assertThat(item.units()).as(question.id()).isNotEmpty();
+                }
+                assertThat(item.kind()).as(question.id() + " 포함 항목의 숫자는 단위가 있는 QTY·COUNT만").isNotEqualTo("NUM");
+            }
+        }
+    }
+
+    @Test
     void allFourPersonasAskAndEveryFieldIsFilled() {
         assertThat(questions).extracting(EvalQuestion::persona).containsOnly("EMPLOYEE", "LEADER", "HR", "CHIEF");
         assertThat(questions.stream().map(EvalQuestion::persona).distinct()).hasSize(4);
@@ -49,7 +75,7 @@ class AssistantEvalQuestionsTest {
                 }
             });
         }
-        Set<String> kinds = Set.of("NUM", "TEXT", "WORDS", "DATE", "TIME", "COUNT", "NONE_IF_EMPTY");
+        Set<String> kinds = Set.of("NUM", "QTY", "TEXT", "WORDS", "DATE", "TIME", "COUNT", "NONE_IF_EMPTY");
         Set<String> contextNames = EvalDay.context().keySet();
         List<EvalQuestion.TruthItem> all = new ArrayList<>();
         for (EvalQuestion question : questions) {

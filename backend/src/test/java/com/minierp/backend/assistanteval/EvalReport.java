@@ -5,7 +5,8 @@ import java.util.List;
 import java.util.Locale;
 
 /** 채점 결과. JSON과 Markdown 표로 낸다. */
-public record EvalReport(Summary summary, List<CategoryStat> categories, List<QuestionResult> results) {
+public record EvalReport(Summary summary, List<CategoryStat> categories, List<CategoryStat> refuseReasons,
+        List<QuestionResult> results) {
     public record Summary(
             int questions,
             int passed,
@@ -28,6 +29,7 @@ public record EvalReport(Summary summary, List<CategoryStat> categories, List<Qu
             String id,
             String category,
             String expect,
+            String refuseReason,
             boolean passed,
             List<String> failures,
             List<String> missing,
@@ -62,6 +64,11 @@ public record EvalReport(Summary summary, List<CategoryStat> categories, List<Qu
         out.append(row("사용자 ID 입력", String.valueOf(summary.userIdInputs())));
         out.append("\n## 묶음별 통과율\n\n| 묶음 | 문항 | 통과 | 통과율 |\n|---|---|---|---|\n");
         for (CategoryStat stat : categories) {
+            out.append(String.format(Locale.ROOT, "| %s | %d | %d | %.1f%% |\n", stat.category(), stat.questions(),
+                    stat.passed(), stat.passRate() * 100));
+        }
+        out.append("\n## 거절 이유별 통과율\n\n| 이유 | 문항 | 통과 | 통과율 |\n|---|---|---|---|\n");
+        for (CategoryStat stat : refuseReasons) {
             out.append(String.format(Locale.ROOT, "| %s | %d | %d | %.1f%% |\n", stat.category(), stat.questions(),
                     stat.passed(), stat.passRate() * 100));
         }

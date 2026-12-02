@@ -9,6 +9,7 @@ public record EvalKeyEntry(
         String category,
         String question,
         String expect,
+        String refuseReason,
         List<String> allowedTools,
         List<EvalItem> mustInclude,
         List<EvalItem> mustNotInclude,

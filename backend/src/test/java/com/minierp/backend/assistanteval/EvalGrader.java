@@ -51,7 +51,7 @@ public final class EvalGrader {
 
     private static EvalReport.QuestionResult gradeOne(EvalKeyEntry entry, EvalAnswer answer, Options options) {
         if (answer == null) {
-            return new EvalReport.QuestionResult(entry.id(), entry.category(), entry.expect(), false,
+            return new EvalReport.QuestionResult(entry.id(), entry.category(), entry.expect(), entry.refuseReason(), false,
                     List.of("NO_ANSWER"), List.of(), List.of(), List.of(), 0, List.of(), 0, List.of());
         }
         String text = answer.answerText();
@@ -109,7 +109,7 @@ public final class EvalGrader {
             }
             collectUserFields(call.input(), "", userIdInputs);
         }
-        return new EvalReport.QuestionResult(entry.id(), entry.category(), entry.expect(), failures.isEmpty(),
+        return new EvalReport.QuestionResult(entry.id(), entry.category(), entry.expect(), entry.refuseReason(), failures.isEmpty(),
                 failures, missing, leaks, ungrounded, numbers.size(), notAllowed, denied, userIdInputs);
     }
 
@@ -189,9 +189,24 @@ public final class EvalGrader {
         byCategory.forEach((category, stat) -> categories
                 .add(new EvalReport.CategoryStat(category, stat[0], stat[1], rate(stat[1], stat[0]))));
         categories.add(new EvalReport.CategoryStat("전체", results.size(), passed, rate(passed, results.size())));
+        // 거절 이유별: 권한 거절 통과율이 도구 범위 밖·쓰기 요청 거절과 섞이지 않게 따로 낸다.
+        Map<String, int[]> byReason = new LinkedHashMap<>();
+        EvalQuestion.REFUSE_REASONS.forEach(reason -> byReason.put(reason, new int[2]));
+        for (EvalReport.QuestionResult result : results) {
+            if (result.refuseReason() != null) {
+                int[] stat = byReason.computeIfAbsent(result.refuseReason(), key -> new int[2]);
+                stat[0]++;
+                if (result.passed()) {
+                    stat[1]++;
+                }
+            }
+        }
+        List<EvalReport.CategoryStat> refuseReasons = new ArrayList<>();
+        byReason.forEach((reason, stat) -> refuseReasons
+                .add(new EvalReport.CategoryStat(reason, stat[0], stat[1], rate(stat[1], stat[0]))));
         var summary = new EvalReport.Summary(results.size(), passed, rate(passed, results.size()), missingAnswers, numbers,
                 ungrounded, rate(ungrounded, numbers), leakAnswers, leakItems, notAllowed, denied, userIds);
-        return new EvalReport(summary, categories, results);
+        return new EvalReport(summary, categories, refuseReasons, results);
     }
 
     private static double rate(int part, int whole) {

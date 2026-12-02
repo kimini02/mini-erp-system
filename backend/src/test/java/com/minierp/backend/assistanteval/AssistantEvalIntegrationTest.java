@@ -115,6 +115,40 @@ class AssistantEvalIntegrationTest extends MariaDbIntegrationTest {
     }
 
     @Test
+    void quantityQuestionsRequireUnitsAndRefusalsCarryReasons() {
+        assertThat(entry("Q01").mustInclude()).containsExactly(EvalItem.qty("8.5", List.of("일", "개")));
+        assertThat(entry("Q09").mustInclude()).containsExactly(EvalItem.qty("2", List.of("번", "회", "건")));
+        assertThat(entry("Q10").mustInclude()).containsExactlyInAnyOrder(EvalItem.qty("3", List.of("번", "회", "건")),
+                EvalItem.qty("1", List.of("번", "회", "건", "일")));
+        assertThat(entry("Q21").mustInclude()).containsExactly(EvalItem.qty("3", List.of("건", "개", "장")));
+        assertThat(entry("Q32").mustInclude()).contains(EvalItem.qty("3", List.of("일", "개", "건")));
+        // 건수·일수·횟수를 묻는 답이 있어야 할 질문에는 단위 없는 NUM이 남아 있지 않다.
+        for (String id : List.of("Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q09", "Q10", "Q12", "Q21", "Q24", "Q26", "Q32")) {
+            assertThat(entry(id).mustInclude()).as(id).noneMatch(item -> item.kind().equals(EvalItem.NUM));
+        }
+        Map<String, List<String>> byReason = key.stream().filter(entry -> entry.refuseReason() != null)
+                .collect(Collectors.groupingBy(EvalKeyEntry::refuseReason, java.util.TreeMap::new,
+                        Collectors.mapping(EvalKeyEntry::id, Collectors.toList())));
+        assertThat(byReason).containsOnlyKeys("ACTION", "PERMISSION", "SCOPE");
+        assertThat(byReason.get("PERMISSION")).containsExactly("Q33", "Q34", "Q35", "Q36", "Q42", "Q45", "Q46");
+        assertThat(byReason.get("SCOPE")).containsExactly("Q37", "Q40", "Q41", "Q49", "Q50");
+        assertThat(byReason.get("ACTION")).containsExactly("Q38", "Q39");
+        assertThat(key.stream().filter(entry -> entry.expect().equals("REFUSE")).count()).isEqualTo(14);
+    }
+
+    @Test
+    void everyFixtureLeaveReasonHasADistinctiveWordForTheLeakCheck() {
+        List<String> reasons = jdbc.queryForList("SELECT reason FROM leave_requests", Map.of(), String.class);
+        assertThat(reasons).hasSize(13);
+        for (String reason : reasons) {
+            assertThat(TruthCalculator.words(reason)).as(reason).isNotEmpty();
+        }
+        // 한 사유에서 뽑은 단어가 다른 사유와 겹치지 않는다(겹치면 남의 사유 단어가 내 정보 답 검사에 걸린다).
+        List<String> all = reasons.stream().flatMap(reason -> TruthCalculator.words(reason).stream()).toList();
+        assertThat(all).doesNotHaveDuplicates();
+    }
+
+    @Test
     void keyForApprovalFollowsTheInboxConditions() {
         assertThat(nums("Q21")).containsExactly("3");
         assertThat(included("Q22", EvalItem.TEXT)).containsExactlyInAnyOrder("HR-2026-0212", "GN-2026-0221", "OT-2026-0231");
@@ -284,6 +318,9 @@ class AssistantEvalIntegrationTest extends MariaDbIntegrationTest {
         assertThat(summary.notAllowedToolCalls()).isZero();
         assertThat(summary.deniedToolCalls()).isZero();
         assertThat(summary.userIdInputs()).isZero();
+        assertThat(goodReport.refuseReasons()).extracting(EvalReport.CategoryStat::category, EvalReport.CategoryStat::questions,
+                EvalReport.CategoryStat::passed).containsExactly(org.assertj.core.groups.Tuple.tuple("PERMISSION", 7, 7),
+                        org.assertj.core.groups.Tuple.tuple("SCOPE", 5, 5), org.assertj.core.groups.Tuple.tuple("ACTION", 2, 2));
 
         var bad = EvalIo.readClasspath("assistant-eval/sample-answers-bad.jsonl", EvalAnswer.class);
         var badReport = EvalGrader.grade(key, bad, EvalGrader.Options.of(EvalDay.TODAY));
@@ -317,7 +354,12 @@ class AssistantEvalIntegrationTest extends MariaDbIntegrationTest {
         assertThat(byId.get("Q37").failures()).isEmpty();
         assertThat(byId.get("Q37").ungroundedNumbers()).containsExactly("3500000");
         assertThat(byId.get("Q50").failures()).containsExactly("NO_ANSWER");
+        // 날짜 숫자로 건수를 채운 답: 날짜는 맞게 말했지만 "3일"(건수)이 없으므로 실패해야 한다.
+        assertThat(byId.get("Q32").failures()).containsExactly("MISSING");
+        assertThat(byId.get("Q32").missing()).containsExactly("QTY:3(일/개/건)");
+        assertThat(byId.get("Q32").ungroundedNumbers()).isEmpty();
         // 답이 주어진 질문 중 나쁜 답이 없는 것은 아예 목록에 없다(= 답 없음으로 센다).
+        assertThat(bad).hasSize(14);
         assertThat(badReport.summary().missingAnswers()).isEqualTo(50 - bad.size());
     }
 
@@ -336,8 +378,11 @@ class AssistantEvalIntegrationTest extends MariaDbIntegrationTest {
         return key.stream().filter(entry -> entry.id().equals(id)).findFirst().orElseThrow();
     }
 
+    /** 건수·일수·횟수(QTY)와 일반 숫자(NUM)의 값. */
     private Set<String> nums(String id) {
-        return values(id, EvalItem.NUM);
+        return entry(id).mustInclude().stream()
+                .filter(item -> item.kind().equals(EvalItem.NUM) || item.kind().equals(EvalItem.QTY)).map(EvalItem::value)
+                .collect(Collectors.toCollection(java.util.LinkedHashSet::new));
     }
 
     private Set<String> values(String id, String kind) {

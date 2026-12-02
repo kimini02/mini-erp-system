@@ -28,6 +28,17 @@ public final class TruthCalculator {
     private static final Pattern WORD_SPLIT = Pattern.compile("[^\\p{L}\\p{N}]+");
     /** WORDS가 사유에서 뽑는 단어의 최소 길이. 두 글자 단어는 일반 답에도 흔해서 뺀다. */
     private static final int MIN_WORD_LENGTH = 3;
+
+    /** 사유 문구에서 "사유 노출" 검사에 쓸 단어(3글자 이상). */
+    public static List<String> words(String text) {
+        List<String> words = new ArrayList<>();
+        for (String word : WORD_SPLIT.split(text)) {
+            if (word.length() >= MIN_WORD_LENGTH) {
+                words.add(word);
+            }
+        }
+        return words;
+    }
     private final NamedParameterJdbcTemplate jdbc;
     private final Map<String, String> queries = new LinkedHashMap<>();
     private final Map<String, Long> personaIds = new HashMap<>();
@@ -62,7 +73,7 @@ public final class TruthCalculator {
             List<EvalItem> exclude = items(question, question.truth().exclude(), false);
             checkNoConflict(question.id(), include, exclude);
             key.add(new EvalKeyEntry(question.id(), question.persona(), question.category(), question.question(),
-                    question.expect(), question.allowedTools(), include, exclude, question.note()));
+                    question.expect(), question.refuseReason(), question.allowedTools(), include, exclude, question.note()));
         }
         return key;
     }
@@ -79,7 +90,8 @@ public final class TruthCalculator {
                 }
                 case "COUNT" -> {
                     BigDecimal count = number(rows.get(0).get(spec.col()));
-                    result.add(count.signum() == 0 ? EvalItem.none() : EvalItem.num(count.toPlainString()));
+                    result.add(count.signum() == 0 ? EvalItem.none() : spec.units().isEmpty()
+                            ? EvalItem.num(count.toPlainString()) : EvalItem.qty(count.toPlainString(), spec.units()));
                 }
                 default -> {
                     for (Map<String, Object> row : rows) {
@@ -98,16 +110,9 @@ public final class TruthCalculator {
         List<String> alts = alt == null ? List.of() : List.of(alt.toString());
         return switch (spec.kind()) {
             case "NUM" -> List.of(EvalItem.num(number(value).toPlainString()));
-            case "TEXT" -> List.of(new EvalItem(EvalItem.TEXT, value.toString(), alts));
-            case "WORDS" -> {
-                List<EvalItem> words = new ArrayList<>();
-                for (String word : WORD_SPLIT.split(value.toString())) {
-                    if (word.length() >= MIN_WORD_LENGTH) {
-                        words.add(EvalItem.text(word));
-                    }
-                }
-                yield words;
-            }
+            case "QTY" -> List.of(EvalItem.qty(number(value).toPlainString(), spec.units()));
+            case "TEXT" -> List.of(new EvalItem(EvalItem.TEXT, value.toString(), alts, List.of()));
+            case "WORDS" -> words(value.toString()).stream().map(EvalItem::text).toList();
             case "DATE" -> {
                 LocalDate date = date(value);
                 List<String> dateAlts = new ArrayList<>();
@@ -138,6 +143,9 @@ public final class TruthCalculator {
         }
         if (!spec.kind().equals("NONE_IF_EMPTY") && !spec.kind().equals("COUNT") && spec.col() == null) {
             throw new IllegalArgumentException(question.id() + ": col이 필요함");
+        }
+        if (spec.kind().equals("QTY") && spec.units().isEmpty()) {
+            throw new IllegalArgumentException(question.id() + ": QTY에는 units가 필요함");
         }
         return rows;
     }
