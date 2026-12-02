@@ -300,6 +300,114 @@ class DemoModeTest extends DemoTestSupport {
                 .isZero();
     }
 
+    /** 시연 사용자 한 명이 출근하고 휴가를 상신해, 팀장이 승인하기까지 진행해 근태·연차·결재·알림·캘린더 행을 만든다. */
+    private void demoActivity(JsonNode started) throws Exception {
+        String employeeDemo = started.path("accessToken").asText();
+        String leaderDemo = data(send(HttpMethod.POST, "/api/v1/demo/switch", employeeDemo, Map.of("role", "LEADER")))
+                .path("accessToken").asText();
+        send(HttpMethod.POST, "/api/v1/attendance/clock-in", employeeDemo, null).andExpect(status().isOk());
+        long doc = data(send(HttpMethod.POST, "/api/v1/approval-documents", employeeDemo, Map.of("formCode", "LEAVE",
+                "title", "시연 휴가", "body", leaveBody("ANNUAL", date.plusDays(7), date.plusDays(7))))).path("id").asLong();
+        send(HttpMethod.POST, "/api/v1/approval-documents/" + doc + "/submit", employeeDemo, null)
+                .andExpect(status().is2xxSuccessful());
+        send(HttpMethod.POST, "/api/v1/approval-documents/" + doc + "/approve", leaderDemo, Map.of("comment", "승인"))
+                .andExpect(status().is2xxSuccessful());
+        // 승인 대기 중인 문서와 알림도 하나 남겨 둔다.
+        long pending = data(send(HttpMethod.POST, "/api/v1/approval-documents", employeeDemo, Map.of("formCode", "GENERAL",
+                "title", "시연 품의", "body", Map.of("content", "내용")))).path("id").asLong();
+        send(HttpMethod.POST, "/api/v1/approval-documents/" + pending + "/submit", employeeDemo, null)
+                .andExpect(status().is2xxSuccessful());
+    }
+
+    @Test
+    void operatingViewsNeverShowDemoSpacesAndDirectOpensAreRefused() throws Exception {
+        var a = startOk("10.13.0.1");
+        var b = startOk("10.13.0.2");
+        demoActivity(a);
+        demoActivity(b);
+        // 운영 쪽에도 같은 종류의 행을 만든다: 승인된 휴가, 프로젝트, 출근.
+        long opsLeave = submittedLeave();
+        data(send(HttpMethod.POST, "/api/v1/approval-documents/" + opsLeave + "/approve", leaderToken, Map.of("comment", "승인")));
+        project(leader, 3);
+        send(HttpMethod.POST, "/api/v1/attendance/clock-in", employeeToken, null).andExpect(status().isOk());
+        List<Long> sessions = jdbc.queryForList("SELECT id FROM demo_sessions", Long.class);
+        List<String> forbidden = new ArrayList<>(List.of("강태오", "박준서", "시연 공간", "시연 개발팀", "시연 프로젝트",
+                "demo-", "DEMO-", "@demo.invalid", "시연 휴가", "시연 품의"));
+        for (long id : sessions) {
+            forbidden.add("\"DM" + id + "\"");
+            forbidden.add("DM" + id + "-");
+        }
+        forbidden.addAll(jdbc.queryForList("SELECT d.doc_no FROM approval_documents d JOIN users u ON u.id=d.drafter_id WHERE u.demo_session_id IS NOT NULL AND d.doc_no IS NOT NULL", String.class));
+        List<String> urls = List.of("/api/v1/users/lookup?size=100", "/api/v1/users?size=100",
+                "/api/v1/users/lookup?q=%EA%B0%95&size=100", "/api/v1/departments/tree", "/api/v1/home",
+                "/api/v1/approval-inbox?box=todo", "/api/v1/approval-inbox/counts", "/api/v1/notifications",
+                "/api/v1/projects", "/api/v1/calendar/events?year=2026&month=4",
+                "/api/v1/leave/admin/balances?year=2026", "/api/v1/attendance/monthly?month=2026-04", "/api/v1/menus",
+                "/api/v1/approval-forms", "/api/v1/attendance/today", "/api/v1/leave/balance", "/api/v1/me",
+                // 시연 부서를 직접 가리키는 조회와 다른 결재함
+                "/api/v1/approval-inbox?box=mine", "/api/v1/approval-inbox?box=done", "/api/v1/approval-inbox?box=in-progress",
+                "/api/v1/approval-inbox?box=reference", "/api/v1/approval-inbox?box=drafts",
+                "/api/v1/leave/admin/grant-runs", "/api/v1/leave/policy", "/api/v1/attendance/me?month=2026-04");
+        int checked = 0;
+        for (String token : List.of(chiefToken, leaderToken)) {
+            for (String url : urls) {
+                var response = send(HttpMethod.GET, url, token, null);
+                int code = response.andReturn().getResponse().getStatus();
+                String text = response.andReturn().getResponse().getContentAsString();
+                assertThat(code).as(url).isLessThan(500);
+                for (String word : forbidden) {
+                    assertThat(text).as(url + " 응답에 시연 흔적 [" + word + "]").doesNotContain(word);
+                }
+                checked++;
+            }
+        }
+        System.out.printf("DEMO_OPS_VIEW urls=%d callers=2 responses=%d demo_traces=0%n", urls.size(), checked);
+        // 시연 부서·사용자를 조건으로 직접 가리켜도 비어 있어야 한다.
+        long demoTeam = jdbc.queryForObject("SELECT id FROM departments WHERE code=?", Long.class, "DEMO-" + sessions.get(0) + "-D");
+        long demoTop = jdbc.queryForObject("SELECT id FROM departments WHERE code=?", Long.class, "DEMO-" + sessions.get(0) + "-T");
+        for (String token : List.of(chiefToken, leaderToken)) {
+            for (String url : List.of("/api/v1/users?departmentId=" + demoTeam + "&includeSubDepartments=true&size=100",
+                    "/api/v1/users/lookup?departmentId=" + demoTeam + "&size=100",
+                    "/api/v1/attendance/monthly?month=2026-04&departmentId=" + demoTeam,
+                    "/api/v1/leave/admin/balances?year=2026&departmentId=" + demoTeam)) {
+                var response = send(HttpMethod.GET, url, token, null);
+                int code = response.andReturn().getResponse().getStatus();
+                String text = response.andReturn().getResponse().getContentAsString();
+                for (String word : forbidden) {
+                    assertThat(text).as(url + " [" + word + "]").doesNotContain(word);
+                }
+                System.out.printf("DEMO_OPS_FILTER url=%s caller=%s status=%d%n", url.replaceAll("\\d+", "N"), token.equals(chiefToken) ? "chief" : "leader", code);
+            }
+        }
+        // 번호를 알고 직접 열어도 보이면 안 된다(404 또는 403).
+        long demoUser = jdbc.queryForObject("SELECT id FROM users WHERE demo_session_id=? LIMIT 1", Long.class, sessions.get(0));
+        long demoDoc = jdbc.queryForObject("SELECT d.id FROM approval_documents d JOIN users u ON u.id=d.drafter_id WHERE u.demo_session_id=? LIMIT 1", Long.class, sessions.get(0));
+        long demoProject = jdbc.queryForObject("SELECT id FROM projects WHERE demo_session_id=?", Long.class, sessions.get(0));
+        long demoTask = jdbc.queryForObject("SELECT id FROM tasks WHERE project_id=? LIMIT 1", Long.class, demoProject);
+        long demoNotification = jdbc.queryForObject("SELECT n.id FROM notifications n JOIN users u ON u.id=n.user_id WHERE u.demo_session_id=? LIMIT 1", Long.class, sessions.get(0));
+        Map<String, String> direct = new LinkedHashMap<>();
+        direct.put("사용자", "/api/v1/users/" + demoUser);
+        direct.put("시연 부서", "/api/v1/departments/" + demoTeam);
+        direct.put("시연 최상위 부서", "/api/v1/departments/" + demoTop);
+        direct.put("결재 문서", "/api/v1/approval-documents/" + demoDoc);
+        direct.put("프로젝트", "/api/v1/projects/" + demoProject);
+        direct.put("프로젝트 보드", "/api/v1/projects/" + demoProject + "/board");
+        direct.put("업무", "/api/v1/tasks/" + demoTask);
+        direct.put("근태 기록", "/api/v1/attendance/records/" + demoUser + "/" + date);
+        direct.put("연차 원장", "/api/v1/leave/admin/ledger/" + demoUser);
+        for (var entry : direct.entrySet()) {
+            for (String token : List.of(chiefToken, leaderToken)) {
+                var response = send(HttpMethod.GET, entry.getValue(), token, null);
+                int code = response.andReturn().getResponse().getStatus();
+                System.out.printf("DEMO_OPS_DIRECT target=%s caller=%s status=%d%n", entry.getKey(), token.equals(chiefToken) ? "chief" : "leader", code);
+                assertThat(code).as("운영 " + (token.equals(chiefToken) ? "대표" : "팀장") + "가 시연 " + entry.getKey() + "를 직접 열기").isIn(403, 404);
+            }
+        }
+        // 알림 읽음 처리도 남의 것은 안 된다.
+        assertThat(send(HttpMethod.PATCH, "/api/v1/notifications/" + demoNotification + "/read", chiefToken, null).andReturn().getResponse().getStatus()).isIn(403, 404);
+        assertThat(jdbc.queryForObject("SELECT read_at IS NULL FROM notifications WHERE id=?", Boolean.class, demoNotification)).isTrue();
+    }
+
     @Test
     void leaveFlowFinishesInsideTheSpaceAndNeverReachesOperatingPeople() throws Exception {
         var started = startOk("10.5.0.1");
@@ -362,8 +470,41 @@ class DemoModeTest extends DemoTestSupport {
                 Map.of("formCode", "GENERAL", "title", "팀장 품의", "body", Map.of("content", "내용"))))
                 .path("id").asLong();
         var submit = send(HttpMethod.POST, "/api/v1/approval-documents/" + id + "/submit", leaderDemo, null);
-        assertThat(body(submit).path("error").path("code").asText()).isEqualTo("APPROVER_NOT_FOUND");
+        submit.andExpect(status().isForbidden());
+        var error = body(submit).path("error");
+        assertThat(error.path("code").asText()).isEqualTo("DEMO_BLOCKED");
+        assertThat(error.path("details").path("reason").asText()).isEqualTo("사원이 기안하고 팀장이 결재하는 흐름만 열어 두었어요");
         assertThat(count("approval_lines WHERE document_id=" + id)).isZero();
+    }
+
+    @Test
+    void demoLeaderDraftIsRefusedWithGuidanceAndNothingReachesOperatingPeople() throws Exception {
+        var started = startOk("10.14.0.1");
+        long session = sessionIdOf(started);
+        String leaderDemo = data(send(HttpMethod.POST, "/api/v1/demo/switch", started.path("accessToken").asText(),
+                Map.of("role", "LEADER"))).path("accessToken").asText();
+        List<Long> ops = List.of(employee.getId(), leader.getId(), chief.getId(), outsider.getId());
+        String in = String.join(",", ops.stream().map(String::valueOf).toList());
+        for (String form : List.of("LEAVE", "GENERAL")) {
+            // 결재선 미리보기에서도 같은 안내가 나온다.
+            var preview = send(HttpMethod.POST, "/api/v1/approval-documents/line-preview", leaderDemo, Map.of("formCode", form));
+            preview.andExpect(status().isForbidden());
+            assertThat(body(preview).path("error").path("details").path("reason").asText())
+                    .isEqualTo("사원이 기안하고 팀장이 결재하는 흐름만 열어 두었어요");
+        }
+        long id = data(send(HttpMethod.POST, "/api/v1/approval-documents", leaderDemo, Map.of("formCode", "LEAVE", "title", "팀장 휴가",
+                "body", leaveBody("ANNUAL", date.plusDays(7), date.plusDays(7))))).path("id").asLong();
+        var submit = send(HttpMethod.POST, "/api/v1/approval-documents/" + id + "/submit", leaderDemo, null);
+        submit.andExpect(status().isForbidden());
+        assertThat(body(submit).path("error").path("code").asText()).isEqualTo("DEMO_BLOCKED");
+        assertThat(jdbc.queryForObject("SELECT status FROM approval_documents WHERE id=?", String.class, id)).isEqualTo("DRAFT");
+        assertThat(count("approval_lines WHERE document_id=" + id)).isZero();
+        assertThat(count("approval_lines WHERE approver_id IN (" + in + ")")).isZero();
+        assertThat(count("notifications WHERE user_id IN (" + in + ")")).isZero();
+        assertThat(count("approval_histories WHERE actor_id IN (" + in + ") AND document_id=" + id)).isZero();
+        // 운영 쪽 결재함도 비어 있다.
+        assertThat(data(send(HttpMethod.GET, "/api/v1/approval-inbox/counts", chiefToken, null)).toString()).doesNotContain("팀장 휴가");
+        System.out.println("DEMO_LEADER_DRAFT refused=403 ops_lines=0 ops_notifications=0 session=" + (session > 0));
     }
 
     @Test
