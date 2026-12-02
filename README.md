@@ -10,7 +10,9 @@
 
 ## Quick Links
 
-[▶ 시연 영상 (1분 20초)](https://drive.google.com/file/d/1sIPjX9o9AxkCszERPaHUrsXKJVRKu6YB/view) · [요구사항 명세](https://docs.google.com/spreadsheets/d/149QHn6zBvmO1dFnjhHHhr0CTpgMc_JNDTWBD8RoDeFM/edit?usp=sharing) · [화면 설계](docs/design) · [Troubleshooting](docs/troubleshooting)
+[▶ 직접 해 보기](https://workflow-groupware.duckdns.org) · [▶ 시연 영상 (1분 20초)](https://drive.google.com/file/d/1sIPjX9o9AxkCszERPaHUrsXKJVRKu6YB/view) · [요구사항 명세](https://docs.google.com/spreadsheets/d/149QHn6zBvmO1dFnjhHHhr0CTpgMc_JNDTWBD8RoDeFM/edit?usp=sharing) · [화면 설계](docs/design) · [Troubleshooting](docs/troubleshooting)
+
+**직접 해 보기**: 로그인 화면의 **시연 해보기**를 누르면 가입 없이 나만의 시연 공간(2시간)이 열리고, 안내 카드 8단계를 따라 주요 기능을 눌러 볼 수 있습니다.
 
 ## Key Features
 
