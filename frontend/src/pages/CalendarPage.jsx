@@ -67,6 +67,7 @@ function DayCell({ date, day, events, isToday, selected, onSelect }) {
   return (
     <button
       type="button"
+      data-demo={isToday ? 'calendar-today' : undefined}
       onClick={() => onSelect(date)}
       aria-pressed={selected}
       aria-label={dayLabel(date)}

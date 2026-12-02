@@ -92,7 +92,13 @@ export default function ProfileCard({ user, initialToday, leave, tiles }) {
               </b>
             </span>
             {today.canClockIn && (
-              <Button size="sm" className="ml-auto" loading={busy === 'in'} onClick={() => act('in')}>
+              <Button
+                size="sm"
+                className="ml-auto"
+                loading={busy === 'in'}
+                onClick={() => act('in')}
+                data-demo="clock-in"
+              >
                 출근하기
               </Button>
             )}
