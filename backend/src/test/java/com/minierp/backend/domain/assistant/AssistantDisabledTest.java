@@ -1,6 +1,7 @@
 package com.minierp.backend.domain.assistant;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import com.minierp.backend.domain.assistant.gateway.ClaudeGateway;
@@ -43,6 +44,12 @@ class AssistantDisabledTest extends MariaDbIntegrationTest {
         var response = mvc.perform(post("/api/v1/assistant/chat").header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"question\":\"내 연차 몇 개 남았어?\"}")).andReturn().getResponse();
         assertThat(response.getStatus()).isEqualTo(404);
+        // 화면이 묻는 켜짐 확인도 404라 메뉴가 숨는다. 틀림 표시도 마찬가지다.
+        assertThat(mvc.perform(get("/api/v1/assistant/available").header("Authorization", "Bearer " + token))
+                .andReturn().getResponse().getStatus()).isEqualTo(404);
+        assertThat(mvc.perform(post("/api/v1/assistant/feedback").header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"requestId\":\"1\",\"reason\":\"OTHER\"}"))
+                .andReturn().getResponse().getStatus()).isEqualTo(404);
         // 로그인하지 않은 요청은 기능이 꺼져 있어도 401이다(존재 여부를 알려 주지 않는다).
         assertThat(mvc.perform(post("/api/v1/assistant/chat").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andReturn().getResponse().getStatus()).isEqualTo(401);

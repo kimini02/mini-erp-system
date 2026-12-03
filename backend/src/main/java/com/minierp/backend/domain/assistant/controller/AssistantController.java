@@ -7,7 +7,9 @@ import com.minierp.backend.domain.assistant.service.AssistantService;
 import com.minierp.backend.global.permission.PermissionAccess;
 import com.minierp.backend.global.response.ApiResponse;
 import java.time.Clock;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,6 +27,12 @@ public class AssistantController {
     private final AssistantService service;
     private final PermissionAccess access;
     private final Clock clock;
+
+    /** 화면이 "AI 비서" 메뉴를 보일지 묻는다. 기능이 꺼져 있으면 이 경로 자체가 404라 메뉴가 숨는다(시연 해보기와 같은 방식). */
+    @GetMapping("/available")
+    public ApiResponse<Map<String, Object>> available() {
+        return ApiResponse.success(clock, Map.of("enabled", true));
+    }
 
     @PostMapping("/chat")
     public ApiResponse<ChatResponse> chat(@RequestBody ChatRequest request) {
