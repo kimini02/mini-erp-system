@@ -13,6 +13,7 @@ import java.net.SocketTimeoutException;
 import java.time.Duration;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @AssistantEnabled
+@ConditionalOnProperty(name = "workflow.ai.provider", havingValue = "anthropic", matchIfMissing = true)
 @Component
 public class AnthropicClaudeGateway implements ClaudeGateway {
     private final AssistantProperties properties;
