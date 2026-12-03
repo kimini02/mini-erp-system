@@ -100,6 +100,9 @@ public enum ErrorCode {
     DUPLICATE_ASSIGNMENT(HttpStatus.CONFLICT, "이미 배정된 담당자입니다."),
     ASSIGNMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "담당자 배정 정보를 찾을 수 없습니다."),
     TASK_ACCESS_DENIED(HttpStatus.FORBIDDEN, "본인에게 배정된 업무만 접근할 수 있습니다."),
+    ASSISTANT_BUSY(HttpStatus.TOO_MANY_REQUESTS, "지금 질문이 많아요. 잠시 뒤에 다시 물어봐 주세요."),
+    ASSISTANT_DAILY_LIMIT(HttpStatus.TOO_MANY_REQUESTS, "오늘 물어볼 수 있는 횟수를 모두 썼어요. 내일 다시 물어봐 주세요."),
+    ASSISTANT_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "AI 비서를 잠시 쓸 수 없어요. 잠시 뒤에 다시 물어봐 주세요."),
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 내부 오류가 발생했습니다.");
     private final HttpStatus status;
     private final String message;

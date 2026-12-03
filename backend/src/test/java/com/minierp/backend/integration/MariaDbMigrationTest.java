@@ -23,8 +23,8 @@ class MariaDbMigrationTest extends MariaDbIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT VERSION()", String.class)).startsWith("10.11.");
         assertThat(environment.getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
         assertThat(entityManagerFactory.isOpen()).isTrue();
-        assertThat(flyway.info().applied()).hasSize(7);
-        assertThat(flyway.info().current().getScript()).isEqualTo("V7__demo_sessions.sql");
+        assertThat(flyway.info().applied()).hasSize(8);
+        assertThat(flyway.info().current().getScript()).isEqualTo("V8__assistant_requests.sql");
         assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
         assertThat(jdbc.queryForList("""
                 SELECT table_name FROM information_schema.tables
@@ -35,7 +35,8 @@ class MariaDbMigrationTest extends MariaDbIntegrationTest {
                         "positions", "roles", "user_roles", "menus", "role_permissions", "login_id_sequences",
                         "holidays", "approval_forms", "approval_form_steps", "approval_documents", "approval_lines",
                         "approval_histories", "doc_no_sequences", "general_requests", "notifications", "leave_ledger",
-                        "attendance_fix_requests", "batch_runs", "task_histories", "task_due_alerts", "demo_sessions");
+                        "attendance_fix_requests", "batch_runs", "task_histories", "task_due_alerts", "demo_sessions",
+                        "assistant_requests", "assistant_tool_calls");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM users", Long.class)).isZero();
     }
 
@@ -45,7 +46,7 @@ class MariaDbMigrationTest extends MariaDbIntegrationTest {
         assertThat(jdbc.queryForObject("""
                 SELECT COUNT(*) FROM information_schema.table_constraints
                 WHERE constraint_schema = DATABASE() AND constraint_type = 'FOREIGN KEY'
-                """, Long.class)).isEqualTo(46);
+                """, Long.class)).isEqualTo(47);
         assertThat(jdbc.queryForList("""
                 SELECT constraint_name FROM information_schema.table_constraints
                 WHERE constraint_schema = DATABASE() AND constraint_type = 'UNIQUE'
@@ -66,6 +67,6 @@ class MariaDbMigrationTest extends MariaDbIntegrationTest {
     @Test
     void repeatedMigrationDoesNotRecreateSchema() {
         assertThat(flyway.migrate().migrationsExecuted).isZero();
-        assertThat(flyway.info().applied()).hasSize(7);
+        assertThat(flyway.info().applied()).hasSize(8);
     }
 }

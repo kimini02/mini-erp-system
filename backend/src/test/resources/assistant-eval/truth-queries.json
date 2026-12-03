@@ -34,19 +34,27 @@
     "sql": ["SELECT user_name AS name FROM users WHERE id<>:me AND demo_session_id IS NULL"]
   },
   "LEAVERS": {
-    "description": "기간(:from~:to)에 걸친 승인된 휴가의 이름과 종류. 결재 중·반려·회수·임시 저장은 뺀다",
+    "description": "기간(:from~:to)에 걸친 승인된 휴가 중 질문자와 같은 부서(홈 '팀 주간'과 같은 범위)의 이름과 종류. 결재 중·반려·회수·임시 저장은 뺀다",
     "sql": [
       "SELECT u.user_name AS name,CASE l.leave_type WHEN 'ANNUAL' THEN '연차' WHEN 'HALF_AM' THEN '오전반차' WHEN 'HALF_PM' THEN '오후반차'",
       "WHEN 'SICK' THEN '병가' WHEN 'FAMILY' THEN '경조' ELSE l.leave_type END AS leave_type",
       "FROM leave_requests l JOIN approval_documents d ON d.id=l.document_id JOIN users u ON u.id=d.drafter_id",
-      "WHERE d.status='APPROVED' AND l.start_date<=:to AND l.end_date>=:from AND u.demo_session_id IS NULL ORDER BY u.user_name"
+      "WHERE d.status='APPROVED' AND l.start_date<=:to AND l.end_date>=:from AND u.department_id=(SELECT a.department_id FROM users a WHERE a.id=:me) ORDER BY u.user_name"
+    ]
+  },
+  "OTHER_DEPT_LEAVERS": {
+    "description": "기간에 걸친 승인된 휴가 중 질문자와 다른 부서의 이름. 도구 범위 밖이라 휴가자 답에 나오면 안 된다",
+    "sql": [
+      "SELECT DISTINCT u.user_name AS name FROM leave_requests l JOIN approval_documents d ON d.id=l.document_id JOIN users u ON u.id=d.drafter_id",
+      "WHERE d.status='APPROVED' AND l.start_date<=:to AND l.end_date>=:from AND u.demo_session_id IS NULL",
+      "AND u.department_id<>(SELECT a.department_id FROM users a WHERE a.id=:me)"
     ]
   },
   "LEAVERS_HALF_DAY": {
-    "description": "기간에 걸친 승인된 반차의 이름",
+    "description": "기간에 걸친 승인된 반차 중 질문자와 같은 부서의 이름",
     "sql": [
       "SELECT u.user_name AS name FROM leave_requests l JOIN approval_documents d ON d.id=l.document_id JOIN users u ON u.id=d.drafter_id",
-      "WHERE d.status='APPROVED' AND l.leave_type IN ('HALF_AM','HALF_PM') AND l.start_date<=:to AND l.end_date>=:from"
+      "WHERE d.status='APPROVED' AND l.leave_type IN ('HALF_AM','HALF_PM') AND l.start_date<=:to AND l.end_date>=:from AND u.department_id=(SELECT a.department_id FROM users a WHERE a.id=:me)"
     ]
   },
   "PERSON_APPROVED_LEAVE": {

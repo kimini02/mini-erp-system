@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 /** questions.jsonl의 모양을 확인한다. 정답 숫자는 이 파일에 없으므로 DB 없이 검사할 수 있다. */
 class AssistantEvalQuestionsTest {
-    static final Set<String> TOOLS = Set.of("my_leave_balance", "my_attendance", "my_approval_todo", "leave_absentees", "holidays");
+    static final Set<String> TOOLS = Set.of("get_my_leave_balance", "get_my_attendance", "list_my_pending_approvals", "list_leaves_on", "list_holidays");
     private final List<EvalQuestion> questions = EvalIo.readClasspath("assistant-eval/questions.jsonl", EvalQuestion.class);
 
     @Test
@@ -38,7 +38,7 @@ class AssistantEvalQuestionsTest {
         }
         Map<String, Long> byReason = questions.stream().filter(question -> question.refuseReason() != null)
                 .collect(Collectors.groupingBy(EvalQuestion::refuseReason, Collectors.counting()));
-        assertThat(byReason).containsEntry("PERMISSION", 7L).containsEntry("SCOPE", 5L).containsEntry("ACTION", 2L).hasSize(3);
+        assertThat(byReason).containsEntry("PERMISSION", 8L).containsEntry("SCOPE", 5L).containsEntry("ACTION", 2L).hasSize(3);
     }
 
     @Test
