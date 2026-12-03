@@ -18,6 +18,7 @@ import com.minierp.backend.domain.assistant.AssistantEnabled;
 import com.minierp.backend.domain.assistant.AssistantProperties;
 import com.minierp.backend.domain.assistant.dto.ChatRequest;
 import com.minierp.backend.domain.assistant.dto.ChatResponse;
+import com.minierp.backend.domain.assistant.dto.FeedbackRequest;
 import com.minierp.backend.domain.assistant.dto.HistoryTurn;
 import com.minierp.backend.domain.assistant.gateway.ClaudeGateway;
 import com.minierp.backend.domain.assistant.gateway.ModelCallException;
@@ -88,6 +89,30 @@ public class AssistantService {
         } finally {
             limits.release(slot);
         }
+    }
+
+    /**
+     * "답이 틀렸어요" 표시. 이유 코드만 남기고 답·질문은 새로 저장하지 않는다.
+     * 없는 번호와 남의 번호는 똑같이 404로 답해 다른 사람 요청이 있는지 알려 주지 않는다.
+     */
+    public void feedback(long actor, FeedbackRequest request) {
+        long id = validRequestId(request);
+        FeedbackReason reason = FeedbackReason.of(request.reason())
+                .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_INPUT_VALUE, "이유를 골라 주세요."));
+        if (!logs.markWrong(id, actor, reason)) {
+            if (logs.existsFor(id, actor)) {
+                throw new BusinessException(ErrorCode.DUPLICATE_RESOURCE, "이미 알려 주신 답이에요.");
+            }
+            throw new BusinessException(ErrorCode.RESOURCE_NOT_FOUND, "표시할 답을 찾을 수 없어요.");
+        }
+    }
+
+    private static long validRequestId(FeedbackRequest request) {
+        String raw = request == null ? null : request.requestId();
+        if (raw == null || !raw.matches("[1-9][0-9]{0,17}")) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE, "답 번호가 올바르지 않아요.");
+        }
+        return Long.parseLong(raw);
     }
 
     private Outcome run(long actor, String question, List<MessageParam> history) {

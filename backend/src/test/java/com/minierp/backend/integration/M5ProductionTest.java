@@ -145,7 +145,7 @@ class M5ProductionTest {
                 jdbc.queryForObject(
                         "SELECT COUNT(*) FROM flyway_schema_history WHERE success=1 AND version IS NOT NULL",
                         Integer.class))
-                .isEqualTo(8);
+                .isEqualTo(9);
         String password = secret();
         var leader = user("M5 approver", UserRole.TEAM_LEADER, password);
         var employee = user("M5 drafter", UserRole.USER, password);

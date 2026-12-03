@@ -3,6 +3,7 @@ package com.minierp.backend.domain.assistant.controller;
 import com.minierp.backend.domain.assistant.AssistantEnabled;
 import com.minierp.backend.domain.assistant.dto.ChatRequest;
 import com.minierp.backend.domain.assistant.dto.ChatResponse;
+import com.minierp.backend.domain.assistant.dto.FeedbackRequest;
 import com.minierp.backend.domain.assistant.service.AssistantService;
 import com.minierp.backend.global.permission.PermissionAccess;
 import com.minierp.backend.global.response.ApiResponse;
@@ -32,6 +33,13 @@ public class AssistantController {
     @GetMapping("/available")
     public ApiResponse<Map<String, Object>> available() {
         return ApiResponse.success(clock, Map.of("enabled", true));
+    }
+
+    /** "답이 틀렸어요". 본인 요청에만, 한 번만. 시연 사용자는 DemoPolicy가 막는다. */
+    @PostMapping("/feedback")
+    public ApiResponse<Void> feedback(@RequestBody FeedbackRequest request) {
+        service.feedback(access.actor(), request);
+        return ApiResponse.success(clock, null);
     }
 
     @PostMapping("/chat")

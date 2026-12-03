@@ -2,6 +2,7 @@ package com.minierp.backend.domain.assistant.repository;
 
 import com.minierp.backend.domain.assistant.AssistantEnabled;
 import com.minierp.backend.domain.assistant.service.AssistantRecord;
+import com.minierp.backend.domain.assistant.service.FeedbackReason;
 import com.minierp.backend.domain.assistant.tool.ToolRun;
 import com.minierp.backend.global.persistence.SqlStore;
 import java.time.Clock;
@@ -44,5 +45,20 @@ public class AssistantLogStore {
                     "error", run.errorCode()));
         }
         return id;
+    }
+
+    /** 본인 요청이고 아직 표시하지 않은 경우에만 남긴다. 조건을 UPDATE 한 문장에 넣어 동시에 두 번 눌러도 한 번만 성공한다. */
+    @Transactional
+    public boolean markWrong(long requestId, long userId, FeedbackReason reason) {
+        return db.update("""
+            UPDATE assistant_requests SET feedback_reason=:reason, feedback_at=:at
+            WHERE id=:id AND user_id=:user AND feedback_reason IS NULL
+            """, map("reason", reason.name(), "at", LocalDateTime.now(clock), "id", requestId, "user", userId)) == 1;
+    }
+
+    @Transactional(readOnly = true)
+    public boolean existsFor(long requestId, long userId) {
+        return db.count("SELECT COUNT(*) FROM assistant_requests WHERE id=:id AND user_id=:user",
+                map("id", requestId, "user", userId)) > 0;
     }
 }
