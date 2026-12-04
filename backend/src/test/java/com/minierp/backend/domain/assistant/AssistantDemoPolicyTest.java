@@ -13,4 +13,9 @@ class AssistantDemoPolicyTest {
         assertThat(decision.kind()).isEqualTo(DemoPolicy.Kind.BLOCKED);
         assertThat(decision.reason()).isEqualTo(DemoPolicy.Reason.SCOPE);
     }
+
+    @Test
+    void demoUsersCannotSendFeedbackEither() {
+        assertThat(new DemoPolicy().decide("POST", "/api/v1/assistant/feedback").kind()).isEqualTo(DemoPolicy.Kind.BLOCKED);
+    }
 }

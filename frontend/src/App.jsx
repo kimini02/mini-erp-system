@@ -37,6 +37,9 @@ const MyAttendancePage = lazyPage(() => import('./pages/attendance/MyAttendanceP
 const AttendanceMonthlyPage = lazyPage(() => import('./pages/attendance/AttendanceMonthlyPage'));
 const LeaveAdminPage = lazyPage(() => import('./pages/leave/LeaveAdminPage'));
 
+// AI 비서 (v2)
+const AssistantPage = lazyPage(() => import('./pages/AssistantPage'));
+
 // 홈 · 프로젝트 보드 (M4)
 const HomePage = lazyPage(() => import('./pages/HomePage'));
 const ProjectsPage = lazyPage(() => import('./pages/project/ProjectsPage'));
@@ -58,6 +61,7 @@ function App() {
         >
           <Route path="/home" element={<HomePage />} />
           <Route path="/dashboard" element={<Navigate to="/home" replace />} />
+          <Route path="/assistant" element={<AssistantPage />} />
 
           <Route
             path="/approvals"

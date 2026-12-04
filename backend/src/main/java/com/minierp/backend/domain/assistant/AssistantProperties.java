@@ -13,6 +13,8 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "workflow.ai")
 public class AssistantProperties {
     private boolean enabled = false;
+    /** anthropic(실제 Claude API) 또는 fake(정해 둔 답을 만드는 가짜 모델, local·test 프로필 전용 — AssistantProviderGuard). */
+    private String provider = "anthropic";
     /** 3단계 측정에서 Haiku 5.5·Opus 5.5와 바꿔 비교한다. */
     private String model = "claude-sonnet-5-5";
     /** low, medium, high, xhigh, max. 이 모델은 thinking을 끌 수 없어 effort로 생각 양을 줄인다. */

@@ -23,8 +23,8 @@ class MariaDbMigrationTest extends MariaDbIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT VERSION()", String.class)).startsWith("10.11.");
         assertThat(environment.getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
         assertThat(entityManagerFactory.isOpen()).isTrue();
-        assertThat(flyway.info().applied()).hasSize(8);
-        assertThat(flyway.info().current().getScript()).isEqualTo("V8__assistant_requests.sql");
+        assertThat(flyway.info().applied()).hasSize(9);
+        assertThat(flyway.info().current().getScript()).isEqualTo("V9__assistant_feedback.sql");
         assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
         assertThat(jdbc.queryForList("""
                 SELECT table_name FROM information_schema.tables
@@ -67,6 +67,6 @@ class MariaDbMigrationTest extends MariaDbIntegrationTest {
     @Test
     void repeatedMigrationDoesNotRecreateSchema() {
         assertThat(flyway.migrate().migrationsExecuted).isZero();
-        assertThat(flyway.info().applied()).hasSize(8);
+        assertThat(flyway.info().applied()).hasSize(9);
     }
 }
