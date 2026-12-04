@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, RefreshCw, Sparkles } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { assistantApi } from '@/api/assistant';
 import { useAuthStore } from '@/store/authStore';
 import { useAssistantStore } from '@/store/assistantStore';
@@ -9,6 +9,7 @@ import { toast } from '@/lib/toast';
 import { Button, EmptyState, PageLoader } from '@/components/ui';
 import ChatTurn from '@/components/assistant/ChatTurn';
 import Composer from '@/components/assistant/Composer';
+import Flo from '@/components/assistant/Flo';
 
 /** 쓸 수 없는 사람이 주소로 들어오면 이유를 알려 주고 홈으로 보냅니다. */
 function LeaveToHome({ message }) {
@@ -78,10 +79,8 @@ function Conversation() {
     return (
       <div className="mx-auto max-w-3xl py-4 sm:py-12">
         <div className="text-center">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-600 text-white">
-            <Sparkles size={30} />
-          </span>
-          <h1 className="mt-5 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">안녕하세요, 플로예요</h1>
+          <Flo mood="hello" size={120} className="mx-auto" />
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">안녕하세요, 플로예요</h1>
           <p className="mt-2 text-[15px] text-gray-600">{greetingName(user?.name)} 님, 무엇을 도와드릴까요?</p>
         </div>
         <div className="mt-8">
@@ -150,13 +149,15 @@ export default function AssistantPage() {
   if (available === false) return <LeaveToHome message="지금은 AI 비서를 쓸 수 없어요." />;
   if (available === null) {
     return error ? (
-      <EmptyState
-        icon={RefreshCw}
-        title="AI 비서에 연결하지 못했어요"
-        description="인터넷 연결을 확인하고 다시 시도해 주세요."
-        action={<Button onClick={check}>다시 시도</Button>}
-        className="py-24"
-      />
+      <div className="flex flex-col items-center py-24">
+        <Flo mood="sorry" size={80} />
+        <EmptyState
+          title="AI 비서에 연결하지 못했어요"
+          description="인터넷 연결을 확인하고 다시 시도해 주세요."
+          action={<Button onClick={check}>다시 시도</Button>}
+          className="py-4"
+        />
+      </div>
     ) : (
       <PageLoader />
     );

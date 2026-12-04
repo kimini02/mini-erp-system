@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, HelpCircle, Info, Sparkles } from 'lucide-react';
+import { AlertCircle, HelpCircle, Info } from 'lucide-react';
 import { REFUSE_TITLES, SLOW_AFTER_MS, formatReceivedAt } from '@/lib/assistant';
 import { Spinner } from '@/components/ui';
 import AnswerActions from './AnswerActions';
+import Flo from './Flo';
 
 function Waiting() {
   const [slow, setSlow] = useState(false);
@@ -84,6 +85,13 @@ function Reply({ turn }) {
   );
 }
 
+/** 답 옆 플로의 표정. 거절·끝까지 못 함·오류는 미안한 얼굴입니다. */
+function moodOf(turn) {
+  if (turn.error) return 'sorry';
+  if (!turn.result) return 'think';
+  return ['REFUSE', 'FAILED'].includes(turn.result.status) ? 'sorry' : 'calm';
+}
+
 /** 질문 말풍선 하나와 그 답. */
 export default function ChatTurn({ turn }) {
   return (
@@ -94,9 +102,7 @@ export default function ChatTurn({ turn }) {
         </p>
       </div>
       <div className="flex gap-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white">
-          <Sparkles size={16} />
-        </span>
+        <Flo mood={moodOf(turn)} size={36} />
         <div className="min-w-0 flex-1" aria-live="polite">
           <Reply turn={turn} />
         </div>
