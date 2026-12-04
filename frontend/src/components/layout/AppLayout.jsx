@@ -2,6 +2,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import { useApprovalStore } from '@/store/approvalStore';
+import { useAssistantStore } from '@/store/assistantStore';
 import { PageLoader } from '@/components/ui';
 import PageErrorBoundary from './PageErrorBoundary';
 import ProfileModal from './ProfileModal';
@@ -19,6 +20,7 @@ export default function AppLayout() {
   const demo = useAuthStore((s) => s.demo);
   const permissions = useAuthStore((s) => s.permissions);
   const refresh = useApprovalStore((s) => s.refresh);
+  const checkAssistant = useAssistantStore((s) => s.check);
   const [navOpen, setNavOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const { pathname } = useLocation();
@@ -35,6 +37,11 @@ export default function AppLayout() {
       window.removeEventListener('focus', onFocus);
     };
   }, [user, permissions, refresh]);
+
+  // AI 비서 메뉴를 보일지 한 번 확인합니다. 시연 사용자는 서버에서 막혀 있어 묻지 않습니다.
+  useEffect(() => {
+    if (user && permissions && !demo) checkAssistant();
+  }, [user, permissions, demo, checkAssistant]);
 
   return (
     <div className="min-h-screen bg-gray-50">

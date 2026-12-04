@@ -13,19 +13,26 @@ import {
   Network,
   Users,
   KeyRound,
+  Sparkles,
 } from 'lucide-react';
 import { MENU } from '@/lib/permissions';
 
 /**
  * 사이드바 메뉴 (경로는 역할과 상관없이 하나)
- * - visible(ctx): 이 메뉴를 보여 줄지. ctx = { can(menu, action), isChief, isTeamLeader }
+ * - visible(ctx): 이 메뉴를 보여 줄지. ctx = { can(menu, action), isChief, isTeamLeader, assistant }
  *   모든 메뉴는 메뉴 권한으로 판단합니다 (M4에서 프로젝트도 옮김).
  * - aliases: 같은 메뉴로 보는 다른 경로 (활성 표시·상단 경로 표시용)
  * - prefix: 이 경로로 시작하는 하위 화면도 같은 메뉴로 봄 (예: 결재 문서 상세)
  * - badge: 'approvals' 이면 결재 대기 건수 표시
  */
 const NAVIGATION = [
-  { items: [{ label: '홈', path: '/home', icon: Home, aliases: ['/dashboard'] }] },
+  {
+    items: [
+      { label: '홈', path: '/home', icon: Home, aliases: ['/dashboard'] },
+      // 서버에서 켜져 있고 시연 사용자가 아닐 때만 (메뉴 권한은 없고, 조회마다 서버가 검사)
+      { label: 'AI 비서', path: '/assistant', icon: Sparkles, visible: (ctx) => ctx.assistant },
+    ],
+  },
   {
     title: '전자결재',
     items: [

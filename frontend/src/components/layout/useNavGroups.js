@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useAuthStore } from '@/store/authStore';
+import { useAssistantStore } from '@/store/assistantStore';
 import { getRoleInfo } from '@/lib/roles';
 import { hasPermission } from '@/lib/permissions';
 import { getNavigation } from './navigation';
@@ -8,11 +9,18 @@ import { getNavigation } from './navigation';
 export function useNavGroups() {
   const user = useAuthStore((s) => s.user);
   const permissions = useAuthStore((s) => s.permissions);
+  const demo = useAuthStore((s) => s.demo);
   const { isChief, isTeamLeader } = getRoleInfo(user);
+  const assistant = useAssistantStore((s) => s.available === true) && !demo;
 
   return useMemo(
     () =>
-      getNavigation({ can: (menu, action = 'V') => hasPermission(permissions, menu, action), isChief, isTeamLeader }),
-    [permissions, isChief, isTeamLeader],
+      getNavigation({
+        can: (menu, action = 'V') => hasPermission(permissions, menu, action),
+        isChief,
+        isTeamLeader,
+        assistant,
+      }),
+    [permissions, isChief, isTeamLeader, assistant],
   );
 }
